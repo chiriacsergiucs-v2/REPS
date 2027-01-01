@@ -29,6 +29,7 @@ import {
   uniqueNames,
   useFocusAfterRemoval,
   ReadError,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
@@ -253,10 +254,17 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {tActivity('activity.title')}
-      </h1>
-      <p>{tActivity('activity.intro')}</p>
+      <div className="card">
+        <div className="screen-header">
+          <div className="screen-header__text">
+            <h1 tabIndex={-1} className="screen__title">
+              {tActivity('activity.title')}
+            </h1>
+            <p>{tActivity('activity.intro')}</p>
+          </div>
+          <HeroImage art="activitate" variant="thumb" />
+        </div>
+      </div>
       <DateStepper mode="day" value={date} today={today} onChange={setDate} />
       <div className="btn-group btn-group--stack">
         {/* The sheet's save button is the one solid button while the form is open. */}
@@ -392,7 +400,12 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
         ) : null}
       </BottomSheet>
       <div className="card">
-        <h2 className="card__title">{tActivity('activity.listTitle')}</h2>
+        <div className="strength__block-head">
+          <h2 className="card__title">{tActivity('activity.listTitle')}</h2>
+          {Array.isArray(entries) && entries.length > 0 ? (
+            <span className="strength__badge">{String(entries.length)}</span>
+          ) : null}
+        </div>
         {entries === 'loading' ? <LoadingState rows={2} /> : null}
         {entries === 'failed' ? (
           <ReadError text={tActivity('activity.loadFailed')} onRetry={() => void load(date)} />

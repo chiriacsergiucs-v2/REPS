@@ -139,7 +139,8 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     }
     // The secret travels only as a request body to the backend, never as a URL (the fake records every call).
     for (const call of consent.calls) expect(JSON.stringify(call.args)).not.toMatch(/https?:\/\/[^"]*Tk3n/);
-    expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation', 'acceptInvitation']);
+    // The journal then reads the connections, for its trainer-access line.
+    expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation', 'acceptInvitation', 'listMyConnections']);
   });
 
   test('SCR-032 decline sends nothing, clears the held secret and opens the journal (SM-1 row 7)', async () => {
@@ -147,7 +148,7 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     const { user } = renderApp({ route: `/invitatie#${TOKEN}`, width, account: CLIENT, data: { consent } });
     await user.click(await screen.findByRole('button', { name: t('inv.decline') }));
     await waitFor(() => expect(appPath()).toBe('/jurnal'));
-    expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation']);
+    expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation', 'listMyConnections']);
     expect(window.sessionStorage.getItem('reps.invitation')).toBeNull();
     expect(consent.invitations[0]?.status).toBe('pending');
     // G-019: "Invitație refuzată" shows on SCR-010 itself, not on the route after it.

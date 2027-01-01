@@ -1,7 +1,13 @@
 // The labelled previous set of the set row (Task 201, F-057), once for the web and the Expo app (ADR-041): the read and
-// the choice of wording. Its own entry, so a build without F-057 carries neither (T-201). No routine entity exists yet,
-// so no caller passes a routine (Question 128).
-import { previousSetLabel, readPreviousSet, type PreviousSet } from '@reps/domain-strength';
+// the choice of wording. Its own entry, so a build without F-057 carries neither (T-201). A workout that follows a routine
+// passes it.
+import {
+  previousSetLabel,
+  readPreviousSet,
+  readPreviousSets,
+  type PreviousSet,
+  type PreviousSetValues,
+} from '@reps/domain-strength';
 import { shortDate } from '@reps/i18n';
 import { tPreviousSet } from '@reps/i18n/w4strength';
 import type { Uuid } from '@reps/shared/ids';
@@ -21,6 +27,21 @@ export function loadPreviousSet(
   let live = true;
   void readPreviousSet(exerciseId, routineId).then((r) => {
     if (live) onFound(r.ok && r.value ? { exerciseId, previous: r.value } : null);
+  });
+  return () => {
+    live = false;
+  };
+}
+
+/** The sets of the "previous" column; an empty list when there are none or the read failed. */
+export function loadPreviousSets(
+  exerciseId: Uuid,
+  routineId: Uuid | null,
+  onFound: (sets: PreviousSetValues[]) => void,
+): () => void {
+  let live = true;
+  void readPreviousSets(exerciseId, routineId).then((r) => {
+    if (live) onFound(r.ok ? r.value : []);
   });
   return () => {
     live = false;

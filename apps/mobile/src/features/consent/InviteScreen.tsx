@@ -17,6 +17,8 @@ import {
   TextField,
   useAnnounce,
   useSubmitErrors,
+  Card,
+  HeroImage,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -163,9 +165,10 @@ export function InviteScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
+      <HeroImage art="invita-un-client" variant="banner" />
       <AppText variant="title">{t('invite.title')}</AppText>
       {issued ? (
-        <>
+        <Card>
           <AppText>{t('invite.code')}</AppText>
           <AppText variant="display" selectable accessibilityLabel={spellCode(issued)}>
             {formatCode(issued)}
@@ -182,15 +185,15 @@ export function InviteScreen() {
             variant={link !== null ? 'secondary' : 'primary'}
             onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
           />
-        </>
+        </Card>
       ) : withheld ? (
-        <>
+        <Card>
           <AppText accessibilityRole="alert">{t('invite.withheld')}</AppText>
           <Button label={t('pending.reissue')} disabled={busy} onPress={() => void reissueWithheld()} />
           {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
-        </>
+        </Card>
       ) : (
-        <>
+        <Card>
           {askName ? (
             <TextField
               ref={fieldRef('name')}
@@ -229,7 +232,7 @@ export function InviteScreen() {
               }}
             />
           ) : null}
-        </>
+        </Card>
       )}
     </Screen>
   );

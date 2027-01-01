@@ -57,7 +57,12 @@ afterEach(async () => {
 /** The payload is literal page text, and nothing it names exists or ran. */
 async function expectText(payload: string): Promise<void> {
   await waitFor(() => expect(document.body.textContent).toContain(payload));
-  expect(document.body.querySelectorAll('img, script, iframe, object, embed')).toHaveLength(0);
+  // The decorative screen paintings are the only images: bundled from packages/tokens/art, never from page text.
+  expect(
+    [...document.body.querySelectorAll('img, script, iframe, object, embed')].filter(
+      (el) => !el.matches('img.hero__image[src*="packages/tokens/art/"]'),
+    ),
+  ).toHaveLength(0);
   expect(
     [...document.body.querySelectorAll('a')].filter((a) => /^javascript:/i.test(a.getAttribute('href') ?? '')),
   ).toHaveLength(0);

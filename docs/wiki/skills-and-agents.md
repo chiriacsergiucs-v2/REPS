@@ -7,6 +7,7 @@ skill, a subagent, a model or an effort level, or use the issue tracker or an ex
 ## Owner and vendored skills
 
 - `ledger-check` — compare merged pull requests with the ledger and report only discrepancies (`/ledger-check`)
+- `watercolor-screen` — draw a new Reps screen in the Watercolor style, painting included (`/watercolor-screen`)
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
 - `maker-counter` — owner skill copied from `ai-config`: checks the agents `maker` assigned to a goal's tasks and suggests a
   better one; `maker` runs it by itself after three or more picks

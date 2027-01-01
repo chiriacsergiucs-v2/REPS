@@ -131,7 +131,11 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       {state.kind === 'scanning' ? (
         <>
           <p>{t('food.scan.hint')}</p>
-          <video ref={video} className="food__camera" aria-label={t('food.scan.video')} autoPlay muted playsInline />
+          <div className="food__viewfinder">
+            <video ref={video} className="food__camera" aria-label={t('food.scan.video')} autoPlay muted playsInline />
+            <span className="food__viewfinder-marks" aria-hidden="true" />
+          </div>
+          <span className="badge">{t('food.scan.active')}</span>
         </>
       ) : null}
       {/* Always mounted: a status that arrives with its text is not reliably read out. */}

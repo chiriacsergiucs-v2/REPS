@@ -8,6 +8,7 @@
   "exports": {
     "./activity": "./src/activity.ts",
     "./body": "./src/body.ts",
+    "./today-tiles": "./src/today-tiles.ts",
     "./coaching": "./src/coaching.ts",
     "./dashboard-food": "./src/dashboard-food.ts",
     "./dashboard-strength": "./src/dashboard-strength.ts",

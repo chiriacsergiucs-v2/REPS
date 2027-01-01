@@ -50103,7 +50103,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request 604: design doc, plan and the build (2027-01-01). Local: unit and UI tests and the mobile jest suite pass; CI verify is read on the pull request. Not merged, deployed or seen on a device.",
+      "evidence": "Every drawn screen takes the Watercolor layout and painting on web and phone (branch ops_i_did_it_again/dazzling-wright-yj1iy3, 2027-01-01). Local: typecheck, lint and the touched tests pass. Not merged, deployed or seen on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50119,7 +50119,7 @@
       "title": "Adaugă aliment: Favorite and Create tabs",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50127,7 +50127,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Favorite and Create tabs built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50143,7 +50143,7 @@
       "title": "Adaugă aliment: quick suggestions list",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50151,7 +50151,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Quick suggestions list built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50167,7 +50167,7 @@
       "title": "Astăzi: session progress on the workout card",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50175,7 +50175,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Session progress on the workout card built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50191,7 +50191,7 @@
       "title": "Astăzi: recent progress tiles and the trainer access line",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50199,7 +50199,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Recent progress tiles (weight, weekly volume) and the trainer access line built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50215,7 +50215,7 @@
       "title": "Antrenament: Anterior and Stare columns of the set table",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50223,7 +50223,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Anterior and Stare columns built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50239,7 +50239,7 @@
       "title": "Antrenament: routine name in the header",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50247,7 +50247,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Routine name in the workout header built on web and phone (same branch, 2027-01-01); not merged.",
       "history": [
         {
           "date": "2027-01-01",

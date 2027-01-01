@@ -2,7 +2,7 @@
 // strength dialogs so the journal's start card does not pull them into the start chunk (D-481).
 import type { ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, Dialog } from '../../../ui-kit/index.ts';
+import { Button, Dialog, HeroImage } from '../../../ui-kit/index.ts';
 
 export function ResumeOrDiscardDialog(props: {
   open: boolean;
@@ -17,6 +17,7 @@ export function ResumeOrDiscardDialog(props: {
       title={t('resume.title')}
       open={open}
       onClose={onClose}
+      media={<HeroImage art="antrenament-in-desfasurare" variant="thumb" />}
       footer={
         <>
           <Button

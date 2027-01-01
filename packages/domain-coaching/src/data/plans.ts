@@ -14,7 +14,7 @@ import {
 import type { Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
+import type { CivilDate, Instant } from '@reps/shared/time';
 import type { AssignedWorkout, CoachingPlan, PlanAssignment, PlanContent, PlanField } from '../model/plan.ts';
 
 export type PlanError = Invalid<PlanField | 'dueDate' | 'assignmentId'> | NotFound | StaleRevision<CoachingPlan>;
@@ -42,9 +42,9 @@ export interface CoachingPlans {
   listAssignedWorkouts(input: { clientId: AccountId }): Promise<Result<AssignedWorkout[], ReadError>>;
 }
 
-type PlanRow = { id: Uuid; name: string; revision: number };
+type PlanRow = { id: Uuid; name: string; revision: number; createdAt?: Instant; updatedAt?: Instant | null };
 type VersionRow = { planId: Uuid; version: number; content: PlanContent };
-const PLAN_COLUMNS = 'id, name, revision';
+const PLAN_COLUMNS = 'id, name, revision, createdAt:created_at, updatedAt:updated_at';
 const VERSION_COLUMNS = 'planId:plan_id, version, content';
 const ASSIGNMENT_COLUMNS =
   'id, planId:plan_id, version, relationshipId:relationship_id, clientId:client_id, ' +
@@ -79,7 +79,10 @@ export const coachingPlans: CoachingPlans = {
         .flatMap((plan) => {
           const row = latest.get(plan.id);
           // Deleted between the two reads: no content, so not a plan any more.
-          return row ? [{ ...plan, version: row.version, content: row.content }] : [];
+          if (!row) return [];
+          const { createdAt, updatedAt, ...rest } = plan;
+          const saved = updatedAt ?? createdAt;
+          return [{ ...rest, version: row.version, content: row.content, ...(saved ? { updatedAt: saved } : {}) }];
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'ro')),
     );

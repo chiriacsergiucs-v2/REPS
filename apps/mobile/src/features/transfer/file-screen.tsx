@@ -14,7 +14,7 @@ import {
   updateWizard,
 } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox, Card, HeroImage } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { NoteField } from '../ui.tsx';
@@ -70,6 +70,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
       <WizardDraftKeeper ctx={ctx} />
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
+      <HeroImage art="import-csv" variant="banner" />
       <Button
         variant={file ? 'secondary' : 'primary'}
         label={t('import.chooseFile')}
@@ -93,44 +94,43 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
       {unreadable ? <StatusBanner tone="error" message={t('import.unreadable')} /> : null}
       {file ? (
         <>
-          <AppText>{file.name}</AppText>
-          <ChoiceGroup<Delimiter>
-            layout="stack"
-            legend={t('import.delimiter')}
-            value={format.delimiter}
-            options={[
-              { value: 'comma', label: t('import.delimiter.comma') },
-              { value: 'semicolon', label: t('import.delimiter.semicolon') },
-              { value: 'tab', label: t('import.delimiter.tab') },
-            ]}
-            onChange={(delimiter) => updateWizard((s) => ({ format: { ...s.format, delimiter }, fixes: {} }))}
-          />
-          <ChoiceGroup<DateOrder>
-            layout="stack"
-            legend={t('import.dateOrder')}
-            value={format.dateOrder}
-            options={[
-              { value: 'dmy', label: t('import.date.dmy') },
-              { value: 'mdy', label: t('import.date.mdy') },
-              { value: 'ymd', label: t('import.date.ymd') },
-            ]}
-            onChange={(dateOrder) => updateWizard((s) => ({ format: { ...s.format, dateOrder }, fixes: {} }))}
-          />
-          <ChoiceGroup<DecimalMark>
-            layout="stack"
-            legend={t('import.decimal')}
-            value={format.decimalMark}
-            options={[
-              { value: 'point', label: t('import.decimal.point') },
-              { value: 'comma', label: t('import.decimal.comma') },
-            ]}
-            onChange={(decimalMark) => updateWizard((s) => ({ format: { ...s.format, decimalMark }, fixes: {} }))}
-          />
-          <Checkbox
-            label={t('import.hasHeader')}
-            checked={headerRow}
-            onChange={(checked) => updateWizard((s) => ({ format: { ...s.format, headerRow: checked }, fixes: {} }))}
-          />
+          <Card>
+            <AppText>{file.name}</AppText>
+            <ChoiceGroup<Delimiter>
+              legend={t('import.delimiter')}
+              value={format.delimiter}
+              options={[
+                { value: 'comma', label: t('import.delimiter.comma') },
+                { value: 'semicolon', label: t('import.delimiter.semicolon') },
+                { value: 'tab', label: t('import.delimiter.tab') },
+              ]}
+              onChange={(delimiter) => updateWizard((s) => ({ format: { ...s.format, delimiter }, fixes: {} }))}
+            />
+            <ChoiceGroup<DateOrder>
+              legend={t('import.dateOrder')}
+              value={format.dateOrder}
+              options={[
+                { value: 'dmy', label: t('import.date.dmy') },
+                { value: 'mdy', label: t('import.date.mdy') },
+                { value: 'ymd', label: t('import.date.ymd') },
+              ]}
+              onChange={(dateOrder) => updateWizard((s) => ({ format: { ...s.format, dateOrder }, fixes: {} }))}
+            />
+            <ChoiceGroup<DecimalMark>
+              legend={t('import.decimal')}
+              value={format.decimalMark}
+              options={[
+                { value: 'point', label: t('import.decimal.point') },
+                { value: 'comma', label: t('import.decimal.comma') },
+              ]}
+              onChange={(decimalMark) => updateWizard((s) => ({ format: { ...s.format, decimalMark }, fixes: {} }))}
+            />
+            <Checkbox
+              label={t('import.hasHeader')}
+              checked={headerRow}
+              onChange={(checked) => updateWizard((s) => ({ format: { ...s.format, headerRow: checked }, fixes: {} }))}
+            />
+          </Card>
           {rows.length > 0 || header ? (
             <RawRowsTable rows={rows} caption={t('import.rawRows')} header={header} />
           ) : null}

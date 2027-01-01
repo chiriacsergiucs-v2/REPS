@@ -3,8 +3,9 @@
 // basis is never preselected (D-301); the unit starts on kcal (UI audit 2027-01-01) and Save stays blocked until the basis is chosen. A refused
 // value shows the field error of the model's typed key (QG-15); nothing is clamped. The save holds one operation id: a
 // double press does nothing and a retry after an unconfirmed answer resends the same id and payload, so the food is
-// written once (ADR-010). Recipes are the drawing's second tab (RecipeListScreen). Out: editing a food, deleting. A chosen amount of a food
-// is logged from its row (Task 145). All text through t() (QG-07).
+// written once (ADR-010). Recipes are the drawing's second tab (RecipeListScreen). A row's Editează loads the food into the form (a whole
+// replace with its base revision); Șterge asks first (food_delete_personal_food). A chosen amount of a food is logged
+// from its row (Task 145). All text through t() (QG-07).
 import { EMPTY_PERSONAL_FOOD, PERSONAL_FOOD_BASES, personalFoodMessage } from '@reps/app-core/food-forms';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
@@ -19,8 +20,10 @@ import type { FoodPersonalFoods, FoodServings, PersonalFood, PersonalFoodInput, 
 import {
   Button,
   ChoiceGroup,
+  ConfirmDialog,
   EmptyState,
   focusFirstInvalid,
+  HeroImage,
   LoadingState,
   NumberField,
   readFailureText,
@@ -65,12 +68,17 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const inFlight = useRef(false);
+  // The food the form replaces; null while it creates one.
+  const [editing, setEditing] = useState<PersonalFood | null>(null);
+  const [removing, setRemoving] = useState<PersonalFood | null>(null);
+  const [listMessage, setListMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // A refused submit puts focus on the first field marked invalid.
   useEffect(() => focusFirstInvalid(formRef.current), [errors]);
   const held = useRef<PersonalFoodInput | null>(null);
+  const clean = editing ? draftOf(editing) : EMPTY_FORM;
   const discard = useDiscardGuard(
-    (Object.keys(EMPTY_FORM) as Array<keyof PersonalFoodDraft>).some((key) => draft[key] !== EMPTY_FORM[key]),
+    (Object.keys({ ...clean, ...draft }) as Array<keyof PersonalFoodDraft>).some((key) => draft[key] !== clean[key]),
   );
 
   useEffect(() => {
@@ -111,8 +119,10 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     inFlight.current = true;
     setBusy(true);
     setMessage(null);
-    const done = await runWithPending(pendingKey(accountId, 'food_save_personal_food', 'new'), input, (operationId) =>
-      personalFoods.savePersonalFood(input, { operationId, accountId }),
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_save_personal_food', input.foodId ?? 'new'),
+      input,
+      (operationId) => personalFoods.savePersonalFood(input, { operationId, accountId }),
     );
     inFlight.current = false;
     setBusy(false);
@@ -131,6 +141,7 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     held.current = null;
     setUnconfirmed(false);
     setDraft(EMPTY_FORM);
+    setEditing(null);
     setErrors({});
     setMessage({ tone: 'ok', text: t('food.personal.saved') });
     setAttempt((n) => n + 1);
@@ -145,8 +156,41 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
     }
     setErrors({});
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
-    held.current = payloadOf(checked.value, zone);
+    held.current = editing
+      ? { ...checked.value, foodId: editing.id, baseRevision: editing.revision }
+      : payloadOf(checked.value, zone);
     void send(held.current);
+  };
+
+  const startEdit = (food: PersonalFood | null): void => {
+    if (unconfirmed) return;
+    setEditing(food);
+    setDraft(food ? draftOf(food) : EMPTY_FORM);
+    setErrors({});
+    setMessage(null);
+    if (food) formRef.current?.querySelector('input')?.focus();
+  };
+
+  const remove = async (food: PersonalFood): Promise<void> => {
+    setRemoving(null);
+    setListMessage(null);
+    if (!online) return setListMessage({ tone: 'error', text: t('error.offlineWrite') });
+    const input = { foodId: food.id, baseRevision: food.revision };
+    const done = await runWithPending(
+      pendingKey(accountId, 'food_delete_personal_food', food.id),
+      input,
+      (operationId) => personalFoods.deletePersonalFood(input, { operationId, accountId }),
+    );
+    if (!done.ok) {
+      if (done.error.kind === 'unconfirmed') {
+        return setListMessage({ tone: 'error', text: t('food.form.unconfirmed') });
+      }
+      setListMessage({ tone: 'error', text: t(personalFoodMessage(done.error)) });
+    } else {
+      if (editing?.id === food.id) startEdit(null);
+      setListMessage({ tone: 'ok', text: t('food.personal.deleted') });
+    }
+    setAttempt((n) => n + 1);
   };
 
   const error = (field: PersonalFoodField): string | undefined => {
@@ -158,11 +202,23 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
 
   return (
     <div className="screen food">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('food.personal.title')}
-      </h1>
+      <div className="screen-header">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.personal.title')}
+        </h1>
+        <HeroImage art="alimente-proprii" variant="thumb" />
+      </div>
       {props.tabs}
-      <section aria-label={t('food.personal.listLabel')}>
+      <section className="card" aria-label={t('food.personal.listLabel')}>
+        {foods.kind === 'ready' && foods.foods.length > 0 ? (
+          <span className="badge">{t('food.personal.count', { count: String(foods.foods.length) })}</span>
+        ) : null}
+        <p role="status">{listMessage?.tone === 'ok' ? listMessage.text : ''}</p>
+        {listMessage?.tone === 'error' ? (
+          <p role="alert" className="field__error">
+            {listMessage.text}
+          </p>
+        ) : null}
         {foods.kind === 'loading' ? <LoadingState rows={2} /> : null}
         {foods.kind === 'error' ? (
           <div>
@@ -204,6 +260,24 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                     basis: t(BASIS_KEY[food.basis]),
                   })}
                 </span>
+                <div className="food__row">
+                  <Button
+                    variant="text"
+                    icon="pencil"
+                    accessibleName={t('food.personal.editName', { name: foodNames[index] ?? food.name })}
+                    onPress={() => startEdit(food)}
+                  >
+                    {t('food.personal.edit')}
+                  </Button>
+                  <Button
+                    variant="text"
+                    icon="trash"
+                    accessibleName={t('food.personal.deleteName', { name: foodNames[index] ?? food.name })}
+                    onPress={() => setRemoving(food)}
+                  >
+                    {t('food.personal.delete')}
+                  </Button>
+                </div>
                 <LogAmount sourceId={food.id} ctx={props} source={personalLogSource(food)} />
                 {__FEATURE_F_030__ && servings ? (
                   <ServingControls
@@ -229,8 +303,8 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
           </Button>
         ) : null}
       </section>
-      <section aria-labelledby="personal-food-new">
-        <h2 id="personal-food-new">{t('food.personal.formTitle')}</h2>
+      <section className="card" aria-labelledby="personal-food-new">
+        <h2 id="personal-food-new">{editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}</h2>
         <form
           ref={formRef}
           noValidate
@@ -317,14 +391,46 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
           >
             {unconfirmed ? t('action.retry') : t('food.personal.save')}
           </Button>
+          {editing && !unconfirmed ? (
+            <Button variant="text" onPress={() => startEdit(null)}>
+              {t('food.personal.cancelEdit')}
+            </Button>
+          ) : null}
         </form>
       </section>
+      <ConfirmDialog
+        open={removing !== null}
+        title={t('food.personal.deleteTitle')}
+        body={t('food.personal.deleteBody', { name: removing?.name ?? '' })}
+        confirmLabel={t('food.personal.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (removing) void remove(removing);
+        }}
+        onCancel={() => setRemoving(null)}
+      />
       {discard}
     </div>
   );
 }
 
 const withError = (error: string | undefined): { error?: string } => (error === undefined ? {} : { error });
+
+/** A stored food as typed values; the product code stays in the payload even while F-028 hides its field. */
+const draftOf = (food: PersonalFood): PersonalFoodDraft => {
+  const typed = (value: string | undefined): string => value?.replace('.', ',') ?? '';
+  return {
+    name: food.name,
+    basis: food.basis,
+    energyUnit: food.energyUnit,
+    energyValue: typed(food.energyValue),
+    proteinPerBasis: typed(food.proteinPerBasis),
+    fatPerBasis: typed(food.fatPerBasis),
+    carbohydratePerBasis: typed(food.carbohydratePerBasis),
+    ...(food.code ? { code: food.code } : {}),
+  };
+};
 
 /** The command payload of a checked draft: the checked values and the zone the server dates the food in. */
 const payloadOf = (values: PersonalFoodValues, zone: FoodContext['zone']): PersonalFoodInput => ({

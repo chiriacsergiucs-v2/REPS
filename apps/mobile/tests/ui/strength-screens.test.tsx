@@ -2,7 +2,6 @@
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
 import { t } from '@reps/i18n';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -157,13 +156,13 @@ describe('WorkoutsScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
   });
   it('asks to resume or discard when another workout is active', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     mockStrength.startDraft = jest.fn(async () => err({ kind: 'session_active', draft: draft() }));
     await open(<WorkoutsScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('journal.startWorkout') }));
-    await waitFor(() => expect(alert).toHaveBeenCalledWith(t('resume.title'), t('resume.body'), expect.any(Array)));
-    const labels = (alert.mock.calls[0]?.[2] ?? []).map((b) => b.text);
-    expect(labels).toEqual([t('active.discard'), t('action.cancel'), t('journal.resumeWorkout')]);
+    expect(await screen.findByText(t('resume.body'))).toBeTruthy();
+    for (const name of [t('journal.resumeWorkout'), t('active.discard'), t('action.cancel')]) {
+      expect(screen.getAllByRole('button', { name }).length).toBeGreaterThan(0);
+    }
   });
   it('shows the storage problem when a workout cannot be started', async () => {
     mockStrength.startDraft = jest.fn(async () => err({ kind: 'storage_unavailable' }));

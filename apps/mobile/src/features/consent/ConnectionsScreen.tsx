@@ -6,19 +6,29 @@
 import { CATEGORIES, connectionLabel, consentData, type Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, Button, List, ListRow, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, OfflineBanner, Screen, useTheme, Card, HeroImage, IconListRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
-import { CLIENTS_HREF, clientHref, TRAINER_HOME_HREF } from '../routes.ts';
+import {
+  ASSIGNED_HREF,
+  CLIENTS_HREF,
+  clientHref,
+  PLANS_HREF,
+  SHARING_OVERVIEW_HREF,
+  TRAINER_HOME_HREF,
+} from '../routes.ts';
+import { FEATURE_F_011, FEATURE_F_021, FEATURE_F_064 } from '../feature-constants.ts';
+import { tS4 } from '@reps/i18n/screens-s4';
+import { tS5 } from '@reps/i18n/screens-s5';
 import { PullToRefresh } from '../PullToRefresh.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
-import { LoadingLine, Section } from '../ui.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 const nameOf = (name: string | null, email: string) => name ?? email;
 
@@ -31,9 +41,10 @@ function ConnectedBanner({ onOpen }: { onOpen: (relationshipId: string) => void 
   const shared = CATEGORIES.filter((c) => note[c] === 'shared');
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <ListRow
-        title={t('journal.connected', { trainer: note.trainer, categories: categoryList(shared) })}
-        onPress={() => onOpen(note.relationshipId)}
+      <IconListRow
+        icon="check"
+        label={t('journal.connected', { trainer: note.trainer, categories: categoryList(shared) })}
+        onClick={() => onOpen(note.relationshipId)}
       />
       <Button
         label={t('action.close')}
@@ -68,49 +79,75 @@ export function ConnectionsScreen() {
       refreshControl={<PullToRefresh onRefresh={() => Promise.all([refreshConnections(), refreshPending()])} />}
     >
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      <HeroImage art="conexiuni" variant="thumb" />
       <AppText variant="title">{t('conn.title')}</AppText>
       <ConnectedBanner onOpen={(id) => router.push(`/sharing/${id}`)} />
-      <Section title={t('conn.myTrainers')}>
+      <Card title={t('conn.myTrainers')}>
         {connections.status === 'loading' ? <LoadingLine /> : null}
         {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
         {connections.status === 'ready' && trainers.length === 0 ? (
           <AppText color="muted">{t('conn.noTrainers')}</AppText>
         ) : null}
-        <List>
-          {trainers.map((c) => (
-            <ListRow
-              key={c.relationshipId}
-              title={nameOf(c.trainerName, c.trainerEmail)}
-              subtitle={sharingSummary(c, 'client')}
-              onPress={() => router.push(`/sharing/${c.relationshipId}`)}
-            />
-          ))}
-        </List>
-      </Section>
+        {trainers.map((c) => (
+          <IconListRow
+            key={c.relationshipId}
+            icon="person"
+            label={nameOf(c.trainerName, c.trainerEmail)}
+            detail={sharingSummary(c, 'client')}
+            onClick={() => router.push(`/sharing/${c.relationshipId}`)}
+          />
+        ))}
+      </Card>
+      {FEATURE_F_021 && FEATURE_F_064 && trainers.length > 0 ? (
+        <Card>
+          <IconListRow icon="shield" label={tS5('overview.title')} onClick={() => router.push(SHARING_OVERVIEW_HREF)} />
+        </Card>
+      ) : null}
+      {FEATURE_F_011 && trainers.length > 0 ? (
+        <Card>
+          <IconListRow icon="dumbbell" label={tS4('assigned.link')} onClick={() => router.push(ASSIGNED_HREF)} />
+        </Card>
+      ) : null}
       <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>
-          <List>
-            <ListRow title={t('conn.myClients')} onPress={() => router.push(CLIENTS_HREF)} />
-            <ListRow title={tWidgets('conn.trainerHome')} onPress={() => router.push(TRAINER_HOME_HREF)} />
-          </List>
+          <Card>
+            <IconListRow icon="people" label={t('conn.myClients')} onClick={() => router.push(CLIENTS_HREF)} />
+            <IconListRow
+              icon="chart"
+              label={tWidgets('conn.trainerHome')}
+              onClick={() => router.push(TRAINER_HOME_HREF)}
+            />
+          </Card>
+          {FEATURE_F_011 ? (
+            <Card>
+              <IconListRow icon="notebook" label={tS4('plans.link')} onClick={() => router.push(PLANS_HREF)} />
+            </Card>
+          ) : null}
           {clients.length === 0 ? <AppText color="muted">{t('conn.noClients')}</AppText> : null}
-          <List>
-            {clients.map((c) => (
-              <ListRow
-                key={c.relationshipId}
-                title={connectionLabel(c)}
-                subtitle={[c.clientEmail, sharingSummary(c, 'trainer')].join(' · ')}
-                onPress={() => router.push(clientHref(c.relationshipId))}
-              />
-            ))}
-          </List>
+          {clients.length > 0 ? (
+            <Card>
+              {clients.map((c) => (
+                <IconListRow
+                  key={c.relationshipId}
+                  icon="person"
+                  label={connectionLabel(c)}
+                  detail={[c.clientEmail, sharingSummary(c, 'trainer')].join(' · ')}
+                  onClick={() => router.push(clientHref(c.relationshipId))}
+                />
+              ))}
+            </Card>
+          ) : null}
         </>
       ) : null}
       {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}
       <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
       {pendingCount > 0 ? (
-        <ListRow title={t('conn.pending', { n: String(pendingCount) })} onPress={() => router.push('/pending')} />
+        <IconListRow
+          icon="clock"
+          label={t('conn.pending', { n: String(pendingCount) })}
+          onClick={() => router.push('/pending')}
+        />
       ) : null}
     </Screen>
   );

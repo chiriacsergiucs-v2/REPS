@@ -38,21 +38,25 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
     else setCopyFailed(true);
   };
   return (
-    <div className="consent__panel">
+    <div className="card consent__panel">
       <TextField label={t('invite.link')} value={link} onChange={() => undefined} readOnly multiline />
       <div className="btn-group btn-group--stack">
-        <Button variant="secondary" onPress={() => void onCopy(link)}>
+        <Button variant="secondary" icon="copy" onPress={() => void onCopy(link)}>
           {t('invite.copyLink')}
         </Button>
         {canShare ? (
-          <Button variant="secondary" onPress={() => void navigator.share({ url: link }).catch(() => undefined)}>
+          <Button
+            variant="secondary"
+            icon="share"
+            onPress={() => void navigator.share({ url: link }).catch(() => undefined)}
+          >
             {t('invite.share')}
           </Button>
         ) : null}
       </div>
       <TextField label={t('invite.code')} value={shown} onChange={() => undefined} readOnly />
       <div className="btn-group btn-group--stack">
-        <Button variant="secondary" onPress={() => void onCopy(shown)}>
+        <Button variant="secondary" icon="copy" onPress={() => void onCopy(shown)}>
           {t('invite.copyCode')}
         </Button>
       </div>

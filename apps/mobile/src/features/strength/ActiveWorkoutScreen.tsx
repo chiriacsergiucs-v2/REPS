@@ -5,6 +5,10 @@
 // freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not built: the draft stays
 // on the device and finishing needs the connection (D-317). The rest timer counts from the saved set's own time, so it is
 // right after a relaunch too (`restCountdown`, the web's function).
+import { formatDecimal } from '@reps/i18n';
+import { repsRange } from '@reps/app-core/strength';
+import { pluralText } from '@reps/i18n';
+import { tPlaces } from '@reps/i18n/places';
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { tRunD } from '@reps/i18n/run-d';
@@ -12,7 +16,7 @@ import {
   addSet,
   deleteSet,
   editSet,
-  exerciseOrder,
+  exercisePlan,
   findSameName,
   restoreSet,
   searchExerciseList,
@@ -28,6 +32,9 @@ import {
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
+  type PreviousSetValues,
+  backendEquipmentTags,
+  filterByEquipment,
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
@@ -45,22 +52,26 @@ import {
   TextButton,
   TextField,
   useTheme,
+  HeroImage,
+  useDesign,
 } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
-import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_057 } from '../feature-constants.ts';
+import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_052, FEATURE_F_057 } from '../feature-constants.ts';
 import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
+import { readChosenPlace } from '../../platform/places.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
 import { ExerciseCatalog } from './ExerciseCatalog.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
-import { PreviousSetLabel } from './PreviousSetLabel.tsx';
+import { SetHeader, SetLine } from './SetTable.tsx';
+import { PreviousSetLabel, PreviousSetsRead } from './PreviousSetLabel.tsx';
 import { Elapsed } from './Elapsed.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
@@ -82,7 +93,24 @@ function ExercisePicker(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [creating, once] = useSingleFlight();
   const typed = query.trim();
-  const matches = searchExerciseList(typed, exercises);
+  // F-052: the chosen place hides the exercises that need other equipment, as the web picker does.
+  const [placeTags, setPlaceTags] = useState<ReadonlyArray<string> | null>(null);
+  useEffect(() => {
+    if (!FEATURE_F_052 || accountId === null) return;
+    let live = true;
+    void readChosenPlace(accountId).then(async (id) => {
+      if (id === null) return;
+      const found = await backendEquipmentTags.locations();
+      const place = found.ok ? found.value.find((p) => p.id === id) : undefined;
+      if (live && place) setPlaceTags(place.equipmentTags);
+    });
+    return () => {
+      live = false;
+    };
+  }, [accountId]);
+  const found = searchExerciseList(typed, exercises);
+  const matches = placeTags === null ? found : filterByEquipment(found, placeTags);
+  const hidden = found.length - matches.length;
   const exact = findSameName(typed, exercises);
 
   const create = async () => {
@@ -99,7 +127,12 @@ function ExercisePicker(props: {
     <View style={{ gap: theme.spacing.space2 }}>
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
-      {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
+      {typed !== '' && found.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
+      {hidden > 0 ? (
+        <AppText variant="caption" color="muted">
+          {pluralText(tPlaces('strength.location.hidden', { n: String(hidden) }), hidden)}
+        </AppText>
+      ) : null}
       <List>
         {matches.map((exercise) => (
           <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
@@ -209,6 +242,7 @@ type Panel =
   | null;
 
 export function ActiveWorkoutScreen() {
+  const design = useDesign();
   const theme = useTheme();
   const { accountId, online, now, zone } = useJournalContext();
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -340,6 +374,33 @@ export function ActiveWorkoutScreen() {
 
   /** A write refused as stale: read the exercises and their settings again, so the next try has their revisions. */
   const reload = () => setSettingsAttempt((n) => n + 1);
+
+  const [previousSets, setPreviousSets] = useState(() => new Map<Uuid, PreviousSetValues[]>());
+  const keepPrevious = useCallback(
+    (exerciseId: Uuid, sets: PreviousSetValues[]) => setPreviousSets((all) => new Map(all).set(exerciseId, sets)),
+    [],
+  );
+  // A workout that follows a routine opens on its first exercise with sets left, once per screen.
+  const planOpened = useRef(false);
+  useEffect(() => {
+    if (planOpened.current || typeof draft !== 'object' || draft === null) return;
+    planOpened.current = true;
+    if (!draft.routine || isFrozen(draft)) return;
+    const next = exercisePlan(draft).find((e) => e.planned !== null && e.saved < e.planned.sets);
+    if (!next) return;
+    const seq = ++chooseSeq.current;
+    void Promise.resolve().then(async () => {
+      setCurrent({ id: next.exerciseId, name: next.exerciseName });
+      const prefill = await strengthData.resumePrefill(next.exerciseId, draft);
+      if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
+      setForm(toForm(prefill));
+      setPrefillHint(
+        prefill.from.kind === 'previous_session'
+          ? t('active.prefillFrom', { date: shortDate(prefill.from.sessionDate, civilDateAt(now(), zone)) })
+          : null,
+      );
+    });
+  }, [draft, now, zone]);
 
   if (accountId === null) return null;
   if (draft === 'loading')
@@ -522,14 +583,25 @@ export function ActiveWorkoutScreen() {
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   // ADR-062: the exercise being logged comes first; the others wait below the logger and can be folded away.
-  const order = exerciseOrder(active);
+  const order = exercisePlan(active);
   const chosen = !readOnly && current ? current.id : null;
   const shownFirst = order.filter((e) => chosen === null || e.exerciseId === chosen);
   const others = chosen === null ? [] : order.filter((e) => e.exerciseId !== chosen);
   const position = order.findIndex((e) => e.exerciseId === chosen) + 1;
 
-  const block = ({ exerciseId, exerciseName }: { exerciseId: Uuid; exerciseName: string }) => {
+  const saved = (exerciseId: Uuid) => active.sets.filter((s) => s.exerciseId === exerciseId).length;
+  const previousCell = (previous: PreviousSetValues[] | null, index: number) => {
+    if (previous === null) return null;
+    const p = previous[index];
+    const value = p
+      ? t('active.table.loadReps', { load: formatDecimal(p.loadValue), reps: String(p.reps) })
+      : t('active.table.none');
+    return { value, label: t('active.table.previousValue', { value }) };
+  };
+
+  const block = ({ exerciseId, exerciseName, planned }: (typeof order)[number]) => {
     const exercise = exerciseOf(exerciseId, exerciseName);
+    const previous = FEATURE_F_057 ? (previousSets.get(exerciseId) ?? []) : null;
     const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
     return (
       <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
@@ -556,16 +628,23 @@ export function ActiveWorkoutScreen() {
             {t('reminder.private')}
           </AppText>
         ) : null}
-        <List>
+        {FEATURE_F_057 ? (
+          <PreviousSetsRead exerciseId={exerciseId} routineId={active.routine?.id ?? null} onFound={keepPrevious} />
+        ) : null}
+        <View style={{ gap: theme.spacing.space2 }}>
+          {saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? <SetHeader previous={previous !== null} /> : null}
           {active.sets
             .filter((s) => s.exerciseId === exerciseId)
             .map((s, index) => (
-              <ListRow
+              <SetLine
                 key={s.id}
+                number={index + 1}
+                previous={previousCell(previous, index)}
                 title={setSummary(s)}
-                {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
-                trailing={
-                  readOnly ? undefined : (
+                {...(FEATURE_F_050 ? { note: effortText(s) } : {})}
+                state="saved"
+                menu={
+                  readOnly ? null : (
                     <MenuButton
                       label={t('a11y.itemOptions', {
                         item: t('a11y.setItem', {
@@ -602,7 +681,20 @@ export function ActiveWorkoutScreen() {
                 }
               />
             ))}
-        </List>
+          {Array.from({ length: Math.max(0, (planned?.sets ?? 0) - saved(exerciseId)) }, (_, i) => {
+            const index = saved(exerciseId) + i;
+            const reps = planned ? repsRange(planned) : '';
+            return (
+              <SetLine
+                key={'planned-' + index}
+                number={index + 1}
+                previous={previousCell(previous, index)}
+                title={t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', { n: String(index + 1), reps })}
+                state={chosen === exerciseId && i === 0 ? 'current' : 'planned'}
+              />
+            );
+          })}
+        </View>
         {readOnly ? null : (
           <View style={{ gap: theme.spacing.space2 }}>
             {current?.id !== exerciseId ? (
@@ -622,8 +714,12 @@ export function ActiveWorkoutScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{t('active.title')}</AppText>
-      {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+      <View style={{ alignItems: 'center' }}>
+        <AppText variant="title" align="center">
+          {active.routine?.name ?? t('active.title')}
+        </AppText>
+        {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+      </View>
       <Button
         variant={!readOnly && current ? 'secondary' : 'primary'}
         label={frozen ? t('action.retry') : t('active.finish')}
@@ -651,12 +747,26 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {chosen === null ? null : (
-        <AppText color="muted" weight="700">
-          {t('active.position', {
-            n: String(position || order.length + 1),
-            total: String(position ? order.length : order.length + 1),
-          })}
-        </AppText>
+        <View>
+          <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+          <View
+            style={{
+              position: 'absolute',
+              top: theme.spacing.space2,
+              left: theme.spacing.space2,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.surface200,
+              paddingHorizontal: theme.spacing.space2,
+            }}
+          >
+            <AppText variant="caption" weight="700">
+              {t('active.position', {
+                n: String(position || order.length + 1),
+                total: String(position ? order.length : order.length + 1),
+              })}
+            </AppText>
+          </View>
+        </View>
       )}
       {shownFirst.map(block)}
 
@@ -672,7 +782,9 @@ export function ActiveWorkoutScreen() {
           <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
             {current.name}
           </AppText>
-          {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
+          {FEATURE_F_057 ? (
+            <PreviousSetLabel exerciseId={current.id} routine={active.routine} today={civilDateAt(now(), zone)} />
+          ) : null}
           <SetFields
             values={form}
             problems={problems}

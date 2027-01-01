@@ -66,6 +66,7 @@ export function personalFoodMessage(error: CommandError<PersonalFoodError>): Mes
   const base = baseCommandMessage(error);
   if (base) return base;
   if (error.kind !== 'invalid') return 'error.generic';
+  if ('code' in error && error.code === 'in_use') return 'food.personal.inUse';
   return 'code' in error && error.code === 'duplicate' && error.field === 'code'
     ? 'food.personal.code.duplicate'
     : 'food.personal.invalid';

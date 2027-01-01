@@ -2,6 +2,7 @@
 // least one confirmed, live session of the athlete (BR-042), and the sessions of a chosen date. Drafts are never marked
 // (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
 // opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
+import { exercisesText } from '@reps/app-core/strength';
 import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
 import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
@@ -18,6 +19,7 @@ import {
   Stepper,
   useAnnounce,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -107,7 +109,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{t('calendar.title')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="calendar" variant="thumb" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="title">{t('calendar.title')}</AppText>
+          <AppText color="muted">{t('calendar.subtitle')}</AppText>
+        </View>
+      </View>
       <Stepper
         value={formatMonth(month)}
         previousLabel={t('date.prevMonth')}
@@ -187,7 +195,12 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       {chosen ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <AppText variant="body" accessibilityRole="header">
-            {formatCivilDate(chosen, 'long')}
+            {sessions.status === 'ready' && sessions.value.length > 0
+              ? pluralText(
+                  t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.value.length) }),
+                  sessions.value.length,
+                )
+              : formatCivilDate(chosen, 'long')}
           </AppText>
           {sessions.status === 'loading' ? <LoadingLine /> : null}
           {sessions.status === 'error' ? <RetryBlock text={t('error.generic')} onRetry={reloadSessions} /> : null}
@@ -198,9 +211,16 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             {sessions.status === 'ready'
               ? sessions.value.map((s) => (
                   <ListRow
+                    icon="dumbbell"
                     key={s.id}
-                    title={sessionExerciseNames(s.sets)}
-                    subtitle={setsText(s.sets.length)}
+                    title={s.routineName ?? sessionExerciseNames(s.sets)}
+                    subtitle={[
+                      s.routineName ? sessionExerciseNames(s.sets) : null,
+                      exercisesText(s.sets),
+                      setsText(s.sets.length),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     onPress={() => strengthRoutes.session(s.id)}
                   />
                 ))

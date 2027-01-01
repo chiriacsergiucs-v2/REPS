@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { portionMacros, stepPortion } from '@reps/app-core/food-picked';
 import { t } from '@reps/i18n';
 import type { LabelEntryDraft, PortionMeasure } from '@reps/domain-food/model';
-import { Button, Icon } from '../../../ui-kit/index.ts';
+import { Button, HeroImage, Icon } from '../../../ui-kit/index.ts';
 import { MEASURE_KEY } from './shared.ts';
 import './food.css';
 
@@ -20,6 +20,7 @@ export function PickedFood(props: {
   const macros = portionMacros(draft);
   return (
     <div className="card food__picked">
+      <HeroImage art="original-b-food" variant="banner" />
       <p className="food__picked-name">{draft.foodName}</p>
       {energy === null ? null : <p className="food__hero-number">{energy}</p>}
       <div className="food__stepper">

@@ -19,6 +19,8 @@ export interface DialogProps {
   role?: 'dialog' | 'alertdialog';
   /** Id of the text that says what is asked, read out with the title of an alertdialog. */
   describedBy?: string | undefined;
+  /** A decorative painting above the title. */
+  media?: ReactNode;
   /** Hides the "Închide" button (confirmations close through their own buttons). */
   hideClose?: boolean;
 }
@@ -143,6 +145,7 @@ export function Dialog(props: DialogProps): ReactElement | null {
         }
       }}
     >
+      {props.media}
       <div className="dialog__head">
         <h2 id={titleId} className="dialog__title" tabIndex={-1}>
           {title}

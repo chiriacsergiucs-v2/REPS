@@ -20,6 +20,7 @@ import {
 import {
   Button,
   ChoiceGroup,
+  ConfirmDialog,
   EmptyState,
   focusFirstInvalid,
   LoadingState,
@@ -28,6 +29,7 @@ import {
   ScreenTitle,
   TextField,
   useLoad,
+  HeroImage,
 } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { PATHS } from '../routes.ts';
@@ -53,8 +55,11 @@ export function TodayChecklist({ data = foodPlanDays }: { data?: FoodPlanDays })
   return (
     <div className="screen today-checklist">
       <BackButton parent={PATHS.journal} />
-      <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
-      <p>{formatCivilDate(date, 'long')}</p>
+      <div className="card">
+        <HeroImage art="lista-de-azi" variant="banner" />
+        <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
+        <p>{formatCivilDate(date, 'long')}</p>
+      </div>
       <Day key={account.id + '|' + date} data={data} accountId={account.id} date={date} />
     </div>
   );
@@ -82,6 +87,8 @@ function Day({
   const [label, setLabel] = useState('');
   const [labelError, setLabelError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; label: string; error: string | null } | null>(null);
+  const [deleting, setDeleting] = useState<PlanDayItem | null>(null);
   // Items with a write on its way: a second press would report a false conflict.
   const writing = useRef(new Set<string>());
 
@@ -97,6 +104,43 @@ function Day({
     );
     writing.current.delete(item.id);
     if (saved.ok) setItems((held) => held?.map((i) => (i.id === item.id ? { ...i, ...saved.value } : i)) ?? held);
+    else setMessage(refusal(saved.error));
+    reload();
+  };
+
+  const rename = async (item: PlanDayItem) => {
+    if (!editing || writing.current.has(item.id)) return;
+    const checked = validatePlanDayLabel(editing.label);
+    if (!checked.ok) return setEditing({ ...editing, error: refusal(checked.error) });
+    writing.current.add(item.id);
+    setMessage(null);
+    const change = { itemId: item.id, baseRevision: item.revision, label: checked.value };
+    const saved = await runWithPending(
+      pendingKey(accountId, 'food_update_plan_day_item', item.id, checked.value),
+      change,
+      (operationId) => data.updateItem(change, { operationId, accountId }),
+    );
+    writing.current.delete(item.id);
+    if (saved.ok) {
+      setItems((held) => held?.map((i) => (i.id === item.id ? { ...i, ...saved.value } : i)) ?? held);
+      setEditing(null);
+    } else setMessage(refusal(saved.error));
+    reload();
+  };
+
+  const remove = async (item: PlanDayItem) => {
+    setDeleting(null);
+    if (writing.current.has(item.id)) return;
+    writing.current.add(item.id);
+    setMessage(null);
+    const ref = { itemId: item.id, baseRevision: item.revision };
+    const saved = await runWithPending(
+      pendingKey(accountId, 'food_delete_plan_day_item', item.id),
+      ref,
+      (operationId) => data.deleteItem(ref, { operationId, accountId }),
+    );
+    writing.current.delete(item.id);
+    if (saved.ok) setItems((held) => held?.filter((i) => i.id !== item.id) ?? held);
     else setMessage(refusal(saved.error));
     reload();
   };
@@ -123,7 +167,82 @@ function Day({
     reload();
   };
 
-  const names = uniqueNames((items ?? []).map((item) => item.label));
+  const all = items ?? [];
+  const names = new Map(uniqueNames(all.map((item) => item.label)).map((name, i) => [all[i]?.id, name]));
+  const planned = all.filter((item) => item.planId !== null);
+  const own = all.filter((item) => item.planId === null);
+
+  const row = (item: PlanDayItem): ReactElement => {
+    const name = names.get(item.id) ?? item.label;
+    const action = (key: 'plan.own.edit' | 'plan.own.delete') =>
+      tS1('plan.item.action', { action: tS1(key), item: name });
+    return (
+      <li key={item.id} className="today-checklist__item">
+        {editing?.id === item.id ? (
+          <form
+            noValidate
+            className="today-checklist__edit"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void rename(item);
+            }}
+          >
+            <TextField
+              label={tS1('plan.add.label')}
+              value={editing.label}
+              maxLength={PLAN_DAY_LABEL_MAX}
+              onChange={(value) => setEditing({ id: item.id, label: value, error: null })}
+              {...(editing.error ? { error: editing.error } : {})}
+            />
+            <span className="today-checklist__actions">
+              <Button variant="primary" type="submit">
+                {tS1('plan.own.save')}
+              </Button>
+              <Button variant="secondary" onPress={() => setEditing(null)}>
+                {tS1('plan.own.cancel')}
+              </Button>
+            </span>
+          </form>
+        ) : (
+          <span className="today-checklist__label">{item.label}</span>
+        )}
+        <span className="today-checklist__status" role="status">
+          {tS1('plan.item.status', {
+            kind: tS1(`plan.item.${item.kind}`),
+            state: tS1(`plan.item.${item.state}`),
+          })}
+        </span>
+        <span className="today-checklist__actions">
+          {(['done', 'skipped'] as const).map((state) => (
+            <Button
+              key={state}
+              variant={item.state === state ? 'primary' : 'secondary'}
+              pressed={item.state === state}
+              accessibleName={tS1('plan.item.action', { action: tS1(`plan.item.${state}`), item: name })}
+              onPress={() => void mark(item, state)}
+            >
+              {tS1(`plan.item.${state}`)}
+            </Button>
+          ))}
+          {item.planId === null ? (
+            <>
+              <Button
+                variant="secondary"
+                accessibleName={action('plan.own.edit')}
+                onPress={() => setEditing({ id: item.id, label: item.label, error: null })}
+              >
+                {tS1('plan.own.edit')}
+              </Button>
+              <Button variant="secondary" accessibleName={action('plan.own.delete')} onPress={() => setDeleting(item)}>
+                {tS1('plan.own.delete')}
+              </Button>
+            </>
+          ) : null}
+        </span>
+      </li>
+    );
+  };
+
   return (
     <>
       {message ? (
@@ -134,40 +253,44 @@ function Day({
       {load.status === 'loading' && items === null ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {items && items.length === 0 ? <EmptyState text={tS1('plan.today.empty')} /> : null}
-      {items && items.length > 0 ? (
-        <ul className="today-checklist__list" aria-label={tS1('plan.today.list')}>
-          {items.map((item, index) => (
-            <li key={item.id} className="today-checklist__item">
-              <span className="today-checklist__label">{item.label}</span>
-              <span className="today-checklist__status" role="status">
-                {tS1('plan.item.status', {
-                  kind: tS1(`plan.item.${item.kind}`),
-                  state: tS1(`plan.item.${item.state}`),
-                })}
-              </span>
-              <span className="today-checklist__actions">
-                {(['done', 'skipped'] as const).map((state) => (
-                  <Button
-                    key={state}
-                    variant={item.state === state ? 'primary' : 'secondary'}
-                    pressed={item.state === state}
-                    accessibleName={tS1('plan.item.action', {
-                      action: tS1(`plan.item.${state}`),
-                      item: names[index] ?? item.label,
-                    })}
-                    onPress={() => void mark(item, state)}
-                  >
-                    {tS1(`plan.item.${state}`)}
-                  </Button>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {planned.length > 0 ? (
+        <div className="card">
+          <h2>{tS1('plan.today.list')}</h2>
+          <p className="today-checklist__count">
+            {tS1('plan.today.progress', {
+              done: String(planned.filter((i) => i.state === 'done').length),
+              total: String(planned.length),
+            })}
+          </p>
+          <ul className="today-checklist__list" aria-label={tS1('plan.today.list')}>
+            {planned.map(row)}
+          </ul>
+        </div>
       ) : null}
+      {own.length > 0 ? (
+        <div className="card">
+          <h2>{tS1('plan.own.title')}</h2>
+          <p className="today-checklist__count">{tS1('plan.own.count', { count: String(own.length) })}</p>
+          <ul className="today-checklist__list" aria-label={tS1('plan.own.title')}>
+            {own.map(row)}
+          </ul>
+        </div>
+      ) : null}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={tS1('plan.own.deleteTitle', { item: deleting?.label ?? '' })}
+        body={tS1('plan.own.deleteBody')}
+        confirmLabel={tS1('plan.own.delete')}
+        cancelLabel={tS1('plan.own.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          if (deleting) void remove(deleting);
+        }}
+        onCancel={() => setDeleting(null)}
+      />
       <form
         noValidate
-        className="today-checklist__add"
+        className="card today-checklist__add"
         aria-labelledby="today-add"
         onSubmit={(event) => {
           event.preventDefault();

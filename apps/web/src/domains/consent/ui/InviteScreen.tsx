@@ -12,6 +12,7 @@ import {
   useFocusRefusal,
   useFocusWhenLost,
   ScreenTitle,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
@@ -111,6 +112,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
 
   return (
     <div ref={screen} className="screen consent consent--form">
+      <HeroImage art="invita-un-client" variant="banner" />
       <ScreenTitle>{t('invite.title')}</ScreenTitle>
       {issued ? (
         <InviteLinkPanel
@@ -120,14 +122,14 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
           invitationPath={props.invitationPath}
         />
       ) : withheld ? (
-        <div className="consent__form">
+        <div className="card consent__form">
           <p role="alert">{t('invite.withheld')}</p>
           <Button variant="primary" busy={busy} onPress={() => void reissueWithheld()}>
             {t('pending.reissue')}
           </Button>
         </div>
       ) : (
-        <form ref={form} className="consent__form" noValidate onSubmit={(e) => void create(e)}>
+        <form ref={form} className="card consent__form" noValidate onSubmit={(e) => void create(e)}>
           {props.askName ? (
             <TextField
               label={t('invite.displayName')}

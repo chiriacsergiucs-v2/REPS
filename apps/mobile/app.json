@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "[IOS_BUNDLE_ID]"
+      "bundleIdentifier": "ro.reps.app"
     },
     "android": {
       "adaptiveIcon": {

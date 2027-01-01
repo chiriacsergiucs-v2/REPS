@@ -1,8 +1,7 @@
 name: iOS build check
 # Compiles the iPhone app on a GitHub runner and opens it in a simulator, with no Apple or Expo account and no secret.
-# Manual, and on a pull request that changes this file. The bundle identifier is a temporary test id written into the
-# runner's copy of app.json only; the real id is Question 170 (docs/runbooks/mobile-build.md). Nothing is signed (QG-12),
-# so the result cannot be installed on a phone. A simulator result is not a phone result (Task 747).
+# Manual, and on a pull request that changes this file. Nothing is signed (QG-12), so the result cannot be
+# installed on a phone (docs/runbooks/mobile-build.md). A simulator result is not a phone result (Task 747).
 on:
   workflow_dispatch:
   pull_request:
@@ -20,19 +19,16 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_NO_TELEMETRY: '1'
-      APP_ID: app.reps.test
+      APP_ID: ro.reps.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Test bundle identifier and the public settings of the preview profile
+      - name: The public settings of the preview profile
         run: |
           node -e '
             const fs = require("node:fs");
-            const app = JSON.parse(fs.readFileSync("apps/mobile/app.json", "utf8"));
-            app.expo.ios.bundleIdentifier = process.env.APP_ID;
-            fs.writeFileSync("apps/mobile/app.json", JSON.stringify(app, null, 2));
             const eas = JSON.parse(fs.readFileSync("apps/mobile/eas.json", "utf8"));
             const vars = Object.entries(eas.build.preview.env).map(([k, v]) => `${k}=${v}\n`);
             fs.appendFileSync(process.env.GITHUB_ENV, vars.join(""));

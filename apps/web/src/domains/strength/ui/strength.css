@@ -603,3 +603,7 @@ section.strength__superset {
   flex: 1 1 100%;
   text-align: center;
 }
+/* A painting before the title, not at the far edge. */
+.strength__header-lead {
+  justify-content: flex-start;
+}

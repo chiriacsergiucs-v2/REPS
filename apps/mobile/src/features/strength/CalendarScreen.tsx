@@ -19,6 +19,7 @@ import {
   Stepper,
   useAnnounce,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -108,8 +109,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{t('calendar.title')}</AppText>
-      <AppText color="muted">{t('calendar.subtitle')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="calendar" variant="thumb" />
+        <View style={{ flex: 1 }}>
+          <AppText variant="title">{t('calendar.title')}</AppText>
+          <AppText color="muted">{t('calendar.subtitle')}</AppText>
+        </View>
+      </View>
       <Stepper
         value={formatMonth(month)}
         previousLabel={t('date.prevMonth')}

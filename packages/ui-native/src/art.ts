@@ -10,6 +10,7 @@ export const ART = {
   'antrenament-in-desfasurare': require('../../tokens/art/antrenament-in-desfasurare.jpg'),
   'antrenament-incheiat': require('../../tokens/art/antrenament-incheiat.jpg'),
   antrenamente: require('../../tokens/art/antrenamente.jpg'),
+  calendar: require('../../tokens/art/calendar.jpg'),
   'antrenamente-primite': require('../../tokens/art/antrenamente-primite.jpg'),
   'cauta-un-produs': require('../../tokens/art/cauta-un-produs.jpg'),
   'ce-partajezi': require('../../tokens/art/ce-partajezi.jpg'),

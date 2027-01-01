@@ -5,7 +5,15 @@ import { useEffect, useState, type ReactElement, useRef } from 'react';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
-import { DateStepper, EmptyState, ListRow, LoadingState, useDocumentTitle, ReadError } from '../../../ui-kit/index.ts';
+import {
+  DateStepper,
+  EmptyState,
+  HeroImage,
+  ListRow,
+  LoadingState,
+  useDocumentTitle,
+  ReadError,
+} from '../../../ui-kit/index.ts';
 import {
   lastDayOf,
   monthGrid,
@@ -41,10 +49,15 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
 
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('calendar.title')}
-      </h1>
-      <p className="strength__cue">{t('calendar.subtitle')}</p>
+      <div className="screen-header strength__header-lead">
+        <HeroImage art="calendar" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('calendar.title')}
+          </h1>
+          <p className="strength__cue">{t('calendar.subtitle')}</p>
+        </div>
+      </div>
       <DateStepper mode="month" value={month} onChange={go} />
       {/* The stepper stays mounted across months, so it keeps focus and announces; the month below starts fresh. */}
       <MonthBody key={month} ctx={ctx} month={month} />

@@ -10,6 +10,7 @@ export type ArtName =
   | 'antrenament-in-desfasurare'
   | 'antrenament-incheiat'
   | 'antrenamente'
+  | 'calendar'
   | 'antrenamente-primite'
   | 'cauta-un-produs'
   | 'ce-partajezi'

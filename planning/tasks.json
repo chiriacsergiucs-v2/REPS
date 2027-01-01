@@ -50079,7 +50079,7 @@
       "title": "Make the phone app follow the window size of an iPhone Duo, folded and unfolded",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50090,7 +50090,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request 607. Checked in the iPhone Duo simulator (iOS 27.1) folded, unfolded, rotated and while folding, and on an iPhone 17 simulator; apps/mobile/tests/ui/side-insets.test.tsx. Left: a look at a real iPhone Duo on a new TestFlight build, and the signed-in screens with real data.",
       "history": [
         {
           "date": "2027-01-01",

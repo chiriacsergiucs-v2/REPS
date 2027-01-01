@@ -182,7 +182,14 @@ function Picture({ content }: { content: StoryContent }) {
 
   return (
     <>
-      <View accessible accessibilityRole="image" accessibilityLabel={tStory('food.story.preview', { content: text })}>
+      {/* As wide as a phone at most, so the picture keeps its size on an unfolded iPhone Duo (Task 1048). The limit is on
+          the parent: on the picture itself the height would follow the width before the limit. */}
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={tStory('food.story.preview', { content: text })}
+        style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}
+      >
         <View
           ref={picture}
           collapsable={false}
@@ -192,10 +199,7 @@ function Picture({ content }: { content: StoryContent }) {
             backgroundColor: theme.colors.surface100,
             padding: theme.spacing.space6,
             gap: theme.spacing.space4,
-            // As wide as a phone at most: the picture keeps its size on an unfolded iPhone Duo (Task 1048).
             width: '100%',
-            maxWidth: 440,
-            alignSelf: 'center',
           }}
         >
           <AppText variant="title">{title}</AppText>

@@ -29,14 +29,17 @@ function Illustration({ image, alt }: { image: CatalogExerciseImage; alt: string
   const [licence, setLicence] = useState(false);
   return (
     <View>
-      <Image
-        accessible
-        accessibilityLabel={alt}
-        source={{ uri: catalogImageUri(image) }}
-        resizeMode="contain"
-        // As wide as a phone at most, so it fits the height of an unfolded iPhone Duo (Task 1048).
-        style={{ width: '100%', maxWidth: 440, alignSelf: 'center', aspectRatio: 1 }}
-      />
+      {/* As wide as a phone at most, so it fits the height of an unfolded iPhone Duo (Task 1048). The limit is on the
+          parent: on the image itself the height would follow the width before the limit. */}
+      <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+        <Image
+          accessible
+          accessibilityLabel={alt}
+          source={{ uri: catalogImageUri(image) }}
+          resizeMode="contain"
+          style={{ width: '100%', aspectRatio: 1 }}
+        />
+      </View>
       <AppText variant="caption" color="muted">
         {catalogCreditText(image.attribution, image.licence)}
       </AppText>

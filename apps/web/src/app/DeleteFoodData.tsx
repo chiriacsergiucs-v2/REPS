@@ -1,5 +1,5 @@
 // The deletions of SCR-002 after a consent withdrawal (ADR-049, ADR-059; C-FO-96, C-FO-97, C-BO-04, C-BO-09): every meal plan,
-// the grocery list, the body profile, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. Every
+// the grocery list, the body profile, every routine, and every body measurement and calorie target, each after its own question, permanent. The database allows them without consent; nothing else changes. Every
 // confirmed question is a new command: a reused id could replay an old answer and delete nothing.
 import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
@@ -9,6 +9,7 @@ import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { bodyData } from '../domains/body/index.ts';
 import { foodGrocery, foodPlans } from '../domains/food/index.ts';
+import { deleteAllRoutines } from '../domains/strength/index.ts';
 import { Button, ConfirmDialog, useToast } from '../ui-kit/index.ts';
 import { useOnlineStatus } from './services.tsx';
 
@@ -22,14 +23,20 @@ type DeleteCommand =
   | 'food_delete_grocery_list'
   | 'body_delete_all_measurements'
   | 'body_delete_all_calorie_targets'
-  | 'body_delete_all_profile';
+  | 'body_delete_all_profile'
+  | 'strength_delete_all_routines';
 
 interface Deletion {
   command: DeleteCommand;
   send: Delete;
   /** A second command behind the same button and question. */
   also?: { command: DeleteCommand; send: Delete };
-  label: 'account.deletePlans' | 'account.deleteList' | 'account.deleteMeasurements' | 'account.deleteProfile';
+  label:
+    | 'account.deletePlans'
+    | 'account.deleteList'
+    | 'account.deleteMeasurements'
+    | 'account.deleteProfile'
+    | 'account.deleteRoutines';
 }
 
 const DELETIONS: ReadonlyArray<Deletion> = [
@@ -68,6 +75,11 @@ const DELETIONS: ReadonlyArray<Deletion> = [
     command: 'body_delete_all_profile',
     send: ((opts) => bodyData.deleteAllProfile(opts)) as Delete,
     label: 'account.deleteProfile',
+  },
+  {
+    command: 'strength_delete_all_routines',
+    send: ((opts) => deleteAllRoutines(opts)) as Delete,
+    label: 'account.deleteRoutines',
   },
 ];
 

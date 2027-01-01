@@ -105,6 +105,9 @@ begin
   values (tap.jid(p, 'set1'), s1, p, ex, 1, 30, 'kg', 8), (tap.jid(p, 'set'), s2, p, ex, 1, 32.5, 'kg', 8);
   insert into public.strength_exercise_reminders (client_id, exercise_id, body) values (p, ex, 'Spatele drept');
   insert into public.strength_rest_timers (client_id, exercise_id) values (p, ex);
+  insert into public.strength_routines (id, client_id, set_by, name) values (tap.jid(p, 'routine'), p, p, 'Rutina');
+  insert into public.strength_routine_lines (routine_id, client_id, position, exercise_id, target_sets, reps_low,
+    reps_high) values (tap.jid(p, 'routine'), p, 1, ex, 3, 8, 12);
   insert into public.strength_schedule_days (client_id, weekday, day_type, last_operation_id)
   values (p, 1, 'hard', gen_random_uuid());
   insert into public.strength_schedule_overrides (client_id, override_date, action, last_operation_id)

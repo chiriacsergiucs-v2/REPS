@@ -15,6 +15,7 @@ export const roRoutines = {
   'routines.day.7': 'Duminică',
   'routines.noDay': 'Fără zi fixă',
   'routines.line': 'Serii: {sets} · Repetări: {reps}',
+  'routines.holdLine': 'Serii: {sets} · Secunde: {reps}',
   'routines.rest': 'Pauză: {seconds} s',
   'routines.delete': 'Șterge rutina',
   'routines.deleteNamed': 'Șterge rutina „{name}”',

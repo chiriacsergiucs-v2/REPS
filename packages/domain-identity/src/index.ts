@@ -26,6 +26,8 @@ export {
   latestConsent,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_KINDS,
+  REMINDER_KINDS,
+  type ReminderKind,
   preferenceProblemKey,
   recallDue,
   validateCode,

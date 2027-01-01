@@ -11,6 +11,8 @@ export { recallDue, type RecallState } from './recall.ts';
 export {
   NOTIFICATION_CHANNELS,
   NOTIFICATION_KINDS,
+  REMINDER_KINDS,
+  type ReminderKind,
   preferenceProblemKey,
   validatePreference,
   WEEKDAYS,

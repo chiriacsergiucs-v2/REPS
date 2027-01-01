@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { t, type MessageKey } from '@reps/i18n';
+import { tHealth } from '@reps/i18n/health';
 import { compareDecimals, parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import { Banner, BottomSheet, Button, Checkbox, Chip, ChoiceGroup, NumberField } from '../ui-kit/index.ts';
 import {
@@ -25,12 +26,34 @@ import {
   type ProgramStyle,
   type ScheduleWeekday,
 } from '../domains/strength/index.ts';
-import { applySetup, energyIn, type FailedId, type PresetId, type SetupPlan } from './onboarding-presets.ts';
+import {
+  applySetup,
+  energyIn,
+  type FailedId,
+  type PresetId,
+  type SetupOutcome,
+  type SetupPlan,
+} from './onboarding-presets.ts';
+import { href } from './router.tsx';
+import { PATHS } from './routes.ts';
 import { useServices } from './services.tsx';
 import './onboarding.css';
 
 const TOTAL = 6;
-const PRESETS: readonly PresetId[] = ['calories', 'meals', 'workouts', 'water', 'reminders', 'dashboard'];
+const PRESETS: readonly PresetId[] = [
+  'calories',
+  'meals',
+  'workouts',
+  'water',
+  'reminders',
+  'waterReminder',
+  'workoutReminder',
+  'dashboard',
+];
+/** Sanity limits against typing mistakes; `body_save_profile` refuses the same. */
+const AGE = { min: 1, max: 120 };
+const HEIGHT_CM = { min: '50' as Decimal, max: '250' as Decimal };
+const WEIGHT_KG = { min: '20' as Decimal, max: '400' as Decimal };
 const ACTIVITY_KEYS: Readonly<Record<ActivityFactor, 'sedentary' | 'light' | 'moderate' | 'very' | 'extra'>> = {
   '1.2': 'sedentary',
   '1.375': 'light',
@@ -65,6 +88,8 @@ type Answers = {
   place: ProgramPlace | null;
   equipment: (typeof EQUIPMENT)[number][];
   energyUnit: 'kcal' | 'kJ';
+  massUnit: 'kg' | 'lb' | null;
+  cycle: boolean;
   meals: '3' | '4' | '5';
 };
 
@@ -83,19 +108,26 @@ const EMPTY: Answers = {
   place: null,
   equipment: [],
   energyUnit: 'kcal',
+  massUnit: null,
+  cycle: false,
   meals: '4',
 };
 
-const ageOf = (raw: string): number | null => (/^[1-9][0-9]{0,2}$/.test(raw.trim()) ? Number(raw.trim()) : null);
-const measureOf = (raw: string): Decimal | null => {
+const ageOf = (raw: string): number | null => {
+  const age = /^[0-9]{1,3}$/.test(raw.trim()) ? Number(raw.trim()) : null;
+  return age !== null && age >= AGE.min && age <= AGE.max ? age : null;
+};
+const measureOf = (raw: string, { min, max }: { min: Decimal; max: Decimal }): Decimal | null => {
   const parsed = parseDecimalRo(raw);
-  return parsed.ok && compareDecimals(parsed.value, '0' as Decimal) > 0 ? parsed.value : null;
+  return parsed.ok && compareDecimals(parsed.value, min) >= 0 && compareDecimals(parsed.value, max) <= 0
+    ? parsed.value
+    : null;
 };
 /** An empty field is a skipped answer; anything else must read. */
 const aboutProblems = ({ age, height, weight }: Answers) => ({
   age: age.trim() !== '' && ageOf(age) === null,
-  height: height.trim() !== '' && measureOf(height) === null,
-  weight: weight.trim() !== '' && measureOf(weight) === null,
+  height: height.trim() !== '' && measureOf(height, HEIGHT_CM) === null,
+  weight: weight.trim() !== '' && measureOf(weight, WEIGHT_KG) === null,
 });
 
 const toggled = <T,>(list: readonly T[], item: T): T[] =>
@@ -108,7 +140,8 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
   const [unticked, setUnticked] = useState<PresetId[]>([]);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<FailedId[] | null>(null);
+  // The result screen, and the plan it came from for a retry.
+  const [result, setResult] = useState<(SetupOutcome & { plan: SetupPlan }) | null>(null);
   // "Previous" leaves with the first step, so each step change puts focus on the primary button.
   const primary = useRef<HTMLButtonElement>(null);
   const shown = useRef(index);
@@ -125,8 +158,8 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
   const profile: WizardProfile = {
     sex: answers.sex,
     ageYears: ageOf(answers.age),
-    heightCm: measureOf(answers.height),
-    weightKg: measureOf(answers.weight),
+    heightCm: measureOf(answers.height, HEIGHT_CM),
+    weightKg: measureOf(answers.weight, WEIGHT_KG),
     activityFactor: answers.activity,
     healthFlag: answers.screening === null ? null : answers.screening === 'yes',
     goal: answers.goal,
@@ -135,6 +168,7 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
   };
   const { ageYears } = profile;
   const underAge = ageYears !== null && ageYears < 18;
+  const offerCycle = answers.sex === 'female' && !underAge;
   const safety = wizardSafetyBlock(profile);
   const proposal = wizardProposal(profile);
   const level = answers.level ?? 'beginner';
@@ -155,6 +189,8 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
     water: water !== null,
     // Under 18 gets no preset at all (owner decision 2027-01-01).
     reminders: !underAge,
+    waterReminder: !underAge,
+    workoutReminder: !underAge && answers.days.length > 0,
     dashboard: !underAge,
   };
   const ticked = (id: PresetId) => available[id] && !unticked.includes(id);
@@ -167,13 +203,29 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
   };
   const skip = (): void => {
     if (busy) return;
-    if (!failed) markSeen();
+    markSeen();
+    onDone();
+  };
+
+  // The wizard counts as seen after a run with no failure, or when the user dismisses it.
+  const run = async (plan: SetupPlan, only?: readonly FailedId[], skippedBefore: FailedId[] = []): Promise<void> => {
+    setBusy(true);
+    const done = await applySetup(plan, { accountId: account.id, data, now: now() }, only);
+    const skipped = [...new Set([...skippedBefore, ...done.skipped])];
+    setBusy(false);
+    if (done.failed.length === 0) markSeen();
+    if (done.failed.length === 0 && skipped.length === 0) onDone();
+    else setResult({ failed: done.failed, skipped, plan });
+  };
+  /** Closing the result screen; after a failure this is the explicit dismissal. */
+  const close = (): void => {
+    if (busy) return;
+    if (result && result.failed.length > 0) markSeen();
     onDone();
   };
 
   const confirm = async (): Promise<void> => {
     if (busy) return;
-    setBusy(true);
     const plan: SetupPlan = {
       profile: {
         sex: profile.sex,
@@ -192,25 +244,33 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
         plan.meals = {
           goal: noDeficit ? 'maintain' : (answers.goal ?? 'maintain'),
           perDay: Number(answers.meals) as 3 | 4 | 5,
+          targetKcal: proposal.kcal,
         };
     }
-    if (program && ticked('workouts'))
-      plan.workouts = {
-        program,
-        style,
-        days: [...answers.days].sort(),
-        placeName: t(`onboarding.place.${answers.place ?? 'gym'}`),
+    if (program && ticked('workouts')) plan.workouts = { program, style, days: [...answers.days].sort() };
+    // Places and equipment are answers of their own, not part of the starter workouts.
+    if (answers.place !== null || answers.equipment.length > 0)
+      plan.places = {
+        name: t(`onboarding.place.${answers.place ?? 'gym'}`),
         equipment: answers.equipment.map((item) => t(`onboarding.equipment.${item}`)),
       };
     if (water !== null && ticked('water')) plan.water = water;
-    if (ticked('reminders')) plan.reminders = true;
+    const everyDay: ScheduleWeekday[] = [...WEEKDAYS];
+    plan.reminders = [
+      { preset: 'reminders' as const, kind: 'meal_reminder' as const, localTime: '20:00', weekdays: everyDay },
+      { preset: 'waterReminder' as const, kind: 'water_reminder' as const, localTime: '12:00', weekdays: everyDay },
+      {
+        preset: 'workoutReminder' as const,
+        kind: 'workout_reminder' as const,
+        localTime: '18:00',
+        weekdays: [...answers.days].sort(),
+      },
+    ].filter(({ preset }) => ticked(preset));
     if (ticked('dashboard')) plan.dashboard = answers.focus === 'training' ? 'training' : 'daily';
+    if (answers.massUnit) plan.massUnit = answers.massUnit;
+    if (offerCycle && answers.cycle) plan.cycle = true;
 
-    const notDone = await applySetup(plan, { accountId: account.id, data, now: now() });
-    markSeen();
-    setBusy(false);
-    if (notDone.length === 0) onDone();
-    else setFailed(notDone);
+    await run(plan);
   };
 
   const next = (): void => {
@@ -218,23 +278,36 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
     setIndex(index + 1);
   };
 
-  if (failed) {
+  if (result) {
+    const names = (ids: FailedId[]) => ids.map((id) => t(`onboarding.preset.${id}`)).join(', ');
     return (
       <BottomSheet
         open
         title={t('onboarding.title')}
-        onClose={onDone}
+        onClose={close}
         footer={
-          <Button variant="primary" onPress={onDone}>
-            {t('onboarding.done')}
-          </Button>
+          <>
+            {result.failed.length > 0 ? (
+              <Button
+                variant="primary"
+                busy={busy}
+                onPress={() => !busy && void run(result.plan, result.failed, result.skipped)}
+              >
+                {t('onboarding.retry')}
+              </Button>
+            ) : null}
+            <Button variant={result.failed.length > 0 ? 'secondary' : 'primary'} onPress={close}>
+              {t('onboarding.done')}
+            </Button>
+          </>
         }
       >
-        <Banner
-          tone="error"
-          alert
-          text={t('onboarding.failed', { list: failed.map((id) => t(`onboarding.preset.${id}`)).join(', ') })}
-        />
+        {result.failed.length > 0 ? (
+          <Banner tone="error" alert text={t('onboarding.failed', { list: names(result.failed) })} />
+        ) : null}
+        {result.skipped.length > 0 ? (
+          <Banner tone="info" text={t('onboarding.skipped', { list: names(result.skipped) })} />
+        ) : null}
       </BottomSheet>
     );
   }
@@ -259,6 +332,7 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
 
   const hint = (id: PresetId): string | undefined => {
     if (!available[id]) {
+      if (id === 'workoutReminder' && !underAge) return t('onboarding.preset.workoutReminder.needDays');
       if (safety !== null || underAge || id === 'reminders' || id === 'dashboard') return t('onboarding.unavailable');
       return t(id === 'calories' || id === 'meals' ? 'onboarding.needData' : 'onboarding.needAge');
     }
@@ -348,13 +422,13 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
               label={t('onboarding.height')}
               value={answers.height}
               onChange={(height) => set({ height })}
-              {...(problems.height ? { error: t('onboarding.number.error') } : {})}
+              {...(problems.height ? { error: t('onboarding.height.error') } : {})}
             />
             <NumberField
               label={t('onboarding.weight')}
               value={answers.weight}
               onChange={(weight) => set({ weight })}
-              {...(problems.weight ? { error: t('onboarding.number.error') } : {})}
+              {...(problems.weight ? { error: t('onboarding.weight.error') } : {})}
             />
             <ChoiceGroup
               legend={t('onboarding.activity')}
@@ -449,11 +523,34 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
               onChange={(energyUnit) => set({ energyUnit })}
             />
             <ChoiceGroup
+              legend={t('onboarding.massUnit')}
+              value={answers.massUnit}
+              options={(['kg', 'lb'] as const).map((value) => ({ value, label: value }))}
+              onChange={(massUnit) => set({ massUnit })}
+            />
+            <ChoiceGroup
               legend={t('onboarding.meals')}
               value={answers.meals}
               options={(['3', '4', '5'] as const).map((value) => ({ value, label: value }))}
               onChange={(meals) => set({ meals })}
             />
+            {offerCycle ? (
+              <fieldset className="onboarding__group">
+                <legend className="field__label">{t('onboarding.cycle')}</legend>
+                <p>{tHealth('health.consent.data')}</p>
+                <p>{tHealth('health.consent.what')}</p>
+                <p>{tHealth('health.consent.who')}</p>
+                <p>{tHealth('health.consent.withdraw')}</p>
+                <a className="link" href={href(PATHS.privacy)}>
+                  {t('legal.privacyLink')}
+                </a>
+                <Checkbox
+                  label={tHealth('health.consent.give')}
+                  checked={answers.cycle}
+                  onChange={(cycle) => set({ cycle })}
+                />
+              </fieldset>
+            ) : null}
           </>
         ) : null}
 
@@ -465,6 +562,11 @@ export function OnboardingSheet({ onDone }: { onDone(): void }): ReactElement | 
             ) : safety === 'health' ? (
               <Banner tone="info" text={t('onboarding.blocked')} />
             ) : null}
+            {proposal.kind === 'targets'
+              ? proposal.notices.map((notice) => (
+                  <Banner key={notice} tone="info" text={t(`onboarding.notice.${notice}`)} />
+                ))
+              : null}
             <div>
               {PRESETS.map((id) => {
                 const text = hint(id);

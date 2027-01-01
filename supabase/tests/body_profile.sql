@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(15);
+select plan(17);
 
 create function tap.save_profile(p_sub uuid, p_patch jsonb default '{}', p_op uuid default gen_random_uuid())
 returns jsonb language sql as $$
@@ -26,6 +26,8 @@ select is((select health_flag from public.body_profiles where account_id = :c4),
 select is(tap.save_profile(:c4, '{"activityFactor": "1.4"}') #>> '{error,field}', 'activityFactor',
   'an unknown factor is refused');
 select is(tap.save_profile(:c4, '{"weightKg": "0"}') #>> '{error,field}', 'weightKg', 'zero weight is refused');
+select is(tap.save_profile(:c4, '{"heightCm": "17"}') #>> '{error,field}', 'heightCm', 'a height below the limit is refused');
+select is(tap.save_profile(:c4, '{"ageYears": 121}') #>> '{error,field}', 'ageYears', 'an age above the limit is refused');
 select is(tap.seen(:c4), '1', 'the owner reads their row');
 select is(tap.seen(:c3), '0', 'another account does not');
 select is(tap.seen(:t), '0', 'the linked trainer does not');

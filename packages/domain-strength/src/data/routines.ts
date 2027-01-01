@@ -24,6 +24,7 @@ export interface RoutineServer {
 }
 
 const SAVE: CommandName = 'strength_save_routine';
+const DELETE_ALL: CommandName = 'strength_delete_all_routines';
 const DELETE: CommandName = 'strength_delete_routine';
 
 export const backendRoutineServer: RoutineServer = {
@@ -46,3 +47,7 @@ export const backendRoutineServer: RoutineServer = {
       opts,
     ),
 };
+
+/** Removes every routine for good; also after a consent withdrawal (ADR-028). */
+export const deleteAllRoutines = (opts: CommandOptions) =>
+  runCommand<{ removed: number }, RoutineError>(DELETE_ALL, {}, opts);

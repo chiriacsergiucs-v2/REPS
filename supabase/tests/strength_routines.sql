@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(29);
+select plan(31);
 
 create function tap.save_routine(p_sub uuid, p_op uuid, p_id uuid, p_base int, p_r jsonb) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.strength_save_routine(%L::uuid, %L::uuid, %L::int, %L::jsonb)',
@@ -30,7 +30,7 @@ select is(tap.as_role('anon', null, $$ select public.strength_delete_routine(gen
   ->>'sqlstate', '42501', 'T-020 an anonymous delete is refused');
 select is(tap.as_role('anon', null, 'select public.strength_list_routines()')->>'sqlstate', '42501',
   'T-020 an anonymous list is refused');
-select is(tap.as_role('authenticated', :c4, format('insert into public.strength_routines (owner_id, author_id, name) '
+select is(tap.as_role('authenticated', :c4, format('insert into public.strength_routines (client_id, set_by, name) '
   'values (%L, %L, ''x'') returning 1', :c4, :c4))->>'sqlstate', '42501', 'T-017 no direct routine insert');
 select is(tap.as_role('authenticated', :c4, 'delete from public.strength_routine_lines returning 1')->>'sqlstate',
   '42501', 'T-018 no direct line delete');
@@ -39,9 +39,9 @@ select is(tap.save_routine(:c4, '7e767000-0000-4000-8000-000000000001', null, nu
   #>> '{value,revision}', '1', 'a routine is created at revision 1');
 select is(tap.save_routine(:c4, '7e767000-0000-4000-8000-000000000001', null, null, tap.body(:e4, 'Ziua A'))
   #>> '{value,revision}', '1', 'BR-019 a retry answers the first result');
-select is((select count(*) from public.strength_routines where owner_id = :c4 and author_id = :c4), 1::bigint,
+select is((select count(*) from public.strength_routines where client_id = :c4 and set_by = :c4), 1::bigint,
   'one row, its author is its owner');
-select id as rid from public.strength_routines where owner_id = :c4 \gset
+select id as rid from public.strength_routines where client_id = :c4 \gset
 select is(tap.routines(:c4) #>> '{0,lines,0,exerciseName}', 'Ramat cu haltera', 'the owner lists the line and its name');
 select is(jsonb_array_length(tap.routines(:c2)), 0, 'another account lists nothing');
 select is(jsonb_array_length(tap.routines(:t)), 0, 'T-010 a trainer with a grant lists nothing');
@@ -65,7 +65,7 @@ select is(tap.save_routine(:c4, gen_random_uuid(), :'rid', 1, tap.body(:e4, 'x')
   'BR-020 a stale save is refused');
 
 -- A routine written by someone else (no command writes one yet): the owner's change is a copy.
-insert into public.strength_routines (id, owner_id, author_id, name) values
+insert into public.strength_routines (id, client_id, set_by, name) values
   ('7e767000-0000-4000-8000-0000000000f0', :c4, :t, 'Plan');
 select is(tap.save_routine(:c4, gen_random_uuid(), '7e767000-0000-4000-8000-0000000000f0', 1, tap.body(:e4, 'Al meu'))
   #>> '{value,sourceRoutineId}', '7e767000-0000-4000-8000-0000000000f0', 'Question 129 the change is a personal copy');
@@ -88,9 +88,14 @@ select is(tap.save_routine(:c4, gen_random_uuid(), null, null, tap.body(:e4, 'x'
 select is(tap.delete_routine(:c4, gen_random_uuid(), '7e767000-0000-4000-8000-0000000000f0', 1) #>> '{value,revision}',
   '2', 'the delete stays open');
 
-select is((select count(*) from pg_constraint where conrelid = 'public.strength_routines'::regclass and contype = 'f'
-  and confrelid = 'public.identity_profiles'::regclass and confdeltype = 'c'), 2::bigint,
-  'account deletion removes them');
+select is((select string_agg(confdeltype::text, ',' order by confdeltype::text) from pg_constraint
+  where conrelid = 'public.strength_routines'::regclass and contype = 'f'
+    and confrelid = 'public.identity_profiles'::regclass), 'c,n',
+  'the athlete''s account takes them away, the author''s does not');
+select is(tap.call(:c4, 'select public.strength_delete_all_routines(gen_random_uuid())') #>> '{value,removed}', '3',
+  'delete all works without consent and removes soft-deleted ones');
+select is((select count(*) from public.platform_operations where actor_id = :c4::uuid
+  and command = 'strength_save_routine' and result ? 'value'), 0::bigint, 'no receipt keeps a routine');
 
 select * from finish();
 rollback;

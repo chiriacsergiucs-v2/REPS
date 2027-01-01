@@ -19,9 +19,9 @@ import {
 import { baseCommandMessage, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
-const lineText = ({ targetSets, repsLow, repsHigh, restSeconds }: RoutineLine): string =>
+const lineText = ({ targetSets, repsLow, repsHigh, restSeconds, hold }: RoutineLine): string =>
   [
-    tRoutines('routines.line', {
+    tRoutines(hold ? 'routines.holdLine' : 'routines.line', {
       sets: String(targetSets),
       reps: repsLow === repsHigh ? String(repsLow) : `${repsLow}–${repsHigh}`,
     }),

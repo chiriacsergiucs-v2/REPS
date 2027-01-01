@@ -49,13 +49,19 @@ begin
   if p_input->>'sex' not in ('male', 'female') then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"sex","code":"unknown"}'));
   end if;
-  if p_input->>'ageYears' !~ '^[0-9]{1,3}$' or (p_input->>'ageYears') ~ '^0+$' then
-    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"ageYears","code":"positive_integer"}'));
+  -- Sanity limits against typing mistakes, the same as the wizard's; `case` keeps a non-number from being cast.
+  if not (case when coalesce(p_input->>'ageYears', '1') ~ '^[0-9]{1,3}$'
+      then coalesce((p_input->>'ageYears')::integer, 1) between 1 and 120 else false end) then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"ageYears","code":"out_of_range"}'));
   end if;
   foreach v_field in array array['heightCm', 'weightKg'] loop
-    if p_input->>v_field !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$' or (p_input->>v_field) ~ '^[0.]+$' then
+    if p_input->>v_field is null then continue; end if;
+    if not (case when p_input->>v_field ~ '^[0-9]{1,20}(\.[0-9]{1,20})?$'
+        then (p_input->>v_field)::numeric between (case v_field when 'heightCm' then 50 else 20 end)
+          and (case v_field when 'heightCm' then 250 else 400 end)
+        else false end) then
       return private.op_finish(p_operation_id,
-        private.err('invalid', jsonb_build_object('field', v_field, 'code', 'positive')));
+        private.err('invalid', jsonb_build_object('field', v_field, 'code', 'out_of_range')));
     end if;
   end loop;
   if p_input->>'activityFactor' not in ('1.2', '1.375', '1.55', '1.725', '1.9') then

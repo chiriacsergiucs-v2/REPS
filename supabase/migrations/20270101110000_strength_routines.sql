@@ -1,17 +1,17 @@
 -- strength_routines (setup wizard task W2; F-010 Personal routines; ADR-042 option A, accepted by the owner
--- 2027-01-01; Task 767). One routine entity: `owner_id` is whose routine it is, `author_id` who wrote it, and an
--- athlete's own routine has both equal. There is no trainer write path yet. An owner's save of a routine they did not
--- write stores a personal copy with `source_routine_id` and leaves the original unchanged (Question 129). Owner-only:
--- no trainer policy and no can_read call. Reads need a current health consent (ADR-044); the save is behind the consent
--- gate by its strength_ prefix, the delete stays open (ADR-028). Writes only through the two commands, each with an
--- operation receipt (ADR-006). `client_id` repeats the owner so that the access export (private.export_account) and
--- the owner policies find the rows. Forward-only and additive (QG-10).
+-- 2027-01-01; Task 767). One routine entity: `client_id` is whose routine it is, `set_by` who wrote it, and an
+-- athlete's own routine has both equal; the wire names them `ownerId` and `authorId`. The column names are those of
+-- the identity-column rule of private.export_account. A routine stays with its athlete when its author's account is
+-- deleted (`set_by` becomes null). There is no trainer write path yet. An owner's save of a routine they did not write
+-- stores a personal copy with `source_routine_id` and leaves the original unchanged (Question 129). Owner-only: no
+-- trainer policy and no can_read call. Reads need a current health consent (ADR-044); the save is behind the consent
+-- gate by its strength_ prefix, the deletes stay open (ADR-028). Writes only through the commands, each with an
+-- operation receipt (ADR-006). Forward-only and additive (QG-10).
 
 create table public.strength_routines (
   id                uuid primary key default gen_random_uuid(),
-  owner_id          uuid not null references public.identity_profiles (id) on delete cascade,
-  author_id         uuid not null references public.identity_profiles (id) on delete cascade,
-  client_id         uuid generated always as (owner_id) stored,
+  client_id         uuid not null references public.identity_profiles (id) on delete cascade,
+  set_by            uuid references public.identity_profiles (id) on delete set null,
   source_routine_id uuid references public.strength_routines (id) on delete set null,
   name              text not null check (char_length(btrim(name)) between 1 and 2000),
   weekday           smallint check (weekday between 1 and 7),                       -- Monday = 1; null = no day
@@ -21,7 +21,7 @@ create table public.strength_routines (
   deleted_at        timestamptz,
   unique (id, client_id)
 );
-create index strength_routines_owner_live on public.strength_routines (owner_id, weekday) where deleted_at is null;
+create index strength_routines_owner_live on public.strength_routines (client_id, weekday) where deleted_at is null;
 
 create table public.strength_routine_lines (
   routine_id    uuid not null,
@@ -31,6 +31,7 @@ create table public.strength_routine_lines (
   target_sets   integer not null check (target_sets between 1 and 100),
   reps_low      integer not null check (reps_low between 1 and 1000),
   reps_high     integer not null check (reps_high between 1 and 1000),
+  hold          boolean not null default false,              -- a hold: the range is seconds, not repetitions
   rest_seconds  integer check (rest_seconds between 1 and 86400),                   -- null = none set
   primary key (routine_id, position),
   foreign key (routine_id, client_id) references public.strength_routines (id, client_id) on delete cascade,
@@ -55,7 +56,7 @@ do $$
 declare
   v_oid oid := 'private.health_consent_subject(text, jsonb)'::regprocedure;
   v_old text := pg_catalog.pg_get_functiondef(v_oid);
-  v_new text := replace(v_old, '''food_delete_meal_plans'',', '''food_delete_meal_plans'', ''strength_delete_routine'',');
+  v_new text := replace(v_old, '''food_delete_meal_plans'',', '''food_delete_meal_plans'', ''strength_delete_routine'', ''strength_delete_all_routines'',');
 begin
   if v_new = v_old then raise exception 'health_consent_subject: delete list not found'; end if;
   execute v_new;
@@ -64,10 +65,10 @@ end $$;
 -- One routine on the wire (camelCase), its lines in order with the exercise name.
 create function private.strength_routine_json(r public.strength_routines) returns jsonb
 language sql stable set search_path = '' as $$
-  select jsonb_build_object('id', r.id, 'ownerId', r.owner_id, 'authorId', r.author_id,
+  select jsonb_build_object('id', r.id, 'ownerId', r.client_id, 'authorId', r.set_by,
     'sourceRoutineId', r.source_routine_id, 'name', r.name, 'weekday', r.weekday, 'revision', r.revision,
     'lines', coalesce((select jsonb_agg(jsonb_build_object('exerciseId', l.exercise_id, 'exerciseName', e.name,
-        'targetSets', l.target_sets, 'repsLow', l.reps_low, 'repsHigh', l.reps_high, 'restSeconds', l.rest_seconds)
+        'targetSets', l.target_sets, 'repsLow', l.reps_low, 'repsHigh', l.reps_high, 'restSeconds', l.rest_seconds, 'hold', l.hold)
         order by l.position)
       from public.strength_routine_lines l
       join public.strength_exercises e on e.id = l.exercise_id
@@ -82,8 +83,8 @@ language sql immutable set search_path = '' as $$
     else false end;
 $$;
 
--- p_routine: {name, weekday|null, lines: [{exerciseId, targetSets, repsLow, repsHigh, restSeconds|null}]}; the array
--- order is the position. p_routine_id null creates (no base revision); otherwise the whole routine is replaced under
+-- p_routine: {name, weekday|null, lines: [{exerciseId, targetSets, repsLow, repsHigh, restSeconds|null, hold?}]}; the
+-- array order is the position. With `hold` true, repsLow and repsHigh are seconds. p_routine_id null creates (no base revision); otherwise the whole routine is replaced under
 -- its base revision.
 create function public.strength_save_routine(p_operation_id uuid, p_routine_id uuid, p_base_revision integer,
   p_routine jsonb)
@@ -103,13 +104,13 @@ begin
       return private.op_finish(p_operation_id, private.err('invalid', '{"field":"baseRevision","code":"required"}'));
     end if;
     select * into r from public.strength_routines
-     where id = p_routine_id and owner_id = auth.uid() and deleted_at is null for update;
+     where id = p_routine_id and client_id = auth.uid() and deleted_at is null for update;
     if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
     if r.revision is distinct from p_base_revision then
       return private.op_finish(p_operation_id, private.err('stale_revision', jsonb_build_object(
         'currentRevision', r.revision, 'current', private.strength_routine_json(r))));
     end if;
-    v_copy := r.author_id <> auth.uid();                                              -- Question 129
+    v_copy := r.set_by is distinct from auth.uid();                                              -- Question 129
   end if;
 
   if jsonb_typeof(p_routine) is distinct from 'object' or jsonb_typeof(p_routine->'name') is distinct from 'string' then
@@ -145,6 +146,7 @@ begin
       when not private.strength_routine_int_ok(v_line->'repsHigh', 1, 1000) then 'repsHigh'
       when coalesce(jsonb_typeof(v_line->'restSeconds'), 'null') <> 'null'
         and not private.strength_routine_int_ok(v_line->'restSeconds', 1, 86400) then 'restSeconds'
+      when coalesce(jsonb_typeof(v_line->'hold'), 'boolean') <> 'boolean' then 'hold'
     end;
     if v_field is null and (v_line->>'repsLow')::numeric > (v_line->>'repsHigh')::numeric then
       v_field := 'repsHigh';
@@ -157,7 +159,7 @@ begin
 
   if p_routine_id is null or v_copy then
     v_source := case when v_copy then r.id end;
-    insert into public.strength_routines (owner_id, author_id, source_routine_id, name, weekday)
+    insert into public.strength_routines (client_id, set_by, source_routine_id, name, weekday)
     values (auth.uid(), auth.uid(), v_source, v_name, v_weekday)
     returning * into r;
   else
@@ -168,10 +170,10 @@ begin
     delete from public.strength_routine_lines where routine_id = r.id;
   end if;
   insert into public.strength_routine_lines (routine_id, client_id, position, exercise_id, target_sets, reps_low,
-    reps_high, rest_seconds)
+    reps_high, rest_seconds, hold)
   select r.id, auth.uid(), l.n, (l.value->>'exerciseId')::uuid, (l.value->>'targetSets')::numeric::integer,
          (l.value->>'repsLow')::numeric::integer, (l.value->>'repsHigh')::numeric::integer,
-         (l.value->>'restSeconds')::numeric::integer
+         (l.value->>'restSeconds')::numeric::integer, coalesce((l.value->>'hold')::boolean, false)
     from jsonb_array_elements(p_routine->'lines') with ordinality l(value, n);
   return private.op_finish(p_operation_id, private.ok(private.strength_routine_json(r)));
 end $$;
@@ -192,7 +194,7 @@ begin
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"baseRevision","code":"required"}'));
   end if;
   select * into r from public.strength_routines
-   where id = p_routine_id and owner_id = auth.uid() and deleted_at is null for update;
+   where id = p_routine_id and client_id = auth.uid() and deleted_at is null for update;
   if not found then return private.op_finish(p_operation_id, private.err('not_found')); end if;
   if r.revision is distinct from p_base_revision then
     return private.op_finish(p_operation_id, private.err('stale_revision', jsonb_build_object(
@@ -204,24 +206,42 @@ begin
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object('id', r.id, 'revision', r.revision)));
 end $$;
 
+-- Every routine of the caller, for good, soft-deleted ones included; also without consent. The values held in the
+-- caller's earlier routine receipts are erased too: they keep their operation id, so a late retry answers `not_found`.
+create function public.strength_delete_all_routines(p_operation_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_prior jsonb; v_removed integer;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'strength_delete_all_routines', '{}'::jsonb);
+  if v_prior is not null then return v_prior; end if;
+  delete from public.strength_routines where client_id = auth.uid();
+  get diagnostics v_removed = row_count;
+  update public.platform_operations set result = private.err('not_found')
+   where actor_id = auth.uid() and command in ('strength_save_routine', 'strength_delete_routine');
+  return private.op_finish(p_operation_id, private.ok(jsonb_build_object('removed', v_removed)));
+end $$;
+
 -- The caller's live routines, by day (no day last). Invoker: row-level security decides. The value is built inline:
 -- API roles cannot execute private functions (D-436).
 create function public.strength_list_routines()
 returns jsonb language sql stable security invoker set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'ownerId', r.owner_id, 'authorId', r.author_id,
+  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'ownerId', r.client_id, 'authorId', r.set_by,
       'sourceRoutineId', r.source_routine_id, 'name', r.name, 'weekday', r.weekday, 'revision', r.revision,
       'lines', coalesce((select jsonb_agg(jsonb_build_object('exerciseId', l.exercise_id, 'exerciseName', e.name,
-          'targetSets', l.target_sets, 'repsLow', l.reps_low, 'repsHigh', l.reps_high, 'restSeconds', l.rest_seconds)
+          'targetSets', l.target_sets, 'repsLow', l.reps_low, 'repsHigh', l.reps_high, 'restSeconds', l.rest_seconds, 'hold', l.hold)
           order by l.position)
         from public.strength_routine_lines l
         join public.strength_exercises e on e.id = l.exercise_id
        where l.routine_id = r.id), '[]'::jsonb))
     order by r.weekday nulls last, r.created_at, r.id), '[]'::jsonb)
   from public.strength_routines r
-  where r.owner_id = (select auth.uid()) and r.deleted_at is null;
+  where r.client_id = (select auth.uid()) and r.deleted_at is null;
 $$;
 
 -- Exposed functions of this group (§4.8, D-438): last statements of the file.
 grant execute on function public.strength_save_routine(uuid, uuid, integer, jsonb) to authenticated;
 grant execute on function public.strength_delete_routine(uuid, uuid, integer) to authenticated;
+grant execute on function public.strength_delete_all_routines(uuid) to authenticated;
 grant execute on function public.strength_list_routines() to authenticated;

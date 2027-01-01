@@ -57,7 +57,7 @@ import {
 import { checkClientVersion, resendPendingCommands, type Send } from '@reps/backend';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '@reps/shared/ids';
-import type { SetupClients } from './onboarding-presets.ts';
+import type { SetupClients } from './setup-clients.ts';
 import type { Result } from '@reps/shared/result';
 import type { IanaZone, Instant } from '@reps/shared/time';
 

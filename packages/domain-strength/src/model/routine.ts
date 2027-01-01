@@ -11,6 +11,8 @@ export type RoutineLineInput = {
   repsLow: number;
   repsHigh: number;
   restSeconds: number | null;
+  /** A hold (plank): `repsLow` and `repsHigh` are seconds. */
+  hold?: boolean;
 };
 export type RoutineLine = RoutineLineInput & { exerciseName: string };
 
@@ -25,7 +27,8 @@ export type RoutineInput = {
 export type Routine = {
   id: Uuid;
   ownerId: Uuid;
-  authorId: Uuid;
+  /** Null when the author's account no longer exists. */
+  authorId: Uuid | null;
   sourceRoutineId: Uuid | null;
   name: string;
   weekday: ScheduleWeekday | null;
@@ -34,5 +37,14 @@ export type Routine = {
 };
 
 export type RoutineField =
-  'name' | 'weekday' | 'lines' | 'exerciseId' | 'targetSets' | 'repsLow' | 'repsHigh' | 'restSeconds' | 'baseRevision';
+  | 'name'
+  | 'weekday'
+  | 'lines'
+  | 'exerciseId'
+  | 'targetSets'
+  | 'repsLow'
+  | 'repsHigh'
+  | 'restSeconds'
+  | 'hold'
+  | 'baseRevision';
 export type RoutineError = Invalid<RoutineField> | NotFound | StaleRevision<Routine | null> | CommonCommandError;

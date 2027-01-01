@@ -3,8 +3,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { t } from '@reps/i18n';
+import { tHealth } from '@reps/i18n/health';
 import { err, ok } from '@reps/shared/result';
-import type { SetupClients } from '../../../apps/web/src/app/onboarding-presets.ts';
+import type { SetupClients } from '../../../apps/web/src/app/setup-clients.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
@@ -52,6 +53,10 @@ function setup(writes: string[]): SetupClients {
       createLocation: done('createLocation', { location: { id: 'l', revision: 1 }, created: true }),
       setLocationEquipment: done('setLocationEquipment', {}),
     },
+    plans: { listPlans: async () => ok([]) },
+    catalog: async () => ok([]),
+    equipment: { equipment: async () => ok(null), saveEquipment: done('saveEquipment', {}) },
+    cycle: { giveConsent: done('giveConsent', {}) },
   };
 }
 
@@ -86,7 +91,7 @@ describe('setup wizard', () => {
     await user.type(inDialog.getByRole('textbox', { name: t('onboarding.weight') }), '80');
     await user.click(inDialog.getByRole('radio', { name: t('onboarding.activity.moderate') }));
     for (let step = 2; step <= 5; step += 1) await user.click(press(dialog, 'onboarding.next'));
-    for (const key of ['meals', 'workouts', 'water', 'reminders', 'dashboard'] as const)
+    for (const key of ['meals', 'workouts', 'water', 'reminders', 'waterReminder', 'dashboard'] as const)
       await user.click(box(dialog, `onboarding.preset.${key}`));
     expect(writes).toEqual([]);
     await user.click(press(dialog, 'onboarding.confirm'));
@@ -96,6 +101,53 @@ describe('setup wizard', () => {
     expect(food.calls.map((c) => c.name)).not.toContain('saveNutrientTarget');
     expect(fake.calls).not.toContain('saveNotificationPreference');
     expect(fake.calls).not.toContain('setDashboardLayout');
+    expect(marks(fake)).toBe(1);
+  });
+});
+
+describe('setup wizard choices and retry', () => {
+  const female = async (clients: SetupClients, fake: FakeIdentity) => {
+    const { user } = renderApp({ account: CLIENT, data: { identity: fake, food: fakeFood(), setup: clients } });
+    const dialog = await findSheet();
+    const inDialog = within(dialog);
+    await user.click(press(dialog, 'onboarding.start'));
+    await user.click(inDialog.getByRole('radio', { name: t('onboarding.sex.female') }));
+    for (let step = 2; step <= 4; step += 1) await user.click(press(dialog, 'onboarding.next'));
+    await user.click(inDialog.getByRole('radio', { name: 'lb' }));
+    const consent = inDialog.getByRole('checkbox', { name: tHealth('health.consent.give') }) as HTMLInputElement;
+    expect(consent.checked).toBe(false);
+    await user.click(consent);
+    await user.click(press(dialog, 'onboarding.next'));
+    for (const key of ['water', 'reminders', 'waterReminder', 'dashboard'] as const)
+      await user.click(box(dialog, `onboarding.preset.${key}`));
+    await user.click(press(dialog, 'onboarding.confirm'));
+    return { user, dialog };
+  };
+
+  test('the weight unit and the cycle consent are written when chosen', async () => {
+    const writes: string[] = [];
+    await female(setup(writes), identity(false));
+    await waitFor(() => expect(sheet()).toBeNull());
+    expect(writes).toEqual(['saveProfile', 'giveConsent', 'saveEquipment']);
+  });
+
+  test('a failure keeps the wizard unseen, and the retry runs only what failed', async () => {
+    const fake = identity(false);
+    const writes: string[] = [];
+    const clients = setup(writes);
+    const give = clients.cycle.giveConsent;
+    let down = true;
+    clients.cycle.giveConsent = async (opts) => {
+      if (!down) return give(opts);
+      down = false;
+      return err({ kind: 'denied' }) as never;
+    };
+    const { user, dialog } = await female(clients, fake);
+    await within(dialog).findByRole('alert');
+    expect(marks(fake)).toBe(0);
+    await user.click(press(dialog, 'onboarding.retry'));
+    await waitFor(() => expect(sheet()).toBeNull());
+    expect(writes).toEqual(['saveProfile', 'saveEquipment', 'giveConsent']);
     expect(marks(fake)).toBe(1);
   });
 });

@@ -4,6 +4,7 @@
 // sends nothing and asks for no notification permission.
 import {
   NOTIFICATION_CHANNELS,
+  REMINDER_KINDS,
   preferenceProblemKey,
   validatePreference,
   WEEKDAYS,
@@ -11,6 +12,7 @@ import {
   type NotificationPreference,
   type PreferenceField,
   type PreferenceProblem,
+  type ReminderKind,
   type Weekday,
 } from '@reps/domain-identity';
 import { LOCALE, t } from '@reps/i18n';
@@ -28,7 +30,7 @@ import {
   useSubmitErrors,
   useTheme,
 } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
@@ -38,7 +40,6 @@ import { LoadingLine } from '../ui.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 
 type Status = 'saved' | 'switchedOff' | 'stale' | 'failed' | null;
-const KIND = 'meal_reminder' as const;
 const FIELDS: ReadonlyArray<PreferenceField> = [
   'kind',
   'localTime',
@@ -55,6 +56,20 @@ const weekdayName = (day: Weekday): string =>
   new Intl.DateTimeFormat(LOCALE, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 
 export function ReminderSettingsScreen() {
+  const [kind, setKind] = useState<ReminderKind>('meal_reminder');
+  const chooser = (
+    <ChoiceGroup<ReminderKind>
+      legend={tReminders('reminders.field.kind')}
+      value={kind}
+      options={REMINDER_KINDS.map((value) => ({ value, label: tReminders(`reminders.kind.${value}`) }))}
+      onChange={setKind}
+    />
+  );
+  // A new form per kind: nothing typed for one is saved as another.
+  return <ReminderForm key={kind} kind={kind} chooser={chooser} />;
+}
+
+function ReminderForm({ kind, chooser }: { kind: ReminderKind; chooser: ReactElement }) {
   const theme = useTheme();
   const { identity } = useSession();
   const accountId = useAccount().id;
@@ -76,7 +91,7 @@ export function ReminderSettingsScreen() {
       if (!live) return;
       if (!read.ok) return setFailed({ error: read.error });
       setFailed(null);
-      const row = read.value.find((p) => p.kind === KIND) ?? null;
+      const row = read.value.find((p) => p.kind === kind) ?? null;
       setStored(row);
       if (row) {
         setTime(row.localTime);
@@ -87,7 +102,7 @@ export function ReminderSettingsScreen() {
     return () => {
       live = false;
     };
-  }, [identity, reads]);
+  }, [identity, kind, reads]);
 
   const zone = stored?.timeZone ?? deviceZone();
 
@@ -107,7 +122,7 @@ export function ReminderSettingsScreen() {
     const input = { draft: valid.value, baseRevision };
     setBusy(true);
     // The operation id is kept until a definitive answer (`runWithPending`, BR-019).
-    const sent = await runWithPending(pendingKey(accountId, 'identity_save_preference', KIND), input, (operationId) =>
+    const sent = await runWithPending(pendingKey(accountId, 'identity_save_preference', kind), input, (operationId) =>
       identity.saveNotificationPreference(input, { operationId, accountId }),
     );
     setBusy(false);
@@ -123,7 +138,7 @@ export function ReminderSettingsScreen() {
   };
 
   const save = () =>
-    void send({ kind: KIND, localTime: time, timeZone: zone, weekdays: days, channel, enabled: true }, 'saved');
+    void send({ kind, localTime: time, timeZone: zone, weekdays: days, channel, enabled: true }, 'saved');
   const switchOff = () => {
     if (!stored) return;
     void send({ ...stored, enabled: false }, 'switchedOff');
@@ -171,7 +186,8 @@ export function ReminderSettingsScreen() {
     <Screen scroll>
       {back}
       {title}
-      <AppText>{tReminders('reminders.intro')}</AppText>
+      {chooser}
+      <AppText>{tReminders(kind === 'meal_reminder' ? 'reminders.intro' : `reminders.intro.${kind}`)}</AppText>
       <AppText>{tReminders('reminders.appWorks')}</AppText>
       <AppText accessibilityLiveRegion="polite">{tReminders(stateKey)}</AppText>
       {otherProblems.map((p) => (

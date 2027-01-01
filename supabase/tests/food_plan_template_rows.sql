@@ -2,7 +2,7 @@
 -- is there with its values, and a template applies. Synthetic account only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(7);
+select plan(9);
 
 select tap.new_account('20270101-0000-4000-8000-0000000000a1', 'tpl-rows@example.test');
 \set a '''20270101-0000-4000-8000-0000000000a1'''
@@ -36,6 +36,16 @@ select is((select count(*) from public.food_personal_foods where client_id = :a:
   'and each food is created once');
 select is((select energy_value from public.food_personal_foods where client_id = :a::uuid
     and name = 'Fulgi de ovăz, uscați'), 379::numeric, 'with the USDA energy value');
+
+select is(tap.as_role('authenticated', :a::uuid, format('select public.food_apply_plan_template(gen_random_uuid(), %L)',
+    jsonb_build_object('templateId', (select id from public.food_plan_templates where goal = 'lose'
+      and name like '%, 3 mese pe zi'), 'weekStart', '2027-01-11', 'entryZone', 'Europe/Bucharest',
+      'targetKcal', '2350'))) #>> '{value,ok}', 'true', 'a template applies to a calorie target');
+select ok((select min(day) >= 2350 and max(day) < 2353 from (
+    select i.weekday, sum(i.portion * f.energy_value / 100) as day from public.food_meal_plan_items i
+      join public.food_meal_plans p on p.id = i.plan_id join public.food_personal_foods f on f.id = i.food_id
+     where p.client_id = :a::uuid and p.week_start = '2027-01-11' group by i.weekday) d),
+  'every day meets the target and is not below it');
 
 select * from finish();
 rollback;

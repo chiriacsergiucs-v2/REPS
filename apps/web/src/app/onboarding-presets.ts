@@ -1,6 +1,7 @@
-// What the setup wizard writes on confirm: the body profile and the ticked
-// presets. Nothing that already exists is overwritten (a trainer's goals included); each preset runs on its own, and one
-// that fails is named in the answer. Loaded with the wizard, so the adapters stay out of the start chunk (D-481).
+// What the setup wizard writes on confirm: the body profile, the chosen preferences and the ticked presets. Nothing that
+// already exists is overwritten (a trainer's goals included) and is answered as skipped; each part runs on its own, and
+// one that fails is named, so that it can be run again. Loaded with the wizard, so the adapters stay out of the start
+// chunk (D-481).
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { editablePreset } from '@reps/shared/dashboard-presets';
@@ -8,36 +9,22 @@ import { divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/deci
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { civilDateAt, deviceZone, mondayOf, type Instant } from '@reps/shared/time';
-import {
-  bodyData,
-  type BodyData,
-  type BodyProfileInput,
-  type WizardGoal,
-  type WizardTargets,
-} from '../domains/body/index.ts';
-import { foodMealSlots, foodPlanTemplates, type FoodMealSlots, type FoodPlanTemplates } from '../domains/food/index.ts';
+import { bodyData, type BodyProfileInput, type WizardGoal, type WizardTargets } from '../domains/body/index.ts';
+import { foodMealSlots, foodPlans, foodPlanTemplates } from '../domains/food/index.ts';
+import { healthData } from '../domains/health/index.ts';
+import type { ReminderKind, Weekday } from '../domains/identity/index.ts';
 import {
   backendEquipmentTags,
   backendRoutineServer,
   backendScheduleServer,
+  searchExerciseCatalog,
+  strengthData,
   STYLE_REST_SECONDS,
-  type EquipmentTagServer,
-  type RoutineServer,
-  type ScheduleServer,
   type ScheduleWeekday,
   type StarterProgram,
 } from '../domains/strength/index.ts';
 import type { AppData } from './services.tsx';
-
-/** The adapters only the wizard uses; absent in production (the backend ones), faked by tests. */
-export type SetupClients = {
-  body: Pick<BodyData, 'saveProfile'>;
-  mealSlots: FoodMealSlots;
-  planTemplates: FoodPlanTemplates;
-  routines: Pick<RoutineServer, 'listRoutines' | 'saveRoutine'>;
-  schedule: Pick<ScheduleServer, 'readWeekSchedule' | 'saveScheduleDay'>;
-  places: Pick<EquipmentTagServer, 'locations' | 'createLocation' | 'setLocationEquipment'>;
-};
+import type { SetupClients } from './setup-clients.ts';
 
 export const backendSetupClients: SetupClients = {
   body: bodyData,
@@ -46,26 +33,42 @@ export const backendSetupClients: SetupClients = {
   routines: backendRoutineServer,
   schedule: backendScheduleServer,
   places: backendEquipmentTags,
+  plans: foodPlans,
+  catalog: searchExerciseCatalog,
+  equipment: strengthData,
+  cycle: healthData,
 };
 
-export type PresetId = 'calories' | 'meals' | 'workouts' | 'water' | 'reminders' | 'dashboard';
-export type FailedId = PresetId | 'profile';
+export type PresetId =
+  'calories' | 'meals' | 'workouts' | 'water' | 'reminders' | 'waterReminder' | 'workoutReminder' | 'dashboard';
+export type FailedId = PresetId | 'profile' | 'units' | 'places' | 'cycle';
+export type SetupOutcome = { failed: FailedId[]; skipped: FailedId[] };
 
-/** Only what is ticked is present. */
+export type ReminderPlan = {
+  preset: 'reminders' | 'waterReminder' | 'workoutReminder';
+  kind: ReminderKind;
+  localTime: string;
+  weekdays: Weekday[];
+};
+
+/** Only what is ticked or chosen is present. */
 export type SetupPlan = {
   profile: BodyProfileInput;
   calories?: { targets: WizardTargets; unit: 'kcal' | 'kJ' };
-  meals?: { goal: WizardGoal; perDay: 3 | 4 | 5 };
+  meals?: { goal: WizardGoal; perDay: 3 | 4 | 5; targetKcal: Decimal };
   workouts?: {
     program: StarterProgram;
     style: keyof typeof STYLE_REST_SECONDS;
     /** The chosen weekdays, Monday = 1. */
     days: ScheduleWeekday[];
-    placeName: string;
-    equipment: string[];
   };
+  places?: { name: string; equipment: string[] };
+  /** The weight unit the athlete chose. */
+  massUnit?: 'kg' | 'lb';
+  /** The cycle consent, given on its own text (ADR-058). */
+  cycle?: true;
   water?: number;
-  reminders?: true;
+  reminders?: ReminderPlan[];
   dashboard?: 'daily' | 'training';
 };
 
@@ -89,14 +92,17 @@ function value<T, E>(result: Result<T, E>): T {
   return result.value;
 }
 
+/** `only` limits a retry to the parts that failed. */
 export async function applySetup(
   plan: SetupPlan,
   { accountId, data, now }: { accountId: AccountId; data: AppData; now: Instant },
-): Promise<FailedId[]> {
+  only?: readonly FailedId[],
+): Promise<SetupOutcome> {
   const clients = data.setup ?? backendSetupClients;
   const zone = data.zone ?? deviceZone();
   const today = civilDateAt(now, zone);
   const failed = new Set<FailedId>();
+  const skipped = new Set<FailedId>();
 
   const send = async <T, E extends { kind: string }>(
     key: readonly string[],
@@ -109,6 +115,7 @@ export async function applySetup(
       ),
     );
   const attempt = async (id: FailedId, work: () => Promise<void>): Promise<void> => {
+    if (only && !only.includes(id)) return;
     try {
       await work();
     } catch {
@@ -120,10 +127,28 @@ export async function applySetup(
     await send(['profile'], plan.profile, (o) => clients.body.saveProfile(plan.profile, o));
   });
 
-  const { calories, meals, workouts, water, reminders, dashboard } = plan;
+  const { calories, meals, workouts, places, water, reminders, dashboard, massUnit, cycle } = plan;
+  if (cycle)
+    await attempt('cycle', async () => {
+      await send(['cycle'], {}, (o) => clients.cycle.giveConsent(o));
+    });
+
+  if (massUnit)
+    await attempt('units', async () => {
+      const stored = value(await clients.equipment.equipment());
+      if (stored) {
+        if (stored.unit !== massUnit) skipped.add('units');
+        return;
+      }
+      // The unit alone: no bar mass and no plates are assumed (D-331).
+      const equipment = { unit: massUnit, barMass: null, collarsCounted: false, collarMass: null, platePairs: [] };
+      const input = { baseRevision: 0, equipment };
+      await send(['units'], input, (o) => clients.equipment.saveEquipment(input, o));
+    });
+
   if (calories)
     await attempt('calories', async () => {
-      if (value(await data.food.getGoals()).length > 0) return;
+      if (value(await data.food.getGoals()).length > 0) return void skipped.add('calories');
       const { kcal, proteinG, fatG, carbsG } = calories.targets;
       const input = {
         energy: { value: energyIn(kcal, calories.unit), unit: calories.unit },
@@ -138,13 +163,16 @@ export async function applySetup(
   if (water !== undefined)
     await attempt('water', async () => {
       const targets = value(await data.food.getNutrientTargets({ accountId }));
-      if (targets.some((target) => target.nutrient === 'water')) return;
+      if (targets.some((target) => target.nutrient === 'water')) return void skipped.add('water');
       const input = { nutrient: 'water', amount: String(water) as Decimal, unit: 'ml', effectiveFrom: today } as const;
       await send(['water'], input, (o) => data.food.saveNutrientTarget(input, o));
     });
 
   if (meals)
     await attempt('meals', async () => {
+      // A week that already has a plan keeps it (ADR-048) and its meal slots.
+      const weekStart = mondayOf(today);
+      if (value(await clients.plans.listPlans({ accountId, weekStart })).length > 0) return void skipped.add('meals');
       const template = value(await clients.planTemplates.listPlanTemplates()).find(
         (found) => found.goal === meals.goal && found.meals === meals.perDay,
       );
@@ -170,107 +198,107 @@ export async function applySetup(
         };
         await send(['slots'], input, (o) => clients.mealSlots.saveMealSlots(input, o));
       }
-      const input = { templateId: template.id, weekStart: mondayOf(today), entryZone: zone };
+      const input = { templateId: template.id, weekStart, entryZone: zone, targetKcal: meals.targetKcal };
       const applied = await runWithPending(pendingKey(accountId, 'setup', 'plan'), input, (operationId) =>
         clients.planTemplates.applyPlanTemplate(input, { operationId, accountId }),
       );
-      // A week that already has a plan keeps it (ADR-048).
-      if (!applied.ok && applied.error.kind !== 'stale_revision') throw applied.error;
+      if (applied.ok) return;
+      if (applied.error.kind !== 'stale_revision') throw applied.error;
+      skipped.add('meals');
     });
 
-  if (workouts) {
-    const routineIds: Uuid[] = [];
-    const rests = new Map<Uuid, number>();
-    let fresh = false;
+  if (workouts)
     await attempt('workouts', async () => {
-      if (value(await clients.routines.listRoutines()).length > 0) return;
-      fresh = true;
+      const names = workouts.program.sessions.map((session) => t(`onboarding.routine.${session.template}`));
+      const existing = value(await clients.routines.listRoutines());
+      // Routines that are not this program's are the account's own. Some of its own are an earlier, unfinished run.
+      if (existing.some((routine) => !names.includes(routine.name))) return void skipped.add('workouts');
+
       const ids = new Map<string, Uuid>();
+      const rests = new Map<Uuid, number>();
+      const routineIds: Uuid[] = [];
       for (const [index, session] of workouts.program.sessions.entries()) {
+        const name = t(`onboarding.routine.${session.template}`);
+        const found = existing.find((routine) => routine.name === name);
+        if (found) {
+          routineIds.push(found.id);
+          for (const line of found.lines) if (line.restSeconds !== null) rests.set(line.exerciseId, line.restSeconds);
+          continue;
+        }
         const lines = [];
         for (const exercise of session.exercises) {
           let exerciseId = ids.get(exercise.name);
           if (!exerciseId) {
-            const made = await send(['exercise', exercise.name], exercise.name, (o) =>
-              data.strength.createExercise(exercise.name, o),
+            const search = await clients.catalog(exercise.name);
+            const catalogId = search.ok ? search.value.find((row) => row.name === exercise.name)?.id : undefined;
+            const made = await send(['exercise', exercise.name], [exercise.name, catalogId ?? null], (o) =>
+              data.strength.createExercise(exercise.name, o, catalogId),
             );
             exerciseId = made.exercise.id;
             ids.set(exercise.name, exerciseId);
-            rests.set(exerciseId, exercise.restSeconds);
           }
+          rests.set(exerciseId, exercise.restSeconds);
           lines.push({
             exerciseId,
             targetSets: exercise.sets,
             repsLow: exercise.min,
             repsHigh: exercise.max,
             restSeconds: exercise.restSeconds,
+            ...(exercise.hold ? { hold: true } : {}),
           });
         }
         const input = {
           routineId: null,
           baseRevision: null,
-          routine: {
-            name: t(`onboarding.routine.${session.template}`),
-            weekday: workouts.days[index] ?? null,
-            lines,
-          },
+          routine: { name, weekday: workouts.days[index] ?? null, lines },
         };
         const saved = await send(['routine', session.template], input, (o) => clients.routines.saveRoutine(input, o));
         routineIds.push(saved.id);
       }
+
+      const timed = new Set(value(await data.strength.restTimers()).map((timer) => timer.exerciseId));
+      for (const [exerciseId, durationSeconds] of rests) {
+        if (timed.has(exerciseId)) continue;
+        const input = { exerciseId, baseRevision: 0, enabled: true, durationSeconds };
+        await send(['timer', exerciseId], input, (o) => data.strength.setRestTimer(input, o));
+      }
+
+      const week = value(await clients.schedule.readWeekSchedule(mondayOf(today)));
+      for (const [index, plannedRoutineId] of routineIds.entries()) {
+        const weekday = workouts.days[index];
+        if (!weekday || week.days.some((day) => day.weekday === weekday)) continue;
+        const input = { day: { weekday, dayType: 'hard' as const, plannedRoutineId }, baseRevision: 0 };
+        await send(['day', String(weekday)], input, (o) => clients.schedule.saveScheduleDay(input, o));
+      }
     });
-    if (fresh) {
-      await attempt('workouts', async () => {
-        const set = new Set(value(await data.strength.restTimers()).map((timer) => timer.exerciseId));
-        for (const [exerciseId, durationSeconds] of rests) {
-          if (set.has(exerciseId)) continue;
-          const input = { exerciseId, baseRevision: 0, enabled: true, durationSeconds };
-          await send(['timer', exerciseId], input, (o) => data.strength.setRestTimer(input, o));
-        }
-      });
-      await attempt('workouts', async () => {
-        const week = value(await clients.schedule.readWeekSchedule(mondayOf(today)));
-        if (week.days.length > 0) return;
-        for (const [index, plannedRoutineId] of routineIds.entries()) {
-          const weekday = workouts.days[index];
-          if (!weekday) continue;
-          const input = { day: { weekday, dayType: 'hard' as const, plannedRoutineId }, baseRevision: 0 };
-          await send(['day', String(weekday)], input, (o) => clients.schedule.saveScheduleDay(input, o));
-        }
-      });
-    }
-    await attempt('workouts', async () => {
-      if (value(await clients.places.locations()).length > 0) return;
-      const { location } = await send(['place'], workouts.placeName, (o) =>
-        clients.places.createLocation(workouts.placeName, o),
-      );
-      if (workouts.equipment.length === 0) return;
-      const input = { locationId: location.id, baseRevision: location.revision, tags: workouts.equipment };
+
+  if (places)
+    await attempt('places', async () => {
+      const stored = value(await clients.places.locations());
+      const mine = stored.find((location) => location.name === places.name);
+      // Other places, or this one with its equipment already set, are the account's own.
+      if (stored.length > 0 && (!mine || mine.equipmentTags.length > 0)) return void skipped.add('places');
+      const { location } = await send(['place'], places.name, (o) => clients.places.createLocation(places.name, o));
+      if (places.equipment.length === 0) return;
+      const input = { locationId: location.id, baseRevision: location.revision, tags: places.equipment };
       await send(['equipment'], input, (o) => clients.places.setLocationEquipment(input, o));
     });
-  }
 
-  if (reminders)
-    await attempt('reminders', async () => {
+  for (const { preset, kind, localTime, weekdays } of reminders ?? [])
+    await attempt(preset, async () => {
       const stored = value(await data.identity.getNotificationPreferences());
-      if (stored.some((preference) => preference.kind === 'meal_reminder')) return;
+      if (stored.some((preference) => preference.kind === kind)) return void skipped.add(preset);
       const input = {
-        draft: {
-          kind: 'meal_reminder',
-          localTime: '20:00',
-          timeZone: zone,
-          weekdays: [1, 2, 3, 4, 5, 6, 7],
-          channel: 'in_app',
-          enabled: true,
-        },
+        draft: { kind, localTime, timeZone: zone, weekdays, channel: 'in_app' as const, enabled: true },
         baseRevision: 0,
-      } as const;
-      await send(['reminder'], input, (o) => data.identity.saveNotificationPreference(input, o));
+      };
+      await send(['reminder', kind], input, (o) => data.identity.saveNotificationPreference(input, o));
     });
 
   if (dashboard)
     await attempt('dashboard', async () => {
-      if (value(await data.identity.getDashboardLayout({ surface: 'client_home' })) !== null) return;
+      if (value(await data.identity.getDashboardLayout({ surface: 'client_home' })) !== null)
+        return void skipped.add('dashboard');
       const [home, more] = await Promise.all([
         import('./dashboard/client-home.tsx'),
         import('./dashboard/client-home-more.tsx'),
@@ -283,5 +311,5 @@ export async function applySetup(
       await send(['layout'], input, (o) => data.identity.setDashboardLayout(input, o));
     });
 
-  return [...failed];
+  return { failed: [...failed], skipped: [...skipped] };
 }

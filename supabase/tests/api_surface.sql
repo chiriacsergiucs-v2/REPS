@@ -366,6 +366,7 @@ insert into tap.exposed_function values
   ('public.body_delete_all_profile(uuid)'),
   ('public.strength_save_routine(uuid,uuid,integer,jsonb)'),
   ('public.strength_delete_routine(uuid,uuid,integer)'),
+  ('public.strength_delete_all_routines(uuid)'),
   ('public.strength_list_routines()');
 
 create view tap.funcs as

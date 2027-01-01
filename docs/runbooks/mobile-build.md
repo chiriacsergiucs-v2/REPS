@@ -203,7 +203,9 @@ Apple or Expo account and no secret, and signs nothing. It proves nothing about 
 | `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
-Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the minimum supported OS versions (Question 171) and the native build number
+The iOS export-compliance declaration is set (`usesNonExemptEncryption: false`, owner 2027-01-01: standard encryption only).
+
+Also owner decisions that are not made here: the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 

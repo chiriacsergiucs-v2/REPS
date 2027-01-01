@@ -2,6 +2,7 @@
 // least one confirmed, live session of the athlete (BR-042), and the sessions of a chosen date. Drafts are never marked
 // (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
 // opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
+import { exercisesText } from '@reps/app-core/strength';
 import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
 import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
@@ -199,8 +200,14 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
               ? sessions.value.map((s) => (
                   <ListRow
                     key={s.id}
-                    title={sessionExerciseNames(s.sets)}
-                    subtitle={setsText(s.sets.length)}
+                    title={s.routineName ?? sessionExerciseNames(s.sets)}
+                    subtitle={[
+                      s.routineName ? sessionExerciseNames(s.sets) : null,
+                      exercisesText(s.sets),
+                      setsText(s.sets.length),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     onPress={() => strengthRoutes.session(s.id)}
                   />
                 ))

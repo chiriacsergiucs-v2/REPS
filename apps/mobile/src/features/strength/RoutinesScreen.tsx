@@ -1,6 +1,8 @@
 // Personal routines (F-010, Task 767; web: apps/web/src/domains/strength/ui/RoutinesScreen.tsx): the athlete's routines
 // with their day and each exercise's sets, repetitions or seconds and rest, and their deletion. Routines are made by the
 // setup wizard; there is no editor here. A delete keeps its operation id across an unconfirmed answer (BR-019).
+import { draftRoutineOf } from '@reps/app-core/strength';
+import { useStartWorkout } from './useStartWorkout.ts';
 import { backendRoutineServer, type Routine, type RoutineError, type RoutineLine } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { tRoutines } from '@reps/i18n/routines';
@@ -15,6 +17,7 @@ import {
   Screen,
   Surface,
   useTheme,
+  StatusBanner,
 } from '@reps/ui-native';
 import { useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -40,6 +43,8 @@ const lineText = ({ targetSets, repsLow, repsHigh, restSeconds, hold }: RoutineL
 export function RoutinesScreen() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
+  const [startProblem, setStartProblem] = useState<string | null>(null);
+  const start = useStartWorkout(setStartProblem);
   const [routines, reload] = useLoad(() => backendRoutineServer.listRoutines(), {
     key: accountId === null ? null : `${accountId}|routines`,
     onUnauthenticated: strengthRoutes.signIn,
@@ -82,6 +87,7 @@ export function RoutinesScreen() {
       <AppText accessibilityLiveRegion="polite">{status}</AppText>
       {routines.status === 'loading' ? <LoadingLine /> : null}
       {routines.status === 'error' ? <RetryBlock text={tRoutines('routines.loadFailed')} onRetry={reload} /> : null}
+      {startProblem ? <StatusBanner tone="error" message={startProblem} /> : null}
       {routines.status === 'ready' && routines.value.length === 0 ? (
         <AppText color="muted">{tRoutines('routines.empty')}</AppText>
       ) : null}
@@ -97,6 +103,12 @@ export function RoutinesScreen() {
                   <ListRow key={index} title={line.exerciseName} subtitle={lineText(line)} />
                 ))}
               </List>
+              <Button
+                variant="secondary"
+                label={tRoutines('routines.start')}
+                accessibilityLabel={tRoutines('routines.startNamed', { name: routine.name })}
+                onPress={() => void start(draftRoutineOf(routine))}
+              />
               <Button
                 variant="danger"
                 label={tRoutines('routines.delete')}

@@ -5,6 +5,8 @@
 // freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not built: the draft stays
 // on the device and finishing needs the connection (D-317). The rest timer counts from the saved set's own time, so it is
 // right after a relaunch too (`restCountdown`, the web's function).
+import { formatDecimal } from '@reps/i18n';
+import { repsRange } from '@reps/app-core/strength';
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { tRunD } from '@reps/i18n/run-d';
@@ -12,7 +14,7 @@ import {
   addSet,
   deleteSet,
   editSet,
-  exerciseOrder,
+  exercisePlan,
   findSameName,
   restoreSet,
   searchExerciseList,
@@ -28,6 +30,7 @@ import {
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
+  type PreviousSetValues,
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
@@ -45,6 +48,7 @@ import {
   TextButton,
   TextField,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
@@ -60,7 +64,7 @@ import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './Exer
 import { ExerciseCatalog } from './ExerciseCatalog.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
-import { PreviousSetLabel } from './PreviousSetLabel.tsx';
+import { PreviousSetLabel, PreviousSetsRead } from './PreviousSetLabel.tsx';
 import { Elapsed } from './Elapsed.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
@@ -341,6 +345,27 @@ export function ActiveWorkoutScreen() {
   /** A write refused as stale: read the exercises and their settings again, so the next try has their revisions. */
   const reload = () => setSettingsAttempt((n) => n + 1);
 
+  const [previousSets, setPreviousSets] = useState(() => new Map<Uuid, PreviousSetValues[]>());
+  const keepPrevious = useCallback(
+    (exerciseId: Uuid, sets: PreviousSetValues[]) => setPreviousSets((all) => new Map(all).set(exerciseId, sets)),
+    [],
+  );
+  // A workout that follows a routine opens on its first exercise with sets left, once per screen.
+  const planOpened = useRef(false);
+  useEffect(() => {
+    if (planOpened.current || typeof draft !== 'object' || draft === null) return;
+    planOpened.current = true;
+    if (!draft.routine || isFrozen(draft)) return;
+    const next = exercisePlan(draft).find((e) => e.planned !== null && e.saved < e.planned.sets);
+    if (!next) return;
+    const seq = ++chooseSeq.current;
+    void Promise.resolve().then(async () => {
+      setCurrent({ id: next.exerciseId, name: next.exerciseName });
+      const prefill = await strengthData.resumePrefill(next.exerciseId, draft);
+      if (chooseSeq.current === seq && !formTouched.current && prefill) setForm(toForm(prefill));
+    });
+  }, [draft]);
+
   if (accountId === null) return null;
   if (draft === 'loading')
     return (
@@ -522,14 +547,25 @@ export function ActiveWorkoutScreen() {
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 
   // ADR-062: the exercise being logged comes first; the others wait below the logger and can be folded away.
-  const order = exerciseOrder(active);
+  const order = exercisePlan(active);
   const chosen = !readOnly && current ? current.id : null;
   const shownFirst = order.filter((e) => chosen === null || e.exerciseId === chosen);
   const others = chosen === null ? [] : order.filter((e) => e.exerciseId !== chosen);
   const position = order.findIndex((e) => e.exerciseId === chosen) + 1;
 
-  const block = ({ exerciseId, exerciseName }: { exerciseId: Uuid; exerciseName: string }) => {
+  const saved = (exerciseId: Uuid) => active.sets.filter((s) => s.exerciseId === exerciseId).length;
+  const previousText = (previous: PreviousSetValues[] | null, index: number): string | null => {
+    if (previous === null) return null;
+    const p = previous[index];
+    const value = p
+      ? t('active.table.loadReps', { load: formatDecimal(p.loadValue), reps: String(p.reps) })
+      : t('active.table.none');
+    return t('active.table.previousValue', { value });
+  };
+
+  const block = ({ exerciseId, exerciseName, planned }: (typeof order)[number]) => {
     const exercise = exerciseOf(exerciseId, exerciseName);
+    const previous = FEATURE_F_057 ? (previousSets.get(exerciseId) ?? []) : null;
     const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
     return (
       <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
@@ -556,6 +592,9 @@ export function ActiveWorkoutScreen() {
             {t('reminder.private')}
           </AppText>
         ) : null}
+        {FEATURE_F_057 ? (
+          <PreviousSetsRead exerciseId={exerciseId} routineId={active.routine?.id ?? null} onFound={keepPrevious} />
+        ) : null}
         <List>
           {active.sets
             .filter((s) => s.exerciseId === exerciseId)
@@ -565,43 +604,69 @@ export function ActiveWorkoutScreen() {
                 title={setSummary(s)}
                 {...(FEATURE_F_050 ? { subtitle: effortText(s) } : {})}
                 trailing={
-                  readOnly ? undefined : (
-                    <MenuButton
-                      label={t('a11y.itemOptions', {
-                        item: t('a11y.setItem', {
-                          n: String(index + 1),
-                          summary: setSummary(s),
-                          exercise: exercise.name,
-                        }),
-                      })}
-                      closeLabel={t('action.close')}
-                      items={[
-                        {
-                          label: t('active.editSet'),
-                          onPress: () => {
-                            setMessage(null);
-                            setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+                    {previous === null ? null : (
+                      <AppText variant="caption" color="muted">
+                        {previousText(previous, index) ?? ''}
+                      </AppText>
+                    )}
+                    {readOnly ? null : (
+                      <MenuButton
+                        label={t('a11y.itemOptions', {
+                          item: t('a11y.setItem', {
+                            n: String(index + 1),
+                            summary: setSummary(s),
+                            exercise: exercise.name,
+                          }),
+                        })}
+                        closeLabel={t('action.close')}
+                        items={[
+                          {
+                            label: t('active.editSet'),
+                            onPress: () => {
+                              setMessage(null);
+                              setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] });
+                            },
                           },
-                        },
-                        ...(FEATURE_F_050
-                          ? [
-                              {
-                                label: tRunD('strength.effort.title'),
-                                onPress: () => {
-                                  setMessage(null);
-                                  const text = s.effort === undefined ? '' : String(s.effort);
-                                  setPanel({ kind: 'effort', set: s, text, error: null });
+                          ...(FEATURE_F_050
+                            ? [
+                                {
+                                  label: tRunD('strength.effort.title'),
+                                  onPress: () => {
+                                    setMessage(null);
+                                    const text = s.effort === undefined ? '' : String(s.effort);
+                                    setPanel({ kind: 'effort', set: s, text, error: null });
+                                  },
                                 },
-                              },
-                            ]
-                          : []),
-                        { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
-                      ]}
-                    />
-                  )
+                              ]
+                            : []),
+                          { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                        ]}
+                      />
+                    )}
+                  </View>
                 }
               />
             ))}
+          {Array.from({ length: Math.max(0, (planned?.sets ?? 0) - saved(exerciseId)) }, (_, i) => {
+            const index = saved(exerciseId) + i;
+            const reps = planned ? repsRange(planned) : '';
+            return (
+              <ListRow
+                key={'planned-' + index}
+                title={t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', {
+                  n: String(index + 1),
+                  reps,
+                })}
+                subtitle={[
+                  previousText(previous, index),
+                  t(chosen === exerciseId && i === 0 ? 'active.state.current' : 'active.state.planned'),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            );
+          })}
         </List>
         {readOnly ? null : (
           <View style={{ gap: theme.spacing.space2 }}>
@@ -622,7 +687,7 @@ export function ActiveWorkoutScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <AppText variant="title">{t('active.title')}</AppText>
+      <AppText variant="title">{active.routine?.name ?? t('active.title')}</AppText>
       {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
       <Button
         variant={!readOnly && current ? 'secondary' : 'primary'}
@@ -658,6 +723,7 @@ export function ActiveWorkoutScreen() {
           })}
         </AppText>
       )}
+      {chosen === null ? null : <HeroImage art="original-b-work" variant="banner" />}
       {shownFirst.map(block)}
 
       {undo && !readOnly ? (
@@ -672,7 +738,9 @@ export function ActiveWorkoutScreen() {
           <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
             {current.name}
           </AppText>
-          {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
+          {FEATURE_F_057 ? (
+            <PreviousSetLabel exerciseId={current.id} routine={active.routine} today={civilDateAt(now(), zone)} />
+          ) : null}
           <SetFields
             values={form}
             problems={problems}

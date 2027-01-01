@@ -6,6 +6,7 @@
 // session never shows this one's data. The session date is changed with a day stepper and an explicit save; it was never typed,
 // so the native date picker (DateField, Question 763) did not replace it. Offline the writes are refused with the offline message (ADR-010).
 // Task 743 mounts `SessionCoaching` (mode 'client') in the `coaching` slot below the sets; the route file passes it.
+import { durationText } from '@reps/app-core/strength';
 import { toRevised } from '@reps/app-core/strength';
 import { formatCivilDate, t } from '@reps/i18n';
 import {
@@ -32,6 +33,7 @@ import {
   TextButton,
   useFormFocus,
   useTheme,
+  HeroImage,
 } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
@@ -40,7 +42,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { SetFields, toForm, type FormValues } from './SetFields.tsx';
-import { commandText, effortText, setSummary } from './shared.ts';
+import { commandText, effortText, setSummary, setsText } from './shared.ts';
 import { FEATURE_F_050 } from '../feature-constants.ts';
 import { ConflictPanel } from '../ConflictPanel.tsx';
 import { LoadingLine } from '../ui.tsx';
@@ -226,7 +228,13 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
+      <HeroImage art="antrenament-incheiat" variant="thumb" />
       <AppText variant="title">{t('session.title', { date: formatCivilDate(current.sessionDate) })}</AppText>
+      {current.routineName || current.durationSeconds ? (
+        <AppText color="muted">
+          {[current.routineName, durationText(current.durationSeconds)].filter(Boolean).join(' · ')}
+        </AppText>
+      ) : null}
 
       <View style={{ gap: theme.spacing.space2 }}>
         <AppText variant="caption" color="muted">
@@ -277,7 +285,15 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       {exercises.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       {exercises.map(([exerciseId, name]) => (
         <List key={exerciseId}>
-          <ListRow title={name} onPress={() => strengthRoutes.exerciseHistory(exerciseId)} />
+          <ListRow
+            title={name}
+            trailing={
+              <AppText variant="caption" color="muted">
+                {setsText(current.sets.filter((s) => s.exerciseId === exerciseId).length)}
+              </AppText>
+            }
+            onPress={() => strengthRoutes.exerciseHistory(exerciseId)}
+          />
           {current.sets
             .filter((s) => s.exerciseId === exerciseId)
             .map((s) => (

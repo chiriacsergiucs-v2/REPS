@@ -12,9 +12,9 @@ import { useLoad } from '../useLoad.ts';
 export function WeightTile({ accountId }: { accountId: AccountId }) {
   const [weights] = useLoad(useCallback(() => bodyProfileData.listWeights({ accountId }), [accountId]));
   if (weights.status !== 'ready') return null;
-  const shown = weightTrend(weights.value, new Date());
+  const shown = weightTrend(weights.value);
   if (!shown) return null;
-  const trend = weightTileTrend(shown.latest.weightKg, shown.previous?.weightKg);
+  const trend = weightTileTrend(shown.latest.weightKg, shown.previous);
   return (
     <StatTile
       label={tS1('today.weight')}

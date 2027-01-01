@@ -297,7 +297,10 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           </Button>
         </div>
         {entry ? null : (
-          <a className="link link--standalone" href={nav.href(nav.add({ date: dateOr(draft.journalDate, today) }))}>
+          <a
+            className="link link--standalone"
+            href={nav.href(`${nav.add({ date: dateOr(draft.journalDate, today) })}&fila=manual`)}
+          >
             {t('food.add.label')}
           </a>
         )}

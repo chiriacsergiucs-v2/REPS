@@ -47,6 +47,7 @@ export function PlacesScreen() {
   const [removing, setRemoving] = useState<StrengthLocation | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [status, setStatus] = useState('');
+  const [tagUndo, setTagUndo] = useState<{ placeId: string; tag: string; at: number } | null>(null);
   const [busy, once] = useSingleFlight();
 
   useEffect(() => {
@@ -115,10 +116,31 @@ export function PlacesScreen() {
     const done = await send('setLocationEquipment', input, (operationId) =>
       backendEquipmentTags.setLocationEquipment(input, { operationId, accountId: account }),
     );
-    if (!done) return;
+    if (!done) return false;
     setTag('');
     setStatus(said);
     reload();
+    return true;
+  };
+
+  const restoreTag = async (undo: { placeId: string; tag: string; at: number }) => {
+    setTagUndo(null);
+    const place = rows.find((p) => p.id === undo.placeId);
+    if (!place || place.equipmentTags.includes(undo.tag)) return;
+    const tags = [...place.equipmentTags];
+    tags.splice(undo.at, 0, undo.tag);
+    await saveTags(place, tags, '');
+  };
+
+  const removeTag = async (place: StrengthLocation, removed: string) => {
+    const at = place.equipmentTags.indexOf(removed);
+    setTagUndo(null);
+    const saved = await saveTags(
+      place,
+      place.equipmentTags.filter((other) => other !== removed),
+      tPlaces('strength.location.tagRemoved', { tag: removed }),
+    );
+    if (saved) setTagUndo({ placeId: place.id, tag: removed, at });
   };
 
   const rename = async () => {
@@ -159,6 +181,14 @@ export function PlacesScreen() {
       <AppText color="muted">{tPlaces('strength.location.intro')}</AppText>
       {problem ? <StatusBanner tone="error" message={problem} /> : null}
       <AppText accessibilityLiveRegion="polite">{status}</AppText>
+      {tagUndo ? (
+        <Button
+          variant="secondary"
+          label={t('action.undoDelete')}
+          disabled={busy}
+          onPress={() => once(() => restoreTag(tagUndo))}
+        />
+      ) : null}
       {places.status === 'loading' ? <LoadingLine /> : null}
       {places.status === 'error' ? (
         <RetryBlock text={tPlaces('strength.location.loadFailed')} onRetry={reload} />
@@ -227,15 +257,7 @@ export function PlacesScreen() {
                 <Chip
                   key={each}
                   text={tPlaces('strength.location.removeTag', { tag: each })}
-                  onPress={() =>
-                    once(() =>
-                      saveTags(
-                        chosen,
-                        chosen.equipmentTags.filter((other) => other !== each),
-                        tPlaces('strength.location.tagRemoved', { tag: each }),
-                      ),
-                    )
-                  }
+                  onPress={() => once(() => removeTag(chosen, each))}
                 />
               ))}
             </View>

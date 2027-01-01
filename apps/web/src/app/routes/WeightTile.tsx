@@ -15,12 +15,11 @@ export function WeightTile({ data = bodyProfileData }: { data?: BodyProfileData 
 }
 
 function Tile({ accountId, data }: { accountId: AccountId; data: BodyProfileData }): ReactElement | null {
-  const { now } = useServices();
   const [weights] = useLoad(useCallback(() => data.listWeights({ accountId }), [data, accountId]));
   if (weights.status !== 'ready') return null;
-  const shown = weightTrend(weights.value, new Date(now()));
+  const shown = weightTrend(weights.value);
   if (!shown) return null;
-  const trend = weightTileTrend(shown.latest.weightKg, shown.previous?.weightKg);
+  const trend = weightTileTrend(shown.latest.weightKg, shown.previous);
   return (
     <StatTile
       label={tS1('today.weight')}

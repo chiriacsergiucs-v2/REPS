@@ -12,7 +12,7 @@ import {
   type StrengthError,
 } from '@reps/domain-strength';
 import type { CivilDate } from '@reps/shared/time';
-import { formatDecimal, pluralText, t, type MessageKey } from '@reps/i18n';
+import { LOCALE, formatDecimal, pluralText, t, type MessageKey } from '@reps/i18n';
 import { baseCommandMessage as sharedCommandMessage } from '@reps/i18n/command-message';
 import { inputText, type Decimal } from '@reps/shared/decimal';
 
@@ -136,3 +136,28 @@ export const exercisesText = (sets: { exerciseId: string }[]): string => {
   const count = new Set(sets.map((s) => s.exerciseId)).size;
   return pluralText(t('workouts.exercises', { n: String(count) }), count);
 };
+
+const DAY_NAME = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long' });
+const plainNumber = new Intl.NumberFormat(LOCALE);
+
+/** "Luni", the weekday of a civil date. */
+export const weekDayName = (date: CivilDate): string => {
+  const name = DAY_NAME.format(new Date(`${date}T00:00:00Z`));
+  return name.charAt(0).toLocaleUpperCase(LOCALE) + name.slice(1);
+};
+
+/** "Luni · Ziua A", or the weekday alone for a workout without a routine. */
+export const weekSessionTitle = (date: CivilDate, name: string | null | undefined): string =>
+  name ? t('weekly.session.title', { day: weekDayName(date), name }) : weekDayName(date);
+
+/** Sets, repetitions and minutes of one workout; the minutes are absent while the duration is unknown. */
+export function weekSessionStats(s: { sets: { reps: string | number }[]; durationSeconds?: number | null }): string {
+  const reps = s.sets.reduce((sum, set) => sum + Number(set.reps), 0);
+  return [
+    pluralText(t('weekly.strength.sets', { count: plainNumber.format(s.sets.length) }), s.sets.length),
+    pluralText(t('weekly.session.reps', { count: plainNumber.format(reps) }), reps),
+    durationText(s.durationSeconds),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}

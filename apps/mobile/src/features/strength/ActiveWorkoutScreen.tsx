@@ -392,9 +392,15 @@ export function ActiveWorkoutScreen() {
     void Promise.resolve().then(async () => {
       setCurrent({ id: next.exerciseId, name: next.exerciseName });
       const prefill = await strengthData.resumePrefill(next.exerciseId, draft);
-      if (chooseSeq.current === seq && !formTouched.current && prefill) setForm(toForm(prefill));
+      if (chooseSeq.current !== seq || formTouched.current || !prefill) return;
+      setForm(toForm(prefill));
+      setPrefillHint(
+        prefill.from.kind === 'previous_session'
+          ? t('active.prefillFrom', { date: shortDate(prefill.from.sessionDate, civilDateAt(now(), zone)) })
+          : null,
+      );
     });
-  }, [draft]);
+  }, [draft, now, zone]);
 
   if (accountId === null) return null;
   if (draft === 'loading')

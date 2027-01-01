@@ -27,8 +27,8 @@ import {
   TextField,
   useTheme,
 } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { useCallback, useState, useRef, type ComponentRef } from 'react';
+import { FlatList, View, TextInput } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
@@ -76,6 +76,8 @@ function PersonalFoods({
   const servingRows = servingLoad.status === 'ready' ? servingLoad.value : null;
   const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_PERSONAL_FOOD);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
+  const listRef = useRef<FlatList<PersonalFood>>(null);
+  const nameRef = useRef<ComponentRef<typeof TextInput>>(null);
   // The food the form replaces; null while it creates one.
   const [editing, setEditing] = useState<PersonalFood | null>(null);
   const [removing, setRemoving] = useState<PersonalFood | null>(null);
@@ -127,6 +129,10 @@ function PersonalFoods({
     setDraft(food ? draftOf(food) : EMPTY_PERSONAL_FOOD);
     setErrors({});
     setMessage(null);
+    if (!food) return;
+    // The form sits below the list: bring it into view and put the cursor in the name.
+    listRef.current?.scrollToEnd();
+    nameRef.current?.focus();
   };
 
   const remove = async (food: PersonalFood): Promise<void> => {
@@ -161,6 +167,7 @@ function PersonalFoods({
   return (
     <Screen>
       <FlatList
+        ref={listRef}
         data={foods.status === 'ready' ? foods.value : []}
         keyExtractor={(food) => food.id}
         // The rows also draw the servings, which are read apart from the foods.
@@ -246,6 +253,7 @@ function PersonalFoods({
               {editing ? t('food.personal.editTitle') : t('food.personal.formTitle')}
             </AppText>
             <TextField
+              ref={nameRef}
               label={t('food.personal.name')}
               value={draft.name}
               editable={!unconfirmed}

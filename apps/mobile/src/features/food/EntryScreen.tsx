@@ -438,7 +438,7 @@ export function FoodEntryScreen({
           kind={tab}
           accountId={accountId}
           online={online}
-          today={today}
+          today={dateOr(label.journalDate, today)}
           zone={zone}
           meal={details.mealSlotId}
           onPick={pickProduct}

@@ -1,7 +1,8 @@
 // The single days of the shown week on SCR-063 (web: apps/web/src/app/routes/week-days.tsx): the daily totals and set
 // counts as the database returned them. The device recomputes no total; a day with nothing has no row.
+import { weekDayName, weekSessionStats, weekSessionTitle } from '@reps/app-core/strength';
 import { formatDayTotals, type FoodSeriesReads } from '@reps/domain-food';
-import { strengthData, type StrengthSeriesReads, type WorkoutSession } from '@reps/domain-strength';
+import { strengthData, type StrengthSeriesReads } from '@reps/domain-strength';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, useTheme } from '@reps/ui-native';
@@ -12,12 +13,6 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 
-const dayName = (date: CivilDate): string => {
-  const name = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
-  return name.charAt(0).toLocaleUpperCase(LOCALE) + name.slice(1);
-};
 const number = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
 type Props<R> = { reads: R; weekStart: CivilDate; accountId: string };
@@ -30,7 +25,7 @@ function Rows({ rows }: { rows: ReadonlyArray<{ date: CivilDate; text: string }>
       accessible
       style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: theme.spacing.space2 }}
     >
-      <AppText>{dayName(date)}</AppText>
+      <AppText>{weekDayName(date)}</AppText>
       <AppText color="muted">{text}</AppText>
     </View>
   ));
@@ -81,17 +76,6 @@ export function StrengthDays({ reads, weekStart, accountId }: Props<StrengthSeri
   );
 }
 
-function sessionStats(s: WorkoutSession): string {
-  const reps = s.sets.reduce((sum, set) => sum + Number(set.reps), 0);
-  return [
-    pluralText(t('weekly.strength.sets', { count: number(s.sets.length) }), s.sets.length),
-    pluralText(t('weekly.session.reps', { count: number(reps) }), reps),
-    s.durationSeconds ? t('weekly.session.minutes', { count: number(Math.round(s.durationSeconds / 60)) }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
 /** The week's sessions by name, sets, repetitions and minutes; the daily set counts while there is none to list. */
 export function StrengthSessions({
   weekStart,
@@ -108,13 +92,9 @@ export function StrengthSessions({
     .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
     .map((s) => (
       <View key={s.id} accessible style={{ gap: theme.spacing.space1 }}>
-        <AppText>
-          {s.routineName
-            ? t('weekly.session.title', { day: dayName(s.sessionDate), name: s.routineName })
-            : dayName(s.sessionDate)}
-        </AppText>
+        <AppText>{weekSessionTitle(s.sessionDate, s.routineName)}</AppText>
         <AppText variant="caption" color="muted">
-          {sessionStats(s)}
+          {weekSessionStats(s)}
         </AppText>
       </View>
     ));

@@ -28056,8 +28056,13 @@
           "T-204"
         ]
       },
-      "evidence": "Acceptance 1 to 3 built (migration 20261231400000, supabase/tests/food_plan_templates.sql, passes locally). Not built: the content import (acceptance 4), no template row may be written before Question 865 is answered.",
-      "history": [],
+      "evidence": "Acceptance 1 to 3 built (migration 20261231400000, supabase/tests/food_plan_templates.sql, passes locally). Not built: the content import (acceptance 4), no template row may be written before Question 865 is answered. PR 606: 9 starter templates added (migration 20270101120000).",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Content rows added after the owner answered Question 865; not merged (PR 606)."
+        }
+      ],
       "was": [
         "PT-840"
       ],
@@ -42071,7 +42076,7 @@
       "title": "Decide the routine entity in strength: authorship, trainer plans and personal copies (ADR draft)",
       "epic": 58,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -42088,7 +42093,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by the owner accepting the ADR (acceptance 4). Written: docs/adr/ADR-042-strength-routine-entity.md (Proposed): one strength routine with ownerId, authorId and sourceRoutineId; a trainer plan is a routine whose author is not its owner; coaching reaches it through strength's index.ts with no coaching plan table and no new domain edge (coaching to strength is already allowed in domains.md and tests/architecture/rules.ts:22); an athlete's edit of a trainer's routine creates a personal copy and leaves the trainer's routine unchanged. ADR index rows added. Three open questions on the ADR (scope of F-058, F-024 and F-010; a plan when the pair ends; a revoked grant).",
+      "evidence": "ADR-042 accepted by the owner 2027-01-01 (PR 606). Written: docs/adr/ADR-042-strength-routine-entity.md (Accepted): one strength routine with ownerId, authorId and sourceRoutineId; a trainer plan is a routine whose author is not its owner; coaching reaches it through strength's index.ts with no coaching plan table and no new domain edge (coaching to strength is already allowed in domains.md and tests/architecture/rules.ts:22); an athlete's edit of a trainer's routine creates a personal copy and leaves the trainer's routine unchanged. ADR index rows added. Three open questions on the ADR (scope of F-058, F-024 and F-010; a plan when the pair ends; a revoked grant).",
       "history": [
         {
           "date": "2026-12-20",
@@ -42097,6 +42102,10 @@
         {
           "date": "2026-12-21",
           "note": "ADR-042 written as Proposed in goal run ready-2026-12-21, wave 2 (hand edit). Task 767 starts only after the owner accepts it."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Owner accepted ADR-042 option A (2027-01-01)."
         }
       ],
       "was": [],
@@ -42107,7 +42116,7 @@
       "title": "Add the routine table and the save function in strength",
       "epic": 58,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -42126,11 +42135,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR 606",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created by owner decision 2026-12-20 (G12): the routine entity table of Task 766's ADR. Needs the accepted ADR first; the shape (columns, the trainer read) is fixed by that ADR, not here (hand-created task, not a plan:apply export)."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Built: table, save, delete, list, personal copy, list screen (migration 20270101110000, supabase/tests/strength_routines.sql). PR 606 not merged; SQL tests not run locally. Also built: delete-all routines, and on the phone the routines screen and routine deletion (not run on a device). Not built: trainer write and read paths, routine editor."
         }
       ],
       "was": [],
@@ -50298,6 +50311,45 @@
     },
     {
       "number": 1057,
+      "title": "Add the skippable new-account setup wizard with presets",
+      "epic": 180,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          865
+        ],
+        "tasks": [
+          767
+        ],
+        "legal": [
+          60
+        ],
+        "acceptance": [
+          "Given an account that has not seen the wizard, when it skips or closes the wizard, then it is marked seen and nothing else is written.",
+          "Given a screening answered yes or skipped, when the last step shows, then calories, meal plan and workouts are not offered.",
+          "Given an age under 18, when the last step shows, then no preset is offered.",
+          "Given ticked presets, when confirmed, then the profile and only those presets are written and nothing existing is overwritten."
+        ],
+        "tests": []
+      },
+      "evidence": "PR 606",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner decisions: skippable wizard; screening yes or no, skipped counts as yes; under 18 no presets; beginners at most 3 days; draft calorie rule; body profile stored (ADR-063); routines built (ADR-042)."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Built on the web and the phone app (shared rules in packages/app-core), with the kg or lb choice, cycle question, water and workout reminder kinds and phone routines screen and deletion; every existing account gets the wizard once (owner 2027-01-01). Not merged; not run on a device. Not built: reminder delivery for any kind, profile editing after the wizard, routine editor. No professional review of the calorie rule, meal plan portions or programs. Playwright spec changed but not run."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1058,
       "title": "Scan barcodes in the phone food journal (F-015)",
       "epic": 15,
       "milestone": "v1",
@@ -50325,7 +50377,7 @@
       "sources": []
     },
     {
-      "number": 1058,
+      "number": 1059,
       "title": "Report a missing or wrong product from the phone scan (F-135)",
       "epic": 190,
       "milestone": "v1",
@@ -50333,7 +50385,7 @@
       "needs": {
         "questions": [],
         "tasks": [
-          1057
+          1058
         ],
         "legal": [],
         "acceptance": [
@@ -50353,7 +50405,7 @@
       "sources": []
     },
     {
-      "number": 1059,
+      "number": 1060,
       "title": "Declare the Android ML Kit data in the privacy notice and the Play Data safety form",
       "epic": 15,
       "milestone": "v1",

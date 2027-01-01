@@ -94,4 +94,4 @@ ADR-005, ADR-006, ADR-013, ADR-021.
 One exception to "no third-party telemetry": the Android app reads barcodes with `expo-camera`, which uses Google ML
 Kit. ML Kit sends diagnostics and usage data to Google and documents no opt-out
 (https://developers.google.com/ml-kit/android-data-disclosure). The owner accepted this. It covers that data only; the
-rule holds for everything else. The declaration to users and the store is Task 1059.
+rule holds for everything else. The declaration to users and the store is Task 1060.

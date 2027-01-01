@@ -179,6 +179,7 @@ export const HISTORY_HREF = '/history' as const satisfies Href;
 export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies Href;
 export const REMINDERS_HREF = '/settings/reminders' as const satisfies Href;
 /** Task 899: the training schedule (web RT-72) and the reassign screen of one exercise (web RT-46). */
+export const ROUTINES_HREF = '/strength/routines' as const satisfies Href;
 export const SCHEDULE_HREF = '/strength/schedule' as const satisfies Href;
 export const reassignHref = (exerciseId: string): Href => ({
   pathname: '/strength/reassign/[exerciseId]',

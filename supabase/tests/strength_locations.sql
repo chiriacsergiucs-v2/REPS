@@ -7,7 +7,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(55);
+select plan(57);
 
 select tap.new_account('e2920000-0000-4000-8000-0000000000a1', 'place-owner@example.test');
 select tap.new_account('e2920000-0000-4000-8000-0000000000a2', 'place-other@example.test');
@@ -151,6 +151,15 @@ select ok(exists (select 1 from pg_indexes where indexname = 'strength_equipment
   and indexdef like '%(client_id, location_id)%'), 'T-199 the profile of a place has its client-first index');
 select ok(exists (select 1 from pg_indexes where indexname = 'strength_equipment_client_no_location'
   and indexdef like '%(client_id)%'), 'T-199 the profile with no place has its client index');
+
+-- The unit alone (setup wizard): no bar and no plates; a bar without plates is still refused.
+select tap.new_account('e2920000-0000-4000-8000-0000000000c9', 'unit-only@example.test');
+select is(tap.saveq('e2920000-0000-4000-8000-0000000000c9', gen_random_uuid(), 0,
+  '{"unit": "lb", "barMass": null, "collarsCounted": false, "collarMass": null, "platePairs": []}')
+  #>> '{value,value,unit}', 'lb', 'a unit without equipment is saved');
+select is(tap.saveq('e2920000-0000-4000-8000-0000000000c9', gen_random_uuid(), 1,
+  '{"unit": "lb", "barMass": "45", "collarsCounted": false, "collarMass": null, "platePairs": []}')
+  #>> '{value,error,field}', 'platePairs', 'a bar still needs plates');
 
 select * from finish();
 rollback;

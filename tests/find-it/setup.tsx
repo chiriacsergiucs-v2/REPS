@@ -130,6 +130,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     ...defaultTrainerReads(options.data),
     ...(options.data?.signInLink ? { signInLink: options.data.signInLink } : {}),
     ...(options.data?.activity ? { activity: options.data.activity } : {}),
+    ...(options.data?.setup ? { setup: options.data.setup } : {}),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),
     ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),
     ...(options.data?.checkClientVersion ? { checkClientVersion: options.data.checkClientVersion } : {}),

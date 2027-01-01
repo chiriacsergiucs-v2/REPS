@@ -300,7 +300,8 @@ export function ActiveWorkoutScreen({
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
     // The values of the exercise chosen before are never shown, or saved, under this one.
-    setForm(EMPTY);
+    // The unit of the saved equipment stands until a prefill answers.
+    setForm({ ...EMPTY, unit: equipment?.unit ?? null });
     setPrefillHint(null);
     formTouched.current = false;
     setFormOpened((n) => n + 1);

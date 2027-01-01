@@ -721,6 +721,15 @@
       "sources": [],
       "added": "2026-12-27",
       "note": "Found in the data source research of 2026-12-27 (docs/data-sources.md). No photo is imported."
+    },
+    {
+      "number": 60,
+      "title": "Plus Jakarta Sans and Inter are bundled under the SIL Open Font License 1.1: whether the shipped licence and copyright notices are sufficient is not confirmed",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2027-01-01",
+      "note": "Owner decision 2027-01-01: OFL-1.1 allowed (ADR-062). A warning only; it blocks no work."
     }
   ]
 }

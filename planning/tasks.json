@@ -50073,6 +50073,33 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1048,
+      "title": "Replace the four designs with the Watercolor designs Bărbat and Femeie, web and mobile",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Only Bărbat and Femeie are offered, each light and dark, with Contur, Sticlă and Solid, on web and mobile.",
+          "Astăzi, Adaugă aliment and the active workout take the Stitch layout and lose no function."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request 604: design doc and plan pushed; build started 2027-01-01.",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner request: the Stitch project \"Reps Fitness Tracker PWA\" replaces every existing design, with a dark theme for each (ADR-062)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

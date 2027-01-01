@@ -2,7 +2,7 @@
 // held in memory and the tab session (UI-D25). The code is read only from this field (TH-048).
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button, TextField, useFocusRefusal, ScreenTitle } from '../../../ui-kit/index.ts';
+import { Button, HeroImage, TextField, useFocusRefusal, ScreenTitle } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import {
   type InvitationError,
@@ -73,8 +73,9 @@ export function InvitationCodeScreen({
 
   return (
     <div className="screen consent consent--form">
+      <HeroImage art="cod-de-invitatie" variant="thumb" />
       <ScreenTitle>{t('code.title')}</ScreenTitle>
-      <form ref={form} className="consent__form" noValidate onSubmit={(e) => void submit(e)}>
+      <form ref={form} className="card consent__form" noValidate onSubmit={(e) => void submit(e)}>
         <TextField
           label={t('code.label')}
           value={code}

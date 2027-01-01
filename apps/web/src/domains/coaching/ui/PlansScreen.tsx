@@ -97,9 +97,9 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       {plans.status === 'error' ? <ReadError text={readFailureText(plans.error)} onRetry={reload} /> : null}
       {plans.status === 'ready' && plans.value.length === 0 ? <EmptyState text={tS4('plans.empty')} /> : null}
       {plans.status === 'ready' && plans.value.length > 0 ? (
-        <ul className="clients__list">
+        <ul className="clients__list coaching__cards">
           {plans.value.map((plan) => (
-            <li key={plan.id} data-row={plan.id} className="coaching__section">
+            <li key={plan.id} data-row={plan.id} className="card coaching__composer">
               <h2 className="clients__name">{plan.name}</h2>
               <p className="coaching__meta">
                 {tS4('plans.summary', {
@@ -117,6 +117,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
                 </a>
                 <Button
                   variant="secondary"
+                  icon="pencil"
                   accessibleName={tS4('plans.editAccessible', { plan: plan.name })}
                   onPress={() => {
                     openAsking(plan);
@@ -126,6 +127,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
                 </Button>
                 <Button
                   variant="text"
+                  icon="trash"
                   accessibleName={tS4('plans.deleteAccessible', { plan: plan.name })}
                   onPress={() => setRemoving(plan)}
                 >
@@ -140,6 +142,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       {editing === null ? (
         <Button
           variant="primary"
+          icon="plus"
           buttonRef={newButton}
           onPress={() => {
             command.setMessage(null);
@@ -258,7 +261,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
   };
 
   return (
-    <section className="coaching__section" aria-labelledby="plan-form">
+    <section className="card coaching__composer" aria-labelledby="plan-form">
       <h2 ref={heading} id="plan-form" tabIndex={-1}>
         {tS4(plan ? 'plans.formEdit' : 'plans.formNew')}
       </h2>

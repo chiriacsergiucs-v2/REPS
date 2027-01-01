@@ -120,14 +120,14 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
           invitationPath={props.invitationPath}
         />
       ) : withheld ? (
-        <div className="consent__form">
+        <div className="card consent__form">
           <p role="alert">{t('invite.withheld')}</p>
           <Button variant="primary" busy={busy} onPress={() => void reissueWithheld()}>
             {t('pending.reissue')}
           </Button>
         </div>
       ) : (
-        <form ref={form} className="consent__form" noValidate onSubmit={(e) => void create(e)}>
+        <form ref={form} className="card consent__form" noValidate onSubmit={(e) => void create(e)}>
           {props.askName ? (
             <TextField
               label={t('invite.displayName')}

@@ -189,7 +189,7 @@ function DueCard({
   ) : null;
 
   return (
-    <section aria-label={t('coaching.questionnaire.heading')}>
+    <section className="card" aria-label={t('coaching.questionnaire.heading')}>
       <p>{t('coaching.questionnaire.due', { trainer })}</p>
       <Button variant="secondary" onPress={() => setOpen(true)}>
         {t('coaching.questionnaire.open')}

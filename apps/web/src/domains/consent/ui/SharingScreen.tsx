@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { Button, ConfirmDialog, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, HeroImage, Icon, LoadingState, useLoad, ScreenTitle } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { CATEGORIES, type Category, type Connection, type GrantState } from '@reps/domain-consent/model';
 import { categoryName, formatDateTime, stateName } from './format.ts';
@@ -140,6 +140,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
 
   return (
     <div className="screen consent">
+      <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
       <ScreenTitle>{t('sharing.title', { trainer })}</ScreenTitle>
       <p className="consent__identity">{t('inv.identity', { trainer, email: c.trainerEmail })}</p>
       {stale ? (
@@ -165,7 +166,9 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
               tabIndex={-1}
               className="consent__grant"
             >
-              <span className="consent__grant-name">{categoryName(category)}</span>
+              <span className="consent__grant-name">
+                <Icon name={category === 'workouts' ? 'dumbbell' : 'bowl'} /> {categoryName(category)}
+              </span>
               <span className="consent__grant-state">
                 {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
               </span>
@@ -185,7 +188,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         })}
       </div>
       <p className="consent__hint">{t('sharing.endHint')}</p>
-      <section aria-labelledby="sharing-history">
+      <section className="card" aria-labelledby="sharing-history">
         <h2 id="sharing-history">{t('sharing.history')}</h2>
         {history.status === 'loading' ? <LoadingState rows={2} /> : null}
         {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}

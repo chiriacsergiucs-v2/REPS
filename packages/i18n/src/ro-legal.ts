@@ -27,6 +27,10 @@ export const roLegal = {
     'Profilul corporal din asistentul de configurare: sex, vârstă, înălțime, greutate, activitate și dacă ai răspuns „Da” la întrebarea de sănătate (fără motiv).',
   'legal.data.cycle':
     'Ciclul menstrual: doar dacă îți dai separat acordul explicit, păstrăm începutul și sfârșitul menstruației, fluxul, simptomele și nota ta și calculăm din ele o estimare a următoarei menstruații, ca să îți poți urmări ciclul. Un antrenor vede doar părțile pe care alegi să i le arăți și le poate doar citi. Poți retrage separat acest acord: datele se ascund, partajarea se oprește, iar tu le poți șterge definitiv. Datele intră în exportul jurnalului și se șterg odată cu contul.',
+  'legal.data.camera':
+    'Camera: o folosim ca să citim codul de bare al unui produs. Imaginea de la scanare nu o salvăm și nu o trimitem; trimitem doar codul, ca să căutăm produsul.',
+  'legal.data.report':
+    'Raportul despre un produs: dacă alegi să îl trimiți, păstrăm descrierea și fotografiile alese. Fotografiile sunt rescrise pe dispozitiv înainte de trimitere, fără date de localizare.',
   'legal.data.pilot':
     'Măsurarea pilotului: înregistrăm ce acțiune a avut loc și când, cu identificatori, fără conținutul jurnalului.',
   'legal.data.email': 'E-mailuri: îți trimitem codurile de intrare în cont.',
@@ -38,6 +42,8 @@ export const roLegal = {
     'Supabase: baza de date și autentificarea. Datele sunt stocate într-o regiune din Uniunea Europeană.',
   'legal.recipients.host':
     'GitHub Pages: găzduiește fișierele aplicației și primește adresa IP a dispozitivului tău când aplicația se încarcă. Nu primește datele din jurnal.',
+  'legal.recipients.scanner':
+    'Google (ML Kit): în aplicația pentru Android, cititorul de coduri de bare îi trimite date de diagnostic și de utilizare: date despre dispozitiv și aplicație, un identificator al instalării, măsurători de performanță și coduri de eroare.',
   'legal.recipients.email': 'Furnizorul de e-mail pentru codurile de intrare în cont: în curs de alegere.',
   'legal.recipients.trainer': 'Antrenorul tău: doar categoriile pe care alegi să le partajezi.',
   'legal.retention.title': 'Cât timp păstrăm datele',
@@ -81,12 +87,15 @@ export const PRIVACY_DATA_KEYS = [
   'legal.data.sharing',
   'legal.data.body',
   'legal.data.cycle',
+  'legal.data.camera',
+  'legal.data.report',
   'legal.data.pilot',
   'legal.data.email',
 ] as const satisfies ReadonlyArray<keyof typeof roLegal>;
 export const PRIVACY_RECIPIENT_KEYS = [
   'legal.recipients.backend',
   'legal.recipients.host',
+  'legal.recipients.scanner',
   'legal.recipients.email',
   'legal.recipients.trainer',
 ] as const satisfies ReadonlyArray<keyof typeof roLegal>;

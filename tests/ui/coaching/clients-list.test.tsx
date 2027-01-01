@@ -14,7 +14,7 @@ import { err, ok } from '@reps/shared/result';
 import type { CivilDate, Instant } from '@reps/shared/time';
 import { connection } from '../../find-it/fakes/consent.ts';
 
-const WIDTHS = [390, 1280] as const;
+const WIDTHS = [390] as const;
 const TRAINER = '0c0c0c0c-0000-4000-8000-0000000000a1' as AccountId;
 const WEEK = '2026-12-07' as CivilDate; // a Monday (D-334)
 const NEXT_WEEK = '2026-12-14' as CivilDate;

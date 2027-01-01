@@ -2,12 +2,7 @@
 // description and photos, sent through the catalog issue adapter under the report rules. Each photo is written again on
 // the device first, so no location metadata is uploaded. A failed send keeps the text and the photos and offers a retry;
 // the same report resends the same operation id (ADR-010). Nothing typed is logged (QG-05).
-import {
-  CATALOG_ISSUE_PHOTO_TYPES,
-  foodCatalogIssues,
-  prepareCatalogIssue,
-  type CatalogIssueProblem,
-} from '@reps/domain-food';
+import { foodCatalogIssues, prepareCatalogIssue, type CatalogIssueProblem } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import { tReport } from '@reps/i18n/catalog-report';
 import type { AccountId } from '@reps/shared/ids';
@@ -20,7 +15,6 @@ import { baseCommandMessage } from './forms.ts';
 /** A photo on its way to the report: `data` is empty until `reencodePhoto` writes it. */
 type Photo = { uri: string; type: string; size: number; data: ArrayBuffer };
 
-// A type the rules do not accept is passed on as chosen, so the rules refuse it with their message.
 const reencode = async (photo: Photo): Promise<Photo | null> => {
   const written = await reencodePhoto(photo);
   return written ? { ...written, uri: photo.uri } : null;
@@ -89,9 +83,7 @@ export function CatalogReport({
     inFlight.current = true;
     setStatus({ kind: 'sending' });
     const chosen = photos.map(({ uri, type, size }) => ({ uri, type, size, data: new ArrayBuffer(0) }));
-    const prepared = await prepareCatalogIssue<Photo>({ description, photos: chosen }, async (photo) =>
-      (CATALOG_ISSUE_PHOTO_TYPES as readonly string[]).includes(photo.type) ? reencode(photo) : null,
-    );
+    const prepared = await prepareCatalogIssue<Photo>({ description, photos: chosen }, reencode);
     if (!prepared.ok) {
       inFlight.current = false;
       return setStatus({ kind: 'invalid', problems: prepared.error });
@@ -179,6 +171,7 @@ export function CatalogReport({
           ))
         : null}
       {status.kind === 'failed' ? <StatusBanner tone="error" message={status.message} /> : null}
+      <AppText color="muted">{tReport('food.scan.report.notice')}</AppText>
       <Button
         label={status.kind === 'failed' ? t('action.retry') : tReport('food.scan.report.send')}
         disabled={sending}

@@ -2,8 +2,8 @@
 // The content is the domain's existing section, which loads, empties and fails on its own (SCR-010 States, AC-F098-06).
 // A disabled feature has no view and no spec, so its code stays out of the build (T-201).
 import { useContext, type ReactElement } from 'react';
-import { FoodDaySummary } from '../../domains/food/index.ts';
-import { WorkoutStartCard } from '../../domains/strength/index.ts';
+import { FoodDaySummary } from '../../domains/food/widgets.ts';
+import { WorkoutStartCard } from '../../domains/strength/widgets.ts';
 import { t } from '@reps/i18n';
 import type { WidgetRegistry } from '@reps/shared/dashboard';
 import { useFoodContext } from '../context-food.ts';

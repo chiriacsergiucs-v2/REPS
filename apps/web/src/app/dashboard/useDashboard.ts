@@ -12,7 +12,7 @@ import {
   type DashboardContext,
   type DashboardPlatform,
   type IdentityData,
-} from '../../domains/identity/index.ts';
+} from '@reps/domain-identity';
 
 export type DashboardInput = {
   surface: Surface;

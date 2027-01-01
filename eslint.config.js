@@ -194,7 +194,7 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
               `EN-1: ${domain} may import only ${allowed.join(', ') || 'no other domain'} (domains.md).`,
             ),
             {
-              regex: `^\\.{1,2}/(?:\\.\\./)*(?:${alt(allowed.length ? allowed : ['$^'])})/(?!index\\.tsx?$)`,
+              regex: `^\\.{1,2}/(?:\\.\\./)*(?:${alt(allowed.length ? allowed : ['$^'])})/(?!(?:index\\.tsx?|widgets\\.ts)$)`,
               message: 'EN-3: another domain is reached only through its index.ts.',
             },
             {

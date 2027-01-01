@@ -50515,6 +50515,32 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1064,
+      "title": "Decouple the dashboard from the domain screen barrels",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The dashboard, services and shared hooks load no domain screen barrel; screens they need come from each domain's widgets.ts (EN-3)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #619; 73 affected test files (641 tests) and the boundary tests pass locally; web app files loaded by client home 248 -> 89",
+      "history": [
+        {
+          "date": "2027-01-01",
+          "note": "Owner picked the full split and the focused local check set. Measured test time unchanged (2.87 s -> 2.78 s on one file): the gain is coupling."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

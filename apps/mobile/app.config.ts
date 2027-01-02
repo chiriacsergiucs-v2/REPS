@@ -126,17 +126,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
-      // The launch screen in the page colour of the default appearance (system, solid) with the mark, so the first frame
-      // matches the app's first screen.
-      [
-        'expo-splash-screen',
-        {
-          backgroundColor: themeColour('surface-100', 'light-solid'),
-          image: './assets/splash-icon.png',
-          imageWidth: 200,
-          dark: { backgroundColor: themeColour('surface-100', 'dark-solid'), image: './assets/splash-icon.png' },
-        },
-      ],
+      // The launch screen in the intro's black (Task 1071) with the mark, in both appearances, so nothing flashes between
+      // it and the clip's first frame.
+      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-icon.png', imageWidth: 200 }],
     ],
   });
 };

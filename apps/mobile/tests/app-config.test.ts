@@ -17,7 +17,7 @@ const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config
 const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
 
 describe('app.config.ts', () => {
-  it('adds the dark page colour to the adaptive icon and the outline page colours to the splash plugin', () => {
+  it('adds the dark page colour to the adaptive icon and the black of the intro to the splash plugin', () => {
     const config = evaluate({ ...base(), android: { adaptiveIcon: { foregroundImage: './assets/a.png' } } });
     expect(darkPage()).toMatch(/^#[0-9a-f]{6}/);
     expect(config.android?.adaptiveIcon).toEqual({
@@ -27,12 +27,8 @@ describe('app.config.ts', () => {
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
     expect(splash).toEqual([
       'expo-splash-screen',
-      expect.objectContaining({
-        backgroundColor: pageColour('light-outline'),
-        dark: expect.objectContaining({ backgroundColor: pageColour('dark-outline') }),
-      }),
+      { backgroundColor: '#000000', image: './assets/splash-icon.png', imageWidth: 200 },
     ]);
-    expect(pageColour('light-outline')).not.toBe(pageColour('dark-outline'));
   });
 
   it('keeps the plugins app.json already has, before its own', () => {

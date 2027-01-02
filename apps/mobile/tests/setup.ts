@@ -37,6 +37,12 @@ jest.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { DATE: 'date' },
 }));
 
+// Task 1071: the intro's player has no native view under Jest; the clip never ends by itself there.
+jest.mock('expo-video', () => ({
+  useVideoPlayer: () => ({ addListener: () => ({ remove: () => undefined }) }),
+  VideoView: () => null,
+}));
+
 // Tasks 896, 897, 909: the print and view-capture modules have no native side under Jest.
 jest.mock('expo-print', () => ({ printAsync: jest.fn(async () => undefined) }));
 jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => '') }));

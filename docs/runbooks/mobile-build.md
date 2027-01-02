@@ -209,6 +209,18 @@ Also owner decisions that are not made here: the minimum supported OS versions (
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
+## Launch intro (Task 1071)
+
+- `src/features/Intro.tsx` plays `assets/intro.mp4` over the app on every cold start, while the session is restored behind
+  it. The splash stays until the clip's first frame. With Reduce Motion on, the intro is left out. If the player fails or
+  stalls, the app opens after 4 seconds at most.
+- The clip is the owner's 4-second video at 1.6 times the speed: 2.5 s and a 0.2 s fade, so 2.7 s in all. Every frame is
+  kept (38.4 a second), the sound track is removed and the top and bottom 110 pixels fade to black, so phones taller than
+  16:9 show no bars. To replace it, encode a new 720 x 1280 H.264 file under the same name.
+- The splash colour is the clip's black in both appearances (`app.config.ts`).
+- `expo-video` 58.0.14 (owner request 2027-01-02; the version `bundledNativeModules.json` names is `~58.0.14`; MIT) plays
+  it. Its config plugin is not listed: background playback and picture in picture stay off. It needs a new native build.
+
 ## Unverified
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,

@@ -1,9 +1,9 @@
-// The top bar of a pushed screen (ADR-062): the one "Înapoi" arrow, the logo and the account button. A screen draws its
+// The top bar of a pushed screen (ADR-062): the one "Înapoi" arrow, the logo and, signed in, the account button. A screen draws its
 // own BackControl, so the arrow keeps that screen's own way back; without a provider it is the text button.
 import { createContext, useContext } from 'react';
 import { Pressable, View } from 'react-native';
-import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
+import { BarLogo } from './Logo.tsx';
 import { notePress } from './modal-focus.ts';
 import { MIN_TARGET } from './target.ts';
 import { TextButton } from './TextButton.tsx';
@@ -13,7 +13,8 @@ export type BackBarValue = {
   /** Already translated texts. */
   wordmark: string;
   accountLabel: string;
-  onAccount: () => void;
+  /** Null while signed out: the bar then has no account button. */
+  onAccount: (() => void) | null;
 };
 
 export const BackBarContext = createContext<BackBarValue | null>(null);
@@ -62,13 +63,10 @@ export function BackControl({ label, onPress }: { label: string; onPress: () => 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
       <RoundButton icon="chevron-left" label={label} onPress={onPress} />
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
-        <Icon name="dumbbell" size={24} color={theme.colors.brand} />
-        <AppText size={22} weight="800" color="brand" maxFontSizeMultiplier={1.3}>
-          {bar.wordmark}
-        </AppText>
+      <View style={{ flex: 1 }}>
+        <BarLogo label={bar.wordmark} />
       </View>
-      <RoundButton icon="person" label={bar.accountLabel} onPress={bar.onAccount} tinted />
+      {bar.onAccount ? <RoundButton icon="person" label={bar.accountLabel} onPress={bar.onAccount} tinted /> : null}
     </View>
   );
 }

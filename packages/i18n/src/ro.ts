@@ -76,7 +76,7 @@ const roBase = {
   'error.offlineAction': 'Fără conexiune. Încearcă din nou când ai internet.',
   'error.offlineWrite': 'Fără conexiune. Modificarea nu a fost trimisă. Încearcă din nou când ai internet.',
   'auth.expired': 'Sesiunea a expirat. Intră din nou în cont.',
-  'auth.title': 'Intră în cont sau creează unul',
+  'auth.title': 'Intră cu e-mailul',
   'auth.product': 'Reps este jurnalul tău de nutriție și antrenament. Antrenorul îl vede doar cu acordul tău.',
   'auth.invitationContext': 'Intră în cont ca să vezi invitația.',
   'auth.email.label': 'Adresa de e-mail',

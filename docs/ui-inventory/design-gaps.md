@@ -21,7 +21,7 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 | Invitație de la … | Web, Mobile | Stitch list: no separate "Invitație de la …" drawing; its title and sample name match the view above. | Drawn sample name "Andrei Pop" and email "andrei@exemplu.ro" are mock content. | Not shipped; the app shows the stored trainer name and email via `inv.title` / `inv.identity`. |
 | SCR-001 Intră în cont, code step | Web | Intră în cont — Cod e-mail (Watercolor), project 9898912887621357857 | Thumb painting above the title not drawn: the drawn envelope carries baked-in text ("Intră în cont", "Cod e-mail") and is too small to crop clean | Code step fields in one white card (`card signin__card`), code centred with letter spacing. Painting to be regenerated via Stitch (watercolor-screen steps 2–5) |
 | SCR-001 Intră în cont, code step | Mobile | same | Same painting gap | Code step fields in one `Card`. Painting to be regenerated (same as web) |
-| SCR-001 Intră în cont, code step | Web | same | Drawing title "Intră în cont"; app key `auth.title` is "Intră în cont sau creează unul" | Kept `auth.title`. No copy change, no new key |
+| SCR-001 Intră în cont, code step | Web | same | Drawing title "Intră în cont"; app key `auth.title` is "Intră cu e-mailul" (Task 1077) | Kept `auth.title`, no new key |
 | SCR-001 Intră în cont, code step | Mobile | same | Same title difference | Kept `auth.title` |
 | SCR-001 Intră în cont, code step | Web | same | Drawing has no privacy link, invitation context line, "Am un cod de invitație" link, error or alert areas | Kept all. Not drawn, nothing removed |
 | SCR-001 Intră în cont, code step | Mobile | same | Drawing has no privacy link, invitation context, or error areas | Kept all. Not drawn, nothing removed |
@@ -31,7 +31,7 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 
 Cod de invitație: open 1, skipped 4, fixed 1.
 | Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor), d628eadb7cc841dd9b641b5c25e7c72d | Drawing's email placeholder "nume@exemplu.ro" has no data source (no i18n key) | Skipped, no placeholder added |
-| Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor) | Drawn title "Intră în cont" differs from app key auth.title "Intră în cont sau creează unul" | Kept app copy; no text change |
+| Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor) | Drawn title "Intră în cont" differs from app key auth.title "Intră cu e-mailul" (Task 1077) | Kept app copy |
 | Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor) | Drawn illustration is 144 px; layout rule puts a thumb above the title | Thumb 88 px per watercolor-rules. Painting cropped from the drawing's own screenshot to a 312 px square (below the ~512 px target). Usage rights unverified: owner to confirm (legal item) |
 | Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Drawn email placeholder has no data source | Skipped, no placeholder added |
 | Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Drawn link "Am un cod de invitație" is not on the mobile sign-in; route /invitation-code exists elsewhere | Not added: it would add a behaviour. Owner to decide |

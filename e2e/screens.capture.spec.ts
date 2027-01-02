@@ -37,7 +37,7 @@ test('first screens for the dashboard', async ({ page }) => {
   const email = `ana-${Date.now().toString(36)}@example.test`;
 
   await page.goto('');
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intră cu e-mailul' })).toBeVisible();
   await capture(page, 'sign-in', 'Sign-in by emailed code (SCR-001)');
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByRole('button', { name: 'Trimite codul' }).click();

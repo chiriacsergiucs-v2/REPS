@@ -1,4 +1,4 @@
-// The shell of the signed-in app (navigation.md §1; Task 707; UI-004): the top bar with the wordmark and "Cont", and the
+// The shell of the signed-in app (navigation.md §1; Task 707; UI-004): the top bar with the logo and "Cont", and the
 // navigation Astăzi, Alimentație, Antrenament and Progres, as on the web. "Cont" is a tab route opened from the top bar,
 // and Conexiuni one opened from the account screen, so both keep their place in the tab history without an item in the bar.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account

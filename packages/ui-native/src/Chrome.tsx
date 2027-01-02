@@ -1,10 +1,11 @@
-// The signed-in shell's bars (CMP-002 TopBar, CMP-003 PrimaryNav): the top bar with the wordmark and the account, and the
+// The signed-in shell's bars (CMP-002 TopBar, CMP-003 PrimaryNav): the top bar with the logo and the account, and the
 // navigation: a floating pill on every surface (ADR-062). Both lie over the screen; `ChromeInsets` tells the screens below how much room they take.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './AppText.tsx';
 import { Icon, type IconName } from './Icon.tsx';
+import { BarLogo } from './Logo.tsx';
 import { MIN_TARGET } from './target.ts';
 import { useBlur, useTheme } from './theme.tsx';
 
@@ -71,17 +72,13 @@ export function TopBar({ wordmark, accountLabel, onAccount, accountCurrent = fal
         justifyContent: 'space-between',
         height: TOP_BAR_HEIGHT + insets.top,
         paddingTop: insets.top,
-        paddingLeft: insets.left + theme.spacing.space4,
+        // In line with the content below (`useScreenPadding`).
+        paddingLeft: insets.left + theme.spacing.space4 + theme.spacing.space1,
         paddingRight: insets.right + theme.spacing.space4,
         borderBottomWidth: 1,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
-        <Icon name="dumbbell" size={24} color={theme.colors.brand} />
-        <AppText size={22} weight="800" color="brand" maxFontSizeMultiplier={1.3}>
-          {wordmark}
-        </AppText>
-      </View>
+      <BarLogo label={wordmark} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accountLabel}

@@ -26,10 +26,10 @@ test('T-002 T-184 sign in by emailed code at 390 px, survive a reload, sign out 
 
   // T-184: sign-out ends the session on the device and opens sign-in; a reload stays signed out.
   await page.getByRole('button', { name: 'Ieși din cont' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intră cu e-mailul' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('reps-auth'))).toBeNull();
   await page.goto('cont');
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intră cu e-mailul' })).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

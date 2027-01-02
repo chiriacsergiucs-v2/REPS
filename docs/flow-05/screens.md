@@ -265,7 +265,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   din e-mail este pentru {email}. Acum folosești contul {current}." (The link in the email is for {email}. You are now
   using the account {current}.) [P]; `k:auth.link.switch` "Schimbă contul" (Switch account) [P] / `k:action.cancel`.
   A link that can no longer be used shows the toast `k:auth.link.failed` "Linkul nu a mai putut fi folosit. Cere un cod nou." (The link could not be used. Ask for a new code.) [P]. Cancelling keeps the current account; offline the body is `k:error.offlineAction` and nothing changes.
-- **Copy:** `k:auth.title` "Intră în cont sau creează unul" (Sign in or create an account) [P]; `k:auth.email.label`
+- **Copy:** `k:auth.title` "Intră cu e-mailul" (Sign in with your e-mail) [P]; `k:auth.email.label`
   "Adresa de e-mail" (Email address) [P]; `k:auth.code.label` "Codul primit pe e-mail" (The code you received by email)
   [P]; `k:auth.invitationContext` "Intră în cont ca să vezi invitația." (Sign in to see the invitation.) [P].
 - **States:**
@@ -286,8 +286,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Responsive:** 390 px full width form with 16 px side padding; 1280 px centred card 400 px wide.
 - **Proves:** AC-F001-01 (with SCR-010), AC-F001-04 (with SCR-032).
 - **UIAC:**
-  - UIAC-SCR001-01: Given a signed-out visitor at 390 and 1280 px, When the app opens, Then the heading "Intră în cont
-    sau creează unul" and the field "Adresa de e-mail" are found by role, and no navigation landmark is present.
+  - UIAC-SCR001-01: Given a signed-out visitor at 390 and 1280 px, When the app opens, Then the heading "Intră cu e-mailul"
+    and the field "Adresa de e-mail" are found by role, and no navigation landmark is present.
   - UIAC-SCR001-02: Given step code, When a wrong code is submitted, Then "Codul nu este corect sau a expirat. Verifică-l sau cere alt cod." is announced and the
     text does not mention whether the email exists.
   - UIAC-SCR001-03: Given `next=https://evil.example/`, When sign-in succeeds, Then the app opens `/jurnal`.
@@ -3461,7 +3461,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `auth.link.title` | Schimbi contul? | Switch account? | proposed copy |
 | `auth.resend` | Trimite alt cod | Send another code | proposed copy |
 | `auth.sendCode` | Trimite codul | Send the code | proposed copy |
-| `auth.title` | Intră în cont sau creează unul | Sign in or create an account | proposed copy |
+| `auth.title` | Intră cu e-mailul | Sign in with your e-mail | proposed copy |
 | `auth.tooMany` | Prea multe încercări. Încearcă mai târziu. | Too many attempts. Try later. | proposed copy |
 | `auth.verify` | Intră în cont | Sign in | proposed copy |
 | `banner.offline` | Fără conexiune — se afișează ultimele date încărcate | Offline — showing last loaded data | proposed copy |

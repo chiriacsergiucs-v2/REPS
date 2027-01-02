@@ -37,6 +37,7 @@
     "./plan": "./src/plan.ts",
     "./previous-set": "./src/previous-set.ts",
     "./recipe": "./src/recipe.ts",
+    "./recipe-library": "./src/recipe-library.ts",
     "./sign-in": "./src/sign-in.ts",
     "./strength": "./src/strength.ts",
     "./time-cost": "./src/time-cost.ts",

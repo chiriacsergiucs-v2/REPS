@@ -31,6 +31,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
+import { FEATURE_F_099, FEATURE_F_128 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
@@ -93,7 +94,7 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <HeroImage art="idei-de-mese" variant="banner" />
         <AppText variant="title" accessibilityRole="header">
           {t('food.ideas.title')}
@@ -165,6 +166,7 @@ function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolea
               key={idea.id}
               icon="utensils"
               title={idea.title}
+              {...(FEATURE_F_128 && FEATURE_F_099 ? { onPress: () => foodRoutes.library(idea.id) } : {})}
               subtitle={[
                 pluralText(
                   t('food.ideas.portions', {

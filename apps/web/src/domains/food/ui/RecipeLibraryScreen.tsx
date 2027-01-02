@@ -4,10 +4,10 @@
 // (ADR-010). The filters (F-116, Task 325) come in as a slot. Not shown from the drawing: the "Favorite" and "Ale mele"
 // chips (no favourite recipes exist; own recipes are the recipes tab).
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
-import { pluralText, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { energyText } from '@reps/app-core/food';
+import { libraryAmountText, libraryCountText, libraryMetaText, namesRecipe } from '@reps/app-core/recipe-library';
 import type { FoodLibrary, LibraryFilters, LibraryRecipe } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
@@ -30,7 +30,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import type { TimeCostChoice } from '@reps/app-core/time-cost';
 import type { TimeCostFiltersProps } from './TimeCostFilters.tsx';
-import { baseCommandMessage, decimalText } from './shared.ts';
+import { baseCommandMessage } from './shared.ts';
 import './food.css';
 
 export interface RecipeLibraryScreenProps {
@@ -52,20 +52,6 @@ export interface RecipeLibraryScreenProps {
   limits?: LibraryFilters;
 }
 
-const meta = (recipe: LibraryRecipe): string =>
-  [
-    pluralText(t('food.measure.servingsCount', { n: String(recipe.portions) }), recipe.portions),
-    ...(recipe.cookMinutes === null ? [] : [tRecipe('food.library.minutes', { n: String(recipe.cookMinutes) })]),
-    tRecipe('food.library.perPortion', { energy: energyText(recipe.energyPerPortion, recipe.energyUnit) }),
-  ].join(' · ');
-
-const lineAmount = ({ quantity, measure }: LibraryRecipe['ingredients'][number]): string => {
-  const n = decimalText(quantity);
-  if (measure === 'serving') return pluralText(t('food.measure.servingsCount', { n }), Number(quantity));
-  if (measure === 'piece') return tRecipe('food.library.piece', { n });
-  return `${n} ${t(measure === 'mL' ? 'food.measure.ml' : 'food.measure.g')}`;
-};
-
 export function RecipeLibraryScreen(props: RecipeLibraryScreenProps): ReactElement {
   return (
     <div className="screen food">
@@ -75,9 +61,6 @@ export function RecipeLibraryScreen(props: RecipeLibraryScreenProps): ReactEleme
     </div>
   );
 }
-
-/** The database answers at most this many (C-FO-101). */
-const SEARCH_CAP = 50;
 
 function Search(props: RecipeLibraryScreenProps): ReactElement {
   const { library, query, choice, limits, onSearch, Filters } = props;
@@ -90,8 +73,7 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
   const maxCostLevel = limits?.maxCostLevel;
   const search = (): void => {
     const asked = text.trim();
-    // Punctuation alone names no recipe: it counts as nothing written.
-    const empty = !/[\p{L}\p{N}]/u.test(asked);
+    const empty = !namesRecipe(asked);
     setMissing(empty);
     if (empty) return refused();
     if (asked === query) return setAttempt((n) => n + 1);
@@ -174,22 +156,20 @@ function Results({
   const [load, reload] = useLoad<LibraryRecipe[] | null, { readonly kind: string }>(read);
   const found = load.status === 'ready' ? load.value : null;
   const { shown, more } = useShowMore(found ?? []);
-  const count = (shown: number): string =>
-    tRecipe(shown >= SEARCH_CAP ? 'food.library.capped' : 'food.filter.count', { n: String(shown) });
 
   return (
     <>
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {idle ? <p>{tRecipe('food.library.prompt')}</p> : null}
-      <p role="status">{found ? count(found.length) : ''}</p>
+      <p role="status">{found ? libraryCountText(found.length) : ''}</p>
       {found && found.length === 0 ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {found && found.length > 0 ? (
         <div className="card">
           <ul className="list">
             {shown.map((recipe) => (
               <li key={recipe.id}>
-                <ListRow to={recipeHref(recipe.id)} title={recipe.title} meta={meta(recipe)} />
+                <ListRow to={recipeHref(recipe.id)} title={recipe.title} meta={libraryMetaText(recipe)} />
               </li>
             ))}
           </ul>
@@ -245,13 +225,13 @@ function Detail(props: RecipeLibraryScreenProps & { recipeId: Uuid }): ReactElem
       {load.status === 'ready' && !recipe ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {recipe ? (
         <>
-          <p>{meta(recipe)}</p>
+          <p>{libraryMetaText(recipe)}</p>
           <Card title={tRecipe('food.recipe.ingredients')}>
             <ul className="food__list">
               {recipe.ingredients.map((line, index) => (
                 <li key={index} className="food__entry">
                   <span className="food__entry-text">{line.foodName}</span>
-                  <span className="food__meta">{lineAmount(line)}</span>
+                  <span className="food__meta">{libraryAmountText(line)}</span>
                 </li>
               ))}
             </ul>

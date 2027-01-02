@@ -65,7 +65,7 @@ export const roFoodRecipe = {
   'food.filter.under15': 'Sub 15 min',
   'food.filter.under30': 'Sub 30 min',
   'food.filter.anyTime': 'Orice timp',
-  'food.filter.cost': 'Cost',
+  'food.filter.cost': 'Cost maxim',
   'food.filter.cheap': 'Redus',
   'food.filter.medium': 'Mediu',
   'food.filter.expensive': 'Ridicat',

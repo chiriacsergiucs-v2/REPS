@@ -50735,7 +50735,7 @@
         },
         {
           "date": "2027-01-02",
-          "note": "Task 1072 changed the launch screen: the white logo on black in both appearances, so it runs into the intro clip without a flash."
+          "note": "Task 1072 replaced the launch screen with plain black (owner request 2027-01-02: no logo before the intro video)."
         }
       ],
       "was": [],
@@ -50753,7 +50753,8 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "On a cold start the phone app plays the owner's intro clip, at most 2.7 seconds, then shows the app."
+          "On a cold start the phone app plays the owner's intro clip, at most 2.7 seconds, then shows the app.",
+          "Before the clip the launch screen is plain black, without the logo."
         ],
         "tests": []
       },
@@ -50762,6 +50763,10 @@
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: add the supplied video as the intro of the mobile apps, sped up to at most 2.7 seconds. Played without sound and left out with Reduce Motion (agent's choices, told to the owner)."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: no \"reps.\" logo before the intro video."
         }
       ],
       "was": [],

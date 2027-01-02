@@ -217,7 +217,9 @@ whole number).
   kept (38.4 a second), the sound track is removed and the top and bottom 110 pixels fade to black, so phones taller than
   16:9 show no bars. To replace it, encode a new 720 x 1280 H.264 file (level 3.2, enough for this size
   and frame rate) under the same name.
-- The splash colour is the clip's black in both appearances (`app.config.ts`).
+- The launch screen before the clip is plain black in both appearances, with no logo (owner request 2027-01-02). Its image
+  is the transparent `assets/splash-blank.png`, because Android's launch theme needs one (`app.config.ts`). iOS caches the
+  launch picture, so a phone that updates an older build may still show the old one.
 - `expo-video` 58.0.14 (owner request 2027-01-02; the version `bundledNativeModules.json` names is `~58.0.14`; MIT) plays
   it. Its config plugin is not listed: background playback and picture in picture stay off. It needs a new native build.
 

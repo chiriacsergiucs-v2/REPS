@@ -8,14 +8,11 @@ const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config
 const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
 
 describe('app.config.ts', () => {
-  it('keeps the black logo tile on the adaptive icon and puts the white logo on the black of the intro in the splash', () => {
+  it('keeps the black logo tile on the adaptive icon and shows only the black of the intro in the splash', () => {
     const config = evaluate(base());
     expect(config.android?.adaptiveIcon?.backgroundColor).toBe('#000000');
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
-    expect(splash).toEqual([
-      'expo-splash-screen',
-      { backgroundColor: '#000000', image: './assets/splash-icon-dark.png', imageWidth: 200 },
-    ]);
+    expect(splash).toEqual(['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-blank.png' }]);
   });
 
   it('keeps the plugins app.json already has, before its own', () => {

@@ -109,9 +109,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
-      // The launch screen: the white logo on the intro's black (Task 1072) in both appearances, so nothing flashes between it
-      // and the clip's first frame.
-      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-icon-dark.png', imageWidth: 200 }],
+      // The launch screen: the intro's black and nothing else (owner request 2027-01-02, Task 1072), so the clip comes first.
+      // The image is transparent, because Android's launch theme needs one.
+      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-blank.png' }],
     ],
   });
 };

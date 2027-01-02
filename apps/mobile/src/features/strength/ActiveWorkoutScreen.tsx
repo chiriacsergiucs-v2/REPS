@@ -71,7 +71,7 @@ import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './Exer
 import { ExerciseCatalog } from './ExerciseCatalog.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
-import { SetHeader, SetLine } from './SetTable.tsx';
+import { MenuSpace, SetHeader, SetLine } from './SetTable.tsx';
 import { PreviousSetLabel, PreviousSetsRead } from './PreviousSetLabel.tsx';
 import { Elapsed } from './Elapsed.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
@@ -642,7 +642,9 @@ export function ActiveWorkoutScreen() {
             display: saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? 'flex' : 'none',
           }}
         >
-          {saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? <SetHeader previous={previous !== null} /> : null}
+          {saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? (
+            <SetHeader previous={previous !== null} menu={!readOnly} />
+          ) : null}
           {active.sets
             .filter((s) => s.exerciseId === exerciseId)
             .map((s, index) => (
@@ -704,6 +706,7 @@ export function ActiveWorkoutScreen() {
                 reps={planned?.hold ? t('active.table.holdValue', { reps }) : reps}
                 label={t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', { n: String(index + 1), reps })}
                 state={chosen === exerciseId && i === 0 ? 'current' : 'planned'}
+                menu={readOnly ? null : <MenuSpace />}
               />
             );
           })}

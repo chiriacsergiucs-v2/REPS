@@ -64,6 +64,13 @@
   align-items: center;
   gap: var(--space-2);
 }
+.import__actions > .btn--primary {
+  flex: 1 1 100%;
+}
+.import__actions > .btn,
+.import__actions > .link {
+  min-height: 44px;
+}
 .import__summary,
 .import__cells,
 .import__labels,

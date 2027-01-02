@@ -124,7 +124,7 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
 
   return (
     <WizardPage step={2} heading={t('import.mapTitle')}>
-      <div ref={box} className="import__fields">
+      <div ref={box} className="import__fields card">
         {select('date', 'import.field.date', true)}
         {select('exercise', 'import.field.exercise', true)}
         {select('load', 'import.field.load', true)}

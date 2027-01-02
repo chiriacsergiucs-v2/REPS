@@ -124,11 +124,9 @@
 .account__consent > .link {
   align-self: flex-start;
 }
-.notifications > .row {
+.notifications > .card > .row {
   padding-inline: var(--space-4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-200);
+  min-height: 44px;
 }
 
 /* Accent dots (UI-173). The chosen one carries an ink ring, so it is told apart without colour; the border keeps a dot

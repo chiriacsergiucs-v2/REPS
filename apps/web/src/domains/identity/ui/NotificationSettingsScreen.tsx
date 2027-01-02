@@ -20,9 +20,15 @@ export function NotificationSettingsScreen({ mealRemindersHref }: NotificationSe
       <h1 tabIndex={-1} className="screen__title">
         {tReminders('notifications.title')}
       </h1>
-      <p>{tReminders('notifications.intro')}</p>
-      <p>{tReminders('notifications.appWorks')}</p>
-      {mealRemindersHref ? <ListRow to={mealRemindersHref} title={tReminders('notifications.mealLink')} /> : null}
+      <div className="card">
+        <p>{tReminders('notifications.intro')}</p>
+        <p>{tReminders('notifications.appWorks')}</p>
+      </div>
+      {mealRemindersHref ? (
+        <div className="card">
+          <ListRow to={mealRemindersHref} title={tReminders('notifications.mealLink')} />
+        </div>
+      ) : null}
     </div>
   );
 }

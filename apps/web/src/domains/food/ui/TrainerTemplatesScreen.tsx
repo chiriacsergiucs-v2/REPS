@@ -304,7 +304,7 @@ function TemplateForm({
   };
 
   return (
-    <section aria-labelledby="template-form">
+    <section className="card" aria-labelledby="template-form">
       <h2 ref={heading} id="template-form" tabIndex={-1}>
         {tS4(template ? 'templates.formEdit' : 'templates.formNew')}
       </h2>

@@ -126,7 +126,7 @@ export function CatalogReport({
       );
     }
     return (
-      <div className="food__report">
+      <div className="food__report card">
         <TextField
           label={tReport('food.scan.report.description')}
           value={description}

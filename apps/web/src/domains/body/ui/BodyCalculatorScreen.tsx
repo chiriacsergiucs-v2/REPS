@@ -66,6 +66,7 @@ export function BodyCalculatorScreen(): ReactElement {
       <ScreenTitle>{tS1('calc.title')}</ScreenTitle>
       <p>{tS1('calc.note')}</p>
       <form
+        className="card"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -118,7 +119,7 @@ export function BodyCalculatorScreen(): ReactElement {
       ) : null}
       <div role="status">
         {results ? (
-          <section aria-labelledby="calc-results">
+          <section className="card" aria-labelledby="calc-results">
             <h2 id="calc-results">{tS1('calc.results')}</h2>
             <dl>
               <dt>{tS1('calc.bmi')}</dt>

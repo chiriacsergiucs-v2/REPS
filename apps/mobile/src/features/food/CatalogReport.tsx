@@ -6,7 +6,7 @@ import { foodCatalogIssues, prepareCatalogIssue, type CatalogIssueProblem } from
 import { t } from '@reps/i18n';
 import { tReport } from '@reps/i18n/catalog-report';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, StatusBanner, TextButton, TextField } from '@reps/ui-native';
+import { AppText, Button, Card, StatusBanner, TextButton, TextField } from '@reps/ui-native';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { pickPhotos, reencodePhoto, removePhotoCopy, type PickedPhoto } from '../../platform/photo.ts';
@@ -120,7 +120,7 @@ export function CatalogReport({
     return <Button variant="secondary" label={tReport('food.scan.report.action')} onPress={() => setOpen(true)} />;
   }
   return (
-    <>
+    <Card>
       <TextField
         label={tReport('food.scan.report.description')}
         value={description}
@@ -177,6 +177,6 @@ export function CatalogReport({
         disabled={sending}
         onPress={() => void send()}
       />
-    </>
+    </Card>
   );
 }

@@ -1,11 +1,21 @@
 # ADR-042: One routine entity in strength: authorship, trainer plans and personal copies
 
 - Status: Accepted (owner, 2027-01-01; written by Task 766 from the owner decision of 2026-12-20, G12). Option A;
-  built for athlete-owned routines only (Task 767, PR 606). The trainer write and read paths are not built.
+  built for athlete-owned routines only (Task 767, PR 606; revision 2027-01-02). The trainer write and read paths are not
+  built.
 - Date: 2026-12-21 · Stage: decision record; change class C4 (a new table and type)
 - Evidence: `planning/tasks.json` Task 766 and Tasks 767, 339, 337; `planning/questions.json` Questions 49, 53, 128 and
   129; ADR-009, ADR-025, ADR-034, ADR-035; `docs/flow-04/domains.md` (strength owns "later Routine", coaching owns "later
   Plan, Assignment"); `tests/architecture/rules.ts:22`.
+
+## Revision 2027-01-02 (Tasks 339, 340, 767 and 1041)
+
+- Built: the routine editor (SCR-153); `strength_update_routine_from_session` (decision 6): it changes only a routine whose
+  owner and author are the caller, answers `denied` otherwise and makes no copy; the keep dialog after a workout (SCR-154).
+- A starter routine saved from a trainer's link (F-066) is written with the recipient as owner and author and no
+  `sourceRoutineId`: its source is a coaching plan version, not a routine, and it gives the trainer no access.
+- Still not built: the trainer's write and read of a routine (open questions 2 and 3) and the plan-versus-session read
+  (Task 337).
 
 ## Revision 2027-01-01 (owner acceptance)
 

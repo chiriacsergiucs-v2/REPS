@@ -124,6 +124,11 @@ function Assign({ accountId, planId }: { accountId: AccountId; planId: Uuid }) {
             {mine.map((a) => (
               <Card key={a.id}>
                 <AppText>{rowText(a)}</AppText>
+                {a.dueDate !== a.originalDueDate ? (
+                  <AppText variant="caption" color="muted">
+                    {tS4('assigned.moved', { date: formatCivilDate(a.originalDueDate) })}
+                  </AppText>
+                ) : null}
                 <Button
                   variant="danger"
                   label={tS4('assign.remove')}

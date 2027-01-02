@@ -221,7 +221,7 @@ describe('typed ingredient lines and the leave guard', () => {
     expect(state.guard?.active).toBe(false);
     await type(tLines('food.recipe.lines.label'), 'Fulgi 80 g');
     expect(state.guard?.active).toBe(true);
-    await act(async () => state.guard?.callback({ data: { action: 'back' } }));
+    await act(async () => state.guard?.callback({ repeat: () => undefined }));
     expect(alert.mock.calls[0]?.[0]).toBe(t('form.discardText'));
   });
   it('turns a typed line into a row that joins the recipe on confirm', async () => {

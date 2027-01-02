@@ -90,6 +90,7 @@ Signed in (any account)
 │   ├── /antrenamente/activ ............... SCR-021 Active workout
 │   ├── /antrenamente/activitate .......... SCR-062 Activity (Task 88, ADR-030)
 │   ├── /antrenamente/rutine ............. SCR-152 Personal routines (Task 767, ADR-042)
+│   │   └── /noua, /:id .................. SCR-153 Routine editor (Task 767)
 │   ├── /antrenamente/exercitiu/:id ....... SCR-060 Exercise history
 │   │     dialogs: SCR-024 exercise picker, SCR-025 plates, SCR-026 rest timer, SCR-027 reminder, SCR-028 rename
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
@@ -226,6 +227,10 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-129 | `/mancare/sabloane` | SCR-132 | S | client | F-044, F-020, F-099 | food | — |
 | RT-130 | `/mancare/sabloane/trimise` | SCR-132 | S | trainer | F-044, F-020, F-099 | food | — |
 | RT-131 | `/antrenamente/rutine` | SCR-152 | S | client | F-010 | strength | — |
+| RT-132 | `/antrenamente/rutine/noua` | SCR-153 | S | client | F-010 | strength | — |
+| RT-133 | `/antrenamente/rutine/:id` | SCR-153 | S | client | F-010 | strength | `:id` |
+| RT-134 | `/rutina/:token` | SCR-155 | S | any signed-in | F-066, F-018 | coaching | `:token` |
+| RT-135 | `/mancare/plan/sabloane` | SCR-156 | S | client | F-144, F-109 | food | — |
 | RT-150 | `/legatura/:token` | SCR-128 | S | any | F-026 | discovery | `:token` |
 | RT-151 | `/conexiuni/partajare` | SCR-137 | S | client | F-064, F-020, F-021 | consent | — |
 
@@ -242,6 +247,7 @@ section 6):
 | DL-06 | SCR-029 Continue or discard | SCR-010, SCR-020 | F-008 |
 | DL-07 | SCR-034 Confirm sharing change | SCR-033 | F-021 |
 | DL-08 | SCR-043 Preparation note | SCR-042 | F-068 |
+| DL-09 | SCR-154 Keep workout changes in the routine | SCR-021 (after a confirmed finish) | F-058 |
 
 "Role" is the role the actor plays on that route; it is not an account type. "client" routes are open to every signed-in
 account because every account owns its own journal (F-001 AC-F001-01).

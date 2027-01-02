@@ -93,6 +93,7 @@ export {
 } from './schedule.ts';
 export { exerciseRows, type ExerciseRow } from './exercise-rows.ts';
 export type * from './routine.ts';
+export { applyRoutineChanges, routineChanges, type RoutineChange } from './routine-diff.ts';
 export {
   needsAgeNote,
   starterProgram,

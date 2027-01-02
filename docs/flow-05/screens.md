@@ -202,6 +202,10 @@
 | SCR-150 | Recipe composer | `/comunitate/scrie`, `/comunitate/scrie/:postareId` | discovery | PF-059 | page, switched off |
 | SCR-151 | Trainer search | `/antrenori` | discovery | F-076 | page, switched off |
 | SCR-152 | Personal routines | `/antrenamente/rutine` | strength | F-010 | page |
+| SCR-153 | Routine editor | `/antrenamente/rutine/noua`, `/antrenamente/rutine/:id` | strength | F-010 | page |
+| SCR-154 | Keep workout changes in the routine | dialog on SCR-021 | strength | F-058 | dialog |
+| SCR-155 | Starter routine from a link | `/rutina/:token` | coaching | F-066 | page |
+| SCR-156 | Meal plan templates | `/mancare/plan/sabloane` | food | F-144 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3228,7 +3232,8 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - Plans (RT-126): the trainer's plans, each with "Atribuie", edit and delete; the builder holds a name, exercises (name,
   sets, reps, optional kg) and an optional note. Editing saves a new version; assignments keep theirs.
 - Assign (RT-127): one client, one day; the plan's assignments below, each removable after a confirmation.
-- Assigned workouts (RT-128, client): read only, grouped by the originally assigned week (Question 867).
+- Assigned workouts (RT-128, client): grouped by the originally assigned week (Question 867). "Mută" moves an upcoming one to
+  another day (F-074, Task 1045); both sides see the original day, and the counted week stays.
 - States: loading, empty, read error with retry, command errors under the control; delete and removal confirm first.
 
 ## SCR-127 Weekly check-in summary
@@ -4463,4 +4468,43 @@ Total: 826 keys; 745 proposed copy, 71 approved by the owner, 10 observed in the
   **Entry point:** a link on SCR-020. No drawing; designed from the
   design system (Task 767, ADR-042).
 - The athlete's routines by weekday, each with its exercises (sets, repetitions, rest) and a delete after a
-  confirmation. Routines are made by the setup wizard; no routine editor is built.
+  confirmation. Routines are made by the setup wizard, in the editor (SCR-153) or from a link (SCR-155).
+
+## SCR-153 Routine editor
+
+- **Objective:** write a routine or change one: name, day, exercises in order, sets, repetitions or seconds, rest (Task 767).
+- **Features:** F-010. **Route:** RT-132 (new), RT-133 (one routine); the phone app has its own screen. **Entry point:**
+  "Rutină nouă" and "Editează" on SCR-152. No drawing; designed from the design system.
+- **Data dependencies:** `listRoutines`, `saveRoutine`, the exercise picker (SCR-024).
+- **States:** loading, read error with retry, not found, field errors, newer version saved elsewhere (what was typed stays),
+  leave question for unsaved input.
+
+## SCR-154 Keep workout changes in the routine
+
+- **Objective:** after a finished workout that followed a routine, choose which changes stay in the routine; none is chosen
+  at first and the routine changes only here (Task 340, Question 129).
+- **Features:** F-058. **Parent:** SCR-021, web and phone, after the workout is confirmed saved.
+- **Data dependencies:** `listRoutines`, `updateRoutineFromSession`.
+- **States:** changes as checkboxes (sets, added, left out, order); nothing chosen; the routine changed or was deleted
+  meanwhile; a routine someone else wrote: the changes without a choice, and why. No change, no routine or a failed read: no
+  dialog.
+
+## SCR-155 Starter routine from a link
+
+- **Objective:** review a trainer's starter routine and save a personal copy (Task 1042).
+- **Features:** F-066, with F-018. **Route:** RT-134 `/rutina/:token` (signed in; a visitor signs in and comes back); on the
+  phone the link is pasted, from SCR-152. The link is made, copied and removed on SCR-126 (Plans).
+- **Layout:** name, exercises with sets and repetitions, what the copy is and is not, "save a copy". Opening writes nothing
+  (Question 870).
+- **Data dependencies:** `getStarterRoutine`, `saveStarterRoutine`; on SCR-126 `listStarterLinks`, `createStarterLink`,
+  `deleteStarterLink`.
+- **States:** loading, read error with retry, unknown or removed link, already saved, own link, newer version, saved.
+
+## SCR-156 Meal plan templates
+
+- **Objective:** start a week from a template: choose it and the week, see the draft, accept it (Task 452).
+- **Features:** F-144, with F-109. **Route:** RT-135 (signed in). **Entry point:** SCR-082, web and phone.
+- **Data dependencies:** `listPlanTemplates`, `applyPlanTemplate`, `activatePlan`; the draft is
+  shown and accepted on this screen.
+- **States:** loading, read error with retry, no template, missing meal slots with a link to them, a week that has a plan
+  (confirm the replacement), command errors.

@@ -22,5 +22,5 @@ export function usePlanWeeks(accountId: AccountId | null) {
   const adopt = useCallback((plan: MealPlan) => setAnswered((prev) => new Map(prev).set(plan.id, plan)), []);
   const planOf = (data: PlanData, weekStart: CivilDate): MealPlan | null =>
     weekPlan(withAnswers(data.plans, answered.values()), weekStart);
-  return { load, reload, planOf, adopt };
+  return { load, reload, read, planOf, adopt };
 }

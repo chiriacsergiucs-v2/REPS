@@ -70,6 +70,7 @@ import {
   GroceryScreen,
   PlanBuilderScreen,
   PlanReviewScreen,
+  PlanTemplatesScreen,
   PlanScreen,
   type PlanBuilderScreenProps,
   RecipeScreen,
@@ -92,6 +93,7 @@ import {
   foodGrocery,
   foodPlanDiary,
   foodPlans,
+  foodPlanTemplates,
   foodRecipes,
   foodServings,
   mealIdeasReads,
@@ -717,6 +719,7 @@ function PlanRoute(): ReactElement | null {
           }
         : {})}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
+      {...(__FEATURE_F_144__ ? { templatesPath: FOOD_PATHS.planTemplates } : {})}
       {...(__FEATURE_F_110__ || __FEATURE_F_112__ || __FEATURE_F_129__
         ? {
             builderLinks: (
@@ -789,6 +792,23 @@ function PlanReviewRoute(): ReactElement | null {
       mealSlots={foodMealSlots}
       planPath={FOOD_PATHS.plan}
       {...(__FEATURE_F_129__ ? { diary: foodPlanDiary } : {})}
+    />
+  );
+}
+
+/** RT-135 (Task 452): a week's draft from a plan template. */
+function PlanTemplatesRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <PlanTemplatesScreen
+      {...ctx}
+      plans={foodPlans}
+      personalFoods={foodPersonalFoods}
+      recipes={foodRecipes}
+      mealSlots={foodMealSlots}
+      templates={foodPlanTemplates}
+      planPath={FOOD_PATHS.plan}
     />
   );
 }
@@ -1168,6 +1188,12 @@ function foodScreen(routeId: string, params: Record<string, string>): ReactEleme
       return __FEATURE_F_109__ && __FEATURE_F_113__ ? (
         <RouteGuard auth="signedIn" features={['F-109', 'F-113']}>
           <PlanReviewRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-135':
+      return __FEATURE_F_109__ && __FEATURE_F_144__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-109', 'F-144']}>
+          <PlanTemplatesRoute />
         </RouteGuard>
       ) : null;
     case 'RT-81':

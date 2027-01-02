@@ -84,7 +84,7 @@ describe('copy', () => {
     const data = {
       listAssignedWorkouts: async () => ok([workout(1, 1, 1), workout(2, 3, 8), workout(3, 20, 25)]),
     } as unknown as CoachingPlans;
-    inApp(<AssignedWorkoutsScreen data={data} accountId={ME} />);
+    inApp(<AssignedWorkoutsScreen movable={false} data={data} accountId={ME} />);
     expect(await screen.findByText('E1: 1 set × 1 repetare')).toBeTruthy();
     expect(screen.getByText('E2: 3 seturi × 8 repetări')).toBeTruthy();
     expect(screen.getByText('E3: 20 de seturi × 25 de repetări')).toBeTruthy();
@@ -150,7 +150,16 @@ describe('the trainer’s plans', () => {
 
 test('taking back an assignment moves focus, and the safe button is the shared cancel', async () => {
   const user = userEvent.setup();
-  let rows = [{ id: 'a1', planId: plan(1).id, clientId: CLIENT_ID, version: 1, dueDate: '2026-12-10' }];
+  let rows = [
+    {
+      id: 'a1',
+      planId: plan(1).id,
+      clientId: CLIENT_ID,
+      version: 1,
+      dueDate: '2026-12-10',
+      originalDueDate: '2026-12-10',
+    },
+  ];
   const data = {
     listPlans: async () => ok([plan(1)]),
     listAssignments: async () => ok(rows),

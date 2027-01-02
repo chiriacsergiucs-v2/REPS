@@ -13,6 +13,8 @@ export { dayItems, itemName, weekPlan, type PlanAdapters, type PlanData } from '
 export interface PlanWeeks {
   load: Load<PlanData>;
   reload(): void;
+  /** One read outside `load`, whose failure the caller shows. */
+  read(): ReturnType<typeof readPlanData>;
   /** The plan of the week that starts on `weekStart`: the active one, else the newest. */
   planOf(data: PlanData, weekStart: CivilDate): MealPlan | null;
   /** Holds a command's answer (a save, a lock, a swap, or the current plan of a stale revision). */
@@ -31,5 +33,5 @@ export function usePlanWeeks(adapters: PlanAdapters, accountId: AccountId): Plan
   const adopt = useCallback((plan: MealPlan) => setAnswered((prev) => new Map(prev).set(plan.id, plan)), []);
   const planOf = (data: PlanData, weekStart: CivilDate): MealPlan | null =>
     weekPlan(withAnswers(data.plans, answered.values()), weekStart);
-  return { load, reload, planOf, adopt };
+  return { load, reload, read, planOf, adopt };
 }

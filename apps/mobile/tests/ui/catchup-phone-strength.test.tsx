@@ -177,7 +177,7 @@ describe('audit B6: the leave guard and the keyboard chain of the set form', () 
     expect(guard()[0]).toBe(false);
     await fireEvent.changeText(screen.getByLabelText(t('set.reps')), '8');
     expect(guard()[0]).toBe(true);
-    await act(async () => guard()[1]({ data: { action: 'back' } }));
+    await act(async () => guard()[1]({ repeat: () => mockDispatch('back') }));
     expect(alert).toHaveBeenCalledTimes(1);
     expect(mockDispatch).not.toHaveBeenCalled();
     const buttons = alert.mock.calls[0]?.[2] as { style?: string; onPress?: () => void }[];

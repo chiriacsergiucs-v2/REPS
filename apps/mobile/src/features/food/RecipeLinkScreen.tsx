@@ -9,7 +9,7 @@ import { foodRecipes, type Recipe, type RecipeError, type RecipeInput } from '@r
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { AppText, BackControl, Button, Card, Screen, StatusBanner, TextField } from '@reps/ui-native';
-import { useNavigation, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -74,7 +74,6 @@ function Link(props: Props) {
 
 function LinkForm(props: Props & { initial: Recipe }) {
   const { accountId, online } = props;
-  const navigation = useNavigation();
   // Held here, not refetched: a focus refetch never overwrites what is being typed.
   const [recipe, setRecipe] = useState(props.initial);
   const [url, setUrl] = useState(props.initial.sourceUrl ?? '');
@@ -85,7 +84,7 @@ function LinkForm(props: Props & { initial: Recipe }) {
   const inFlight = useRef(false);
   const held = useRef<RecipeInput | null>(null);
   const dirty = url !== (recipe.sourceUrl ?? '');
-  usePreventRemove(dirty, ({ data }) => confirmDiscard(() => navigation.dispatch(data.action)));
+  usePreventRemove(dirty, ({ repeat }) => confirmDiscard(repeat));
 
   const fail = (text: string) => setNote({ tone: 'error', text });
 

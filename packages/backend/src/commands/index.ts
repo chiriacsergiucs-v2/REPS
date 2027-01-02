@@ -119,6 +119,8 @@ export type CommandName =
   | 'strength_save_routine'
   | 'strength_delete_routine'
   | 'strength_delete_all_routines'
+  // changes of a finished workout kept in its routine (F-058, Task 339)
+  | 'strength_update_routine_from_session'
   | 'body_delete_all_profile'
   // food goals and targets (WP-096, WP-098)
   | 'food_save_goal'
@@ -187,6 +189,10 @@ export type CommandName =
   | 'coaching_unassign_plan'
   // date move by the client (F-074, Task 1044)
   | 'coaching_move_assignment'
+  // starter routine links (F-066, Task 1041)
+  | 'coaching_create_starter_link'
+  | 'coaching_delete_starter_link'
+  | 'coaching_save_starter_routine'
   | 'food_save_trainer_template'
   | 'food_delete_trainer_template'
   | 'food_send_trainer_template'

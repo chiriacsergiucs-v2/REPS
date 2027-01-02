@@ -53,6 +53,8 @@ export const ROUTE_PATHS = {
   foodPlanNew: '/food/plan/new',
   foodPlanSlots: '/food/plan/slots',
   foodPlanTraining: '/food/plan/training',
+  /** F-144 plan templates (web RT-135). */
+  foodPlanTemplates: '/food/plan/templates',
   /** F-099, F-115, F-119 recipes (web RT-49 tab, RT-81, RT-83) and F-118 grocery list (web RT-82). */
   foodRecipes: '/food/recipes',
   foodRecipe: '/food/recipe',
@@ -123,6 +125,7 @@ export const foodRoutes = {
   planNew: () => router.push(ROUTE_PATHS.foodPlanNew),
   planSlots: () => router.push(ROUTE_PATHS.foodPlanSlots),
   planTraining: () => router.push(ROUTE_PATHS.foodPlanTraining),
+  planTemplates: () => router.push(ROUTE_PATHS.foodPlanTemplates),
   share: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodShare, params: { date } }),
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
@@ -200,6 +203,13 @@ export const NOTIFICATIONS_HREF = '/settings/notifications' as const satisfies H
 export const REMINDERS_HREF = '/settings/reminders' as const satisfies Href;
 /** Task 899: the training schedule (web RT-72) and the reassign screen of one exercise (web RT-46). */
 export const ROUTINES_HREF = '/strength/routines' as const satisfies Href;
+/** The routine editor (web RT-132, RT-133); null = a new routine. */
+export const routineEditorHref = (id: string | null): Href => ({
+  pathname: '/strength/routine-editor',
+  params: id === null ? {} : { id },
+});
+/** F-066 a starter routine from a pasted link (web RT-134). */
+export const STARTER_ROUTINE_HREF = '/strength/starter' as const satisfies Href;
 export const PLACES_HREF = '/strength/places' as const satisfies Href;
 export const SCHEDULE_HREF = '/strength/schedule' as const satisfies Href;
 export const reassignHref = (exerciseId: string): Href => ({

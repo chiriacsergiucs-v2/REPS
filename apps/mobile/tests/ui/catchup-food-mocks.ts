@@ -24,7 +24,7 @@ export const state: {
   zone: string | null;
   params: Record<string, string | undefined>;
   /** The last `usePreventRemove` call of the screen under test. */
-  guard: { active: boolean; callback: (event: { data: { action: unknown } }) => void } | null;
+  guard: { active: boolean; callback: (event: { repeat: () => void }) => void } | null;
 } = { online: true, zone: null, params: {}, guard: null };
 
 export const navigation = { dispatch: jest.fn() };
@@ -55,7 +55,7 @@ export function expoRouter() {
     useRouter: () => router,
     useNavigation: () => navigation,
     useLocalSearchParams: () => state.params,
-    usePreventRemove: (active: boolean, callback: (event: { data: { action: unknown } }) => void) => {
+    usePreventRemove: (active: boolean, callback: (event: { repeat: () => void }) => void) => {
       state.guard = { active, callback };
     },
     Redirect: ({ href }: { href: string }) => React.createElement(Text, null, `redirect:${href}`),

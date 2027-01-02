@@ -1,6 +1,8 @@
 # FLOW 04 — Data model (second pass)
 
 - **Revision 2026-12-30 (Task 497; change class C4, cites ADR-057):** adds TrainerProfile (`discovery_trainer_profiles`) and the view `discovery_published_profiles` (`20261231430000`).
+- **Revision 2027-01-02 (Tasks 339 and 1041; change class C4, ADR-042):** adds `coaching_starter_links` and
+  `coaching_starter_link_saves` (`20270102530000`); no change to the routine tables (`20270102520000` adds a command).
 - **Revision 2027-01-01 (Tasks 767 and 1057; change class C4, ADR-042, ADR-063):** adds `body_profiles`,
   `strength_routines` and `strength_routine_lines`; `food_plan_templates` gets its first 9 rows. Notification kinds gain `water_reminder` and `workout_reminder`,
   equipment may hold the unit alone, and every `onboarding_seen_at` is cleared once (`20270101140000`, `20270101150000`,
@@ -554,7 +556,15 @@ Routine: `id`, `client_id` (whose routine it is), `set_by` (who wrote it; null o
 `source_routine_id`, `name`,
 `weekday` (1 to 7 or null), `revision`, times, `deleted_at`. Line: `routine_id`, `position`, `exercise_id` (the owner's),
 `target_sets`, `reps_low`, `reps_high`, `hold` (the range is seconds), `rest_seconds` (null when none). Owner-only read with a current health consent;
-written only by `strength_save_routine`, `strength_delete_routine` and `strength_delete_all_routines`. No trainer read or write is built.
+written only by `strength_save_routine`, `strength_delete_routine`, `strength_delete_all_routines` and, through the save,
+`strength_update_routine_from_session` (Task 339) and `coaching_save_starter_routine` (Task 1041). No trainer read or write is built.
+
+### Entity: Starter link (`coaching_starter_links`, `coaching_starter_link_saves`) — owner: coaching (F-066, Task 1041)
+
+Link: `id`, `plan_id` and `trainer_id` (the plan's; one link per plan, deleted with it), `token` (22 URL-safe characters,
+unique), `created_at`. Save: `link_id`, `account_id` (who saved a copy), `created_at`, one row per account; opening a link
+writes nothing (Question 870) and the trainer's own save is not counted. The trainer reads their links, an account its own
+saves; no client write. The copy itself is a routine of the reader, with no reference to the link.
 
 ## 4. Physical model (Postgres, ADR-005 Option A)
 

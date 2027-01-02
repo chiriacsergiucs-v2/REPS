@@ -32,6 +32,8 @@ export function usePlanCommand(accountId: AccountId) {
     okText: string,
     /** The row on screen is no longer the stored one (changed or gone): read the list again. */
     onOutdated?: () => void,
+    /** The caller's own words for a refusal; undefined keeps the plan screens' text. */
+    errorText?: (error: CommandError<PlanError>) => string | undefined,
   ): Promise<boolean> => {
     if (inFlight.current) return false;
     inFlight.current = true;
@@ -41,7 +43,11 @@ export function usePlanCommand(accountId: AccountId) {
     inFlight.current = false;
     setBusy(false);
     if (!done.ok && (done.error.kind === 'stale_revision' || done.error.kind === 'not_found')) onOutdated?.();
-    setMessage(done.ok ? { tone: 'info', text: okText } : { tone: 'error', text: planErrorText(done.error) });
+    setMessage(
+      done.ok
+        ? { tone: 'info', text: okText }
+        : { tone: 'error', text: errorText?.(done.error) ?? planErrorText(done.error) },
+    );
     return done.ok;
   };
   return { busy, message, setMessage, run };

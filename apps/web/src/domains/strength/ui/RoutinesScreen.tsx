@@ -1,9 +1,10 @@
 // Personal routines (F-010, Task 767): the athlete's routines with their day and each exercise's sets, repetitions and
-// rest, and their deletion. Routines are made by the setup wizard; there is no editor here.
+// rest, and their deletion. Each opens in the editor, and so does a new one.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { draftRoutineOf } from '@reps/app-core/strength';
 import { tRoutines } from '@reps/i18n/routines';
+import type { Uuid } from '@reps/shared/ids';
 import type { RoutineServer } from '@reps/domain-strength';
 import type { Routine, RoutineLine } from '@reps/domain-strength/model';
 import {
@@ -35,7 +36,16 @@ const lineText = ({ targetSets, repsLow, repsHigh, restSeconds, hold }: RoutineL
 
 const cardId = ({ id }: Routine): string => `routine-${id}`;
 
-export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: RoutineServer }): ReactElement {
+export function RoutinesScreen({
+  ctx,
+  server,
+  editPath,
+}: {
+  ctx: StrengthContext;
+  server: RoutineServer;
+  /** The editor of a routine; null = a new one. */
+  editPath: (id: Uuid | null) => string;
+}): ReactElement {
   const { accountId, sessionEnded } = ctx;
   const toast = useToast();
   useDocumentTitle(tRoutines('routines.title'));
@@ -82,6 +92,9 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
         {tRoutines('routines.title')}
       </h1>
       <Problem text={problem} />
+      <Button variant="primary" icon="plus" onPress={() => ctx.nav.go(editPath(null))}>
+        {tRoutines('routines.new')}
+      </Button>
       {routines === 'loading' ? <LoadingState rows={3} /> : null}
       {routines === 'failed' ? (
         <ReadError
@@ -113,6 +126,13 @@ export function RoutinesScreen({ ctx, server }: { ctx: StrengthContext; server: 
                 onPress={() => void starter.start(draftRoutineOf(routine))}
               >
                 {tRoutines('routines.start')}
+              </Button>
+              <Button
+                variant="text"
+                accessibleName={tRoutines('routines.editNamed', { name: routine.name })}
+                onPress={() => ctx.nav.go(editPath(routine.id))}
+              >
+                {tRoutines('routines.edit')}
               </Button>
               <Button
                 variant="text"

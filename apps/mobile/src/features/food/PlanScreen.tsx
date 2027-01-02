@@ -18,6 +18,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPlanTemplates } from '@reps/i18n/plan-templates';
 import { tPrep } from '@reps/i18n/food-prep';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { tSlot } from '@reps/i18n/w4food';
@@ -67,6 +68,7 @@ import {
   FEATURE_F_116,
   FEATURE_F_118,
   FEATURE_F_129,
+  FEATURE_F_144,
 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
@@ -337,7 +339,7 @@ export function PlanScreen() {
             disabled={busy || (!sent && (blocked || added.length === 0))}
             onPress={save}
           />
-          {FEATURE_F_017 && (FEATURE_F_129 || FEATURE_F_112 || FEATURE_F_110) ? (
+          {FEATURE_F_017 && (FEATURE_F_129 || FEATURE_F_112 || FEATURE_F_110 || FEATURE_F_144) ? (
             // Hidden, not removed, while meals wait for a save: what was typed in the form stays.
             <Surface
               style={{
@@ -361,6 +363,9 @@ export function PlanScreen() {
               ) : null}
               {FEATURE_F_110 ? (
                 <TextButton label={tPlan('food.plan.training.title')} onPress={foodRoutes.planTraining} />
+              ) : null}
+              {FEATURE_F_144 ? (
+                <TextButton label={tPlanTemplates('planTemplates.link')} onPress={foodRoutes.planTemplates} />
               ) : null}
             </Surface>
           ) : null}

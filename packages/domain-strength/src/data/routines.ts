@@ -3,7 +3,7 @@
 import { callFunction, readError, runCommand, type CommandError, type CommandName, overwrites } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
-import type { Routine, RoutineError, RoutineInput } from '../model/routine.ts';
+import type { KeepRoutineError, Routine, RoutineError, RoutineInput, RoutineLineInput } from '../model/routine.ts';
 import type { CommandOptions, ReadError } from './server.ts';
 
 export interface RoutineServer {
@@ -21,11 +21,20 @@ export interface RoutineServer {
     input: { routineId: Uuid; baseRevision: number },
     opts: CommandOptions,
   ): Promise<Result<Pick<Routine, 'id' | 'revision'>, CommandError<RoutineError>>>;
+  /**
+   * Keeps the changes of a finished workout in the routine it followed (F-058, Task 339): `lines` replaces the routine's
+   * lines. A routine someone else wrote answers `denied` and is not copied.
+   */
+  updateRoutineFromSession(
+    input: { routineId: Uuid; baseRevision: number; sessionId: Uuid; lines: RoutineLineInput[] },
+    opts: CommandOptions,
+  ): Promise<Result<Pick<Routine, 'id' | 'revision'>, CommandError<KeepRoutineError>>>;
 }
 
 const SAVE: CommandName = 'strength_save_routine';
 const DELETE_ALL: CommandName = 'strength_delete_all_routines';
 const DELETE: CommandName = 'strength_delete_routine';
+const KEEP: CommandName = 'strength_update_routine_from_session';
 
 export const backendRoutineServer: RoutineServer = {
   async listRoutines() {
@@ -45,6 +54,12 @@ export const backendRoutineServer: RoutineServer = {
       DELETE,
       { p_routine_id: routineId, p_base_revision: baseRevision },
       opts,
+    ),
+  updateRoutineFromSession: ({ routineId, baseRevision, sessionId, lines }, opts) =>
+    runCommand<Pick<Routine, 'id' | 'revision'>, KeepRoutineError>(
+      KEEP,
+      { p_routine_id: routineId, p_base_revision: baseRevision, p_session_id: sessionId, p_lines: lines },
+      { ...opts, overwrites: overwrites('routine', routineId) },
     ),
 };
 

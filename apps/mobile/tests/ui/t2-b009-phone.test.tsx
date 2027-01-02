@@ -67,7 +67,7 @@ const activity = {
   revision: 2,
   deletedAt: null,
 };
-const back = () => act(async () => state.guard?.callback({ data: { action: 'back' } }));
+const back = () => act(async () => state.guard?.callback({ repeat: () => undefined }));
 let alert: jest.SpyInstance;
 const answer = (style: 'cancel' | 'destructive') =>
   act(async () =>

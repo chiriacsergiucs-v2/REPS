@@ -3,6 +3,7 @@ import type { CommandError } from '@reps/backend';
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
 import { LOCALE, t } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
+import { tStarterRoutine } from '@reps/i18n/starter-routine';
 
 /** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401, Tasks 124 and 126). */
 function tooLongText(max: number = TEXT_MAX_LENGTH): string {
@@ -33,4 +34,15 @@ export function blockedTextReason(raw: string, max?: number): string | undefined
   if (check.kind === 'empty') return t('coach.textRequired');
   if (check.kind === 'too_long') return tooLongText(check.max);
   return undefined;
+}
+
+/** The path of a starter routine link inside the web app (F-066, RT-134). */
+export const starterLinkPath = (token: string): string => `/rutina/${token}`;
+
+/** Why a copy of a starter routine was not saved; `not_found` is the screen's own state (the link is gone). */
+export function starterSaveText(error: { kind: string }): string {
+  if (error.kind === 'unconfirmed') return tStarterRoutine('starter.unconfirmed');
+  const base = baseCommandMessage(error);
+  if (base) return t(base);
+  return error.kind === 'stale_revision' ? tStarterRoutine('starter.stale') : t('error.generic');
 }

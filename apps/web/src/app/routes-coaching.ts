@@ -35,6 +35,10 @@ export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-128', pattern: ASSIGNED_PATH, auth: 'signedIn' },
       ] as const)
     : []),
+  // A received starter routine (F-066, Task 1042); not under `/conexiuni`, so it needs no F-020.
+  ...(__FEATURE_F_066__ && __FEATURE_F_018__
+    ? ([{ id: 'RT-134', pattern: '/rutina/:token', auth: 'signedIn' }] as const)
+    : []),
   ...(__FEATURE_F_020__ && __FEATURE_F_021__
     ? ([{ id: 'RT-18', pattern: '/conexiuni/antrenor/:relatieId', auth: 'signedIn' }] as const)
     : []),

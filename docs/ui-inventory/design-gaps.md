@@ -192,3 +192,4 @@ Batch restyle: open 11, skipped 3, fixed 3, kept 1.
 | Cronometru de pauză (Pickers) | Mobile | same | Drawn stepper pair "− 15 s / + 15 s" inside the duration card. | Not duplicated: existing ±15 buttons kept and restyled. |
 | Cronometru de pauză (Pickers) | Mobile | same | Drawn checkbox "Pornește cronometrul după fiecare set nou". No such setting in the app. | Not built: new setting. Open (owner decision). |
 | Cronometru de pauză (Pickers) | Mobile | same | Drawn "Pauză" label above the big mm:ss. App renders one line, `timer.running`. | Not split: single text key kept. Title variant, centred. Tabular numbers not applied (AppText has no style prop). |
+Batch restyle (this batch's rows): open 10, skipped 3, fixed 3, kept 1.

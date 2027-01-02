@@ -98,7 +98,7 @@ const PACKAGES: Record<string, RegExp> = {
   // picker the owner approved in Question 763 (2026-12-17).
   // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-svg|expo|expo-(?:blur|camera|constants|crypto|dev-client|document-picker|file-system|font|haptics|image-manipulator|image-picker|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-svg|expo|expo-(?:blur|camera|constants|crypto|dev-client|document-picker|file-system|font|haptics|image-manipulator|image-picker|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar|video)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };
@@ -208,7 +208,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     }
     const target = i.target ?? '';
     // Styles and images are assets, not modules: no boundary applies to them.
-    if (/\.(?:css|jpg)$/.test(target)) continue;
+    if (/\.(?:css|jpg|mp4)$/.test(target)) continue;
     // EN-4 is decided from the specifier and the target path, before the tree is asked whether the file exists, so a
     // model file's forbidden import is reported as EN-4 whether or not the target is part of the tree being checked.
     if (model) {

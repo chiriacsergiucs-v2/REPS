@@ -1,5 +1,6 @@
 // The root layout (ADR-032, Tasks 705 and 707): the platform is set up first (the packages get their native
-// implementations, platform/setup.ts), the splash stays until that is done, then the theme (the device's appearance choice, Task 721), the session and the routes.
+// implementations, platform/setup.ts), the splash stays until that is done and the intro (Task 1072; not with Reduce Motion)
+// has its first frame, then the theme (the device's appearance choice, Task 721), the session and the routes.
 // Signed out: the welcome and sign-in routes; signed in: the app routes. While the device's session is restored a loading
 // state shows; a build older than the server's minimum shows "Actualizare necesară" and nothing else (C-PL-05, D-450).
 import { t } from '@reps/i18n';
@@ -17,9 +18,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
 import { useInvitationLinks } from '../src/features/consent/use-invitation-links.ts';
+import { Intro } from '../src/features/Intro.tsx';
 import { AppearanceProvider, useAccountAccent, useAppDefaultsSync } from '../src/platform/appearance.tsx';
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
@@ -99,11 +102,15 @@ function Routes() {
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
-    void setupPlatform().then(() => {
+    const reduceMotionRead = AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
+    void Promise.all([setupPlatform(), reduceMotionRead]).then(([, reduceMotion]) => {
+      setIntro(!reduceMotion);
       setReady(true);
-      void SplashScreen.hideAsync();
+      if (reduceMotion) void SplashScreen.hideAsync();
     });
   }, []);
 
@@ -115,6 +122,7 @@ export default function RootLayout() {
           <Routes />
         </SessionProvider>
       </AppearanceProvider>
+      {intro ? <Intro onDone={endIntro} /> : null}
     </GestureHandlerRootView>
   );
 }

@@ -50732,6 +50732,41 @@
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: use the supplied logo as the application logo in the iOS and Android apps. It replaces the placeholder green disc. The English tagline of the supplied picture is left out: it is not readable at icon size. The web icons are not changed."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Task 1072 replaced the launch screen with plain black (owner request 2027-01-02: no logo before the intro video)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1072,
+      "title": "Launch intro video in the phone app",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "On a cold start the phone app plays the owner's intro clip, at most 2.7 seconds, then shows the app.",
+          "Before the clip the launch screen is plain black, without the logo."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #630; release build on the iPhone 17 Pro Max simulator: splash, clip, fade, welcome screen, about 2.6 s from first frame to app, and no intro with Reduce Motion; not run on Android or on a real phone; 53 affected jest tests and the boundary tests pass",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: add the supplied video as the intro of the mobile apps, sped up to at most 2.7 seconds. Played without sound and left out with Reduce Motion (agent's choices, told to the owner)."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: no \"reps.\" logo before the intro video."
         }
       ],
       "was": [],

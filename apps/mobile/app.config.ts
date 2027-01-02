@@ -1,4 +1,4 @@
-// app.json plus what comes from the design tokens (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
+// app.json plus what is computed or checked at build time (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
 //
 // PLACEHOLDERS for the owner (Question 170; never invented), all marked so a build cannot be mistaken for a real one:
 //  - `android.package` `[ANDROID_APPLICATION_ID]` in app.json (`ios.bundleIdentifier` is the owner's, 2027-01-01);
@@ -10,7 +10,6 @@
 import { t } from '@reps/i18n';
 import { parseControllerIdentity } from '@reps/shared/controller';
 import { parseWebRoot } from '@reps/shared/web-origin';
-import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
@@ -82,17 +81,6 @@ const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
     return mod;
   });
 
-type ThemedValue = string | Record<string, string>;
-
-/** A colour of one theme, from tokens.json. */
-function themeColour(name: string, theme: 'dark-solid' | 'light-solid'): string {
-  const token = tokens.color.tokens.find((entry) => entry.name === name);
-  const value = token?.value as ThemedValue | undefined;
-  const colour = typeof value === 'string' ? value : value?.[theme];
-  if (!colour) throw new Error(`tokens.json has no colour ${name}`);
-  return colour;
-}
-
 export default ({ config }: ConfigContext): ExpoConfig => {
   assertControllerSettings();
   assertWebOriginSetting();
@@ -121,17 +109,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
-      // The launch screen in the page colour of the default appearance (system, solid) with the logo, black on light and
-      // white on dark, so the first frame matches the app's first screen.
-      [
-        'expo-splash-screen',
-        {
-          backgroundColor: themeColour('surface-100', 'light-solid'),
-          image: './assets/splash-icon.png',
-          imageWidth: 200,
-          dark: { backgroundColor: themeColour('surface-100', 'dark-solid'), image: './assets/splash-icon-dark.png' },
-        },
-      ],
+      // The launch screen: the intro's black and nothing else (owner request 2027-01-02, Task 1072), so the clip comes first.
+      // The image is transparent, because Android's launch theme needs one.
+      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-blank.png' }],
     ],
   });
 };

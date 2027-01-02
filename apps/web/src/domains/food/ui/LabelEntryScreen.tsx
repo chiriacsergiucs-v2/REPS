@@ -568,7 +568,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       ) : null}
       {!sourceMissing && tab === 'manual' ? (
         <form
-          className="food"
+          className="food card"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

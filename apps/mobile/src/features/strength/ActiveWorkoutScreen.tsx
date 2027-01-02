@@ -43,6 +43,7 @@ import {
   BackControl,
   BottomSheet,
   Button,
+  Card,
   Checkbox,
   List,
   ListRow,
@@ -133,11 +134,15 @@ function ExercisePicker(props: {
           {pluralText(tPlaces('strength.location.hidden', { n: String(hidden) }), hidden)}
         </AppText>
       ) : null}
-      <List>
-        {matches.map((exercise) => (
-          <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
-        ))}
-      </List>
+      {matches.length > 0 ? (
+        <Card>
+          <List plain>
+            {matches.map((exercise) => (
+              <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
+            ))}
+          </List>
+        </Card>
+      ) : null}
       {typed !== '' && !exact ? (
         <Button
           variant="secondary"

@@ -101,7 +101,7 @@ export function ExercisePicker(props: {
       {exercises.length === 0 && text.trim() === '' && !loadError ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
         <>
-          <ul className="list">
+          <ul className="list card">
             {shown.map((exercise) => (
               <li key={exercise.id}>
                 <ListRow

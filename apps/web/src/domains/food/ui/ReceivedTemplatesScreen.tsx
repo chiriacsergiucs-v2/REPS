@@ -75,7 +75,7 @@ export function ReceivedTemplatesScreen(props: ReceivedTemplatesScreenProps): Re
       {loaded.status === 'ready' && loaded.value.length > 0 ? (
         <ul className="food__list">
           {loaded.value.map((template) => (
-            <li key={template.id} className="food__entry">
+            <li key={template.id} className="card food__entry">
               <span className="food__entry-text">{template.name}</span>
               <span className="food__meta">
                 {t('food.personal.rowMeta', {

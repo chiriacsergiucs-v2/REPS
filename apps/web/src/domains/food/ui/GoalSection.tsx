@@ -45,7 +45,7 @@ export function GoalSection(props: FoodContext): ReactElement {
   const own = goals ? resolveGoal({ goals, date: today, setBy: 'client' }) : null;
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
-    <section className="food__section" aria-labelledby="food-goals-title">
+    <section className="food__section card" aria-labelledby="food-goals-title">
       <h2 id="food-goals-title" className="food__section-title">
         {t('food.goals.daily')}
       </h2>

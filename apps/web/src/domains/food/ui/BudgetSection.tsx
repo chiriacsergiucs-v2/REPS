@@ -89,7 +89,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const r = view.state === 'ready' ? view.remaining : null;
   const { over, shown } = budgetOver(r);
   return (
-    <section className="food__section" aria-labelledby="food-budget-title">
+    <section className="food__section card" aria-labelledby="food-budget-title">
       <h2 id="food-budget-title" className="food__section-title">
         {t('food.budget.title')}
       </h2>

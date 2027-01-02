@@ -49,11 +49,12 @@ import {
   Surface,
   type SubmitAttempt,
   TextField,
+  Card,
   useSubmitErrors,
   useTheme,
 } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -229,6 +230,8 @@ export function FoodEntryScreen({
   const energyEdit = loaded.kind === 'ready' && sourceKind === 'edit' && loaded.entry.route === 'energy_only';
   const isLabel = mode === 'label' && !energyEdit;
   const draft = isLabel ? label : energy;
+  // The energy-only form keeps its fields in one card; the label form is unchanged.
+  const Frame = isLabel ? Fragment : Card;
   const problems = problemMessages(draft);
   const refused = refusal(problems);
   // Without its source a form would save a new entry instead of the edit, copy or replacement.
@@ -520,7 +523,7 @@ export function FoodEntryScreen({
         />
       ) : null}
       {tab === 'manual' ? (
-        <>
+        <Frame>
           <TextField
             label={t(isLabel ? 'food.form.name' : 'food.energy.description')}
             value={draft.foodName}
@@ -666,7 +669,7 @@ export function FoodEntryScreen({
               onPress={onSave}
             />
           )}
-        </>
+        </Frame>
       ) : null}
     </Screen>
   );

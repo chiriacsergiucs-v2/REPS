@@ -50810,6 +50810,34 @@
       "sources": []
     },
     {
+      "number": 1073,
+      "title": "Phone set form: the whole weight, aligned buttons, labels with larger text",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A weight such as 102,25 shows whole between the − and + buttons of the active workout.",
+          "The − and + buttons stay beside their field when a caption or an error shows.",
+          "With larger text the labels Greutate and Repetări stay on one line."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch task/set-form-fit-2027-01-02; seen on the iPhone 17 simulator at the default and the largest standard text size, with a caption and with an error; typecheck, lint and the affected phone tests pass locally; not run on Android, on a real phone or on a screen under 396 pt; new tests in planning/test-gaps.md (D-729).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02, from the simulator check of pull requests 629 and 631: fix the set form. On a narrower phone or with larger text each stepper takes its own line, and a tap on a field selects its number (agent's choices)."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
       "number": 1074,
       "title": "Animated 3D barbell on the phone's sign-in screens",
       "epic": 196,

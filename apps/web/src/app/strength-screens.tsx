@@ -24,6 +24,8 @@ import {
   ReassignScreen,
   RecordsSection,
   RoutinesScreen,
+  RoutineEditorScreen,
+  routineKeepParts,
   backendRoutineServer,
   ScheduleScreen,
   backendScheduleServer,
@@ -46,6 +48,9 @@ import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { useRouter } from './router.tsx';
 import { useServices } from './services.tsx';
+
+const ROUTINES = `${BASE}/rutine`;
+const routineEditPath = (id: Uuid | null): string => `${ROUTINES}/${id ?? 'noua'}`;
 
 /** The place choice of the exercise picker bound to its server (F-052, Task 294); undefined while F-052 is off. */
 const places = __FEATURE_F_052__ ? placeParts(backendEquipmentTags) : undefined;
@@ -131,6 +136,8 @@ function strengthScreen(
                     finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
                     // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
                     previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
+                    // F-058 (Task 340): which changes of the workout to keep in its routine.
+                    routineKeep={__FEATURE_F_058__ ? routineKeepParts : undefined}
                     places={places}
                     Catalog={Catalog}
                   />
@@ -151,10 +158,36 @@ function strengthScreen(
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
             <WithBack parent={BASE}>
-              <Screen render={(ctx) => <RoutinesScreen ctx={ctx} server={backendRoutineServer} />} />
+              <Screen
+                render={(ctx) => <RoutinesScreen ctx={ctx} server={backendRoutineServer} editPath={routineEditPath} />}
+              />
             </WithBack>
           </RouteGuard>
         );
+      case 'RT-132':
+      case 'RT-133': {
+        const id = routeId === 'RT-132' ? null : parseUuid(params.id ?? '');
+        if (id && !id.ok) return <NotFound />;
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <WithBack parent={ROUTINES}>
+              <Screen
+                render={(ctx) => (
+                  <RoutineEditorScreen
+                    key={id?.value ?? 'new'}
+                    ctx={ctx}
+                    server={backendRoutineServer}
+                    routineId={id?.value ?? null}
+                    routinesPath={ROUTINES}
+                    places={places}
+                    Catalog={Catalog}
+                  />
+                )}
+              />
+            </WithBack>
+          </RouteGuard>
+        );
+      }
       case 'RT-14': {
         const id = parseUuid(params.id ?? '');
         if (!id.ok) return <NotFound />;

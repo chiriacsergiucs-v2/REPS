@@ -377,6 +377,13 @@ insert into tap.exposed_function values
   ('public.strength_delete_routine(uuid,uuid,integer)'),
   ('public.strength_delete_all_routines(uuid)'),
   ('public.strength_list_routines()');
+-- Tasks 339 and 1041: changes kept from a workout, starter routine links.
+insert into tap.exposed_function values
+  ('public.strength_update_routine_from_session(uuid,uuid,integer,uuid,jsonb)'),
+  ('public.coaching_create_starter_link(uuid,uuid)'),
+  ('public.coaching_delete_starter_link(uuid,uuid)'),
+  ('public.coaching_get_starter_routine(text)'),
+  ('public.coaching_save_starter_routine(uuid,text,integer)');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

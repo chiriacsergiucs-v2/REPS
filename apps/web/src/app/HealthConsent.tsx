@@ -48,6 +48,8 @@ const JOURNAL_ROOTS: ReadonlyArray<string> = [
   // SCR-114 draws food journal data into a picture (Task 473).
   ...(__FEATURE_F_137__ && __FEATURE_F_017__ ? ['/partajare'] : []),
   ...(__FEATURE_F_018__ ? ['/antrenamente', PATHS.progress] : []),
+  // RT-134 saves a routine; a new account from a link gives the consent first and comes back.
+  ...(__FEATURE_F_066__ && __FEATURE_F_018__ ? ['/rutina'] : []),
   ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly, PATHS.history] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),
   ...(__FEATURE_F_126__ ? ['/cont/activitati'] : []),

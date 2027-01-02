@@ -60,3 +60,12 @@ export {
   type PlanProblem,
 } from './model/plan.ts';
 export { coachingPlans, type CoachingPlans, type PlanError } from './data/plans.ts';
+export {
+  isStarterToken,
+  starterLinks,
+  starterTokenFrom,
+  type StarterLink,
+  type StarterLinks,
+  type StarterRoutine,
+  type StarterSaveError,
+} from './data/starter-links.ts';

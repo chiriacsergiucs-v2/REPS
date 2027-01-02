@@ -33,6 +33,8 @@
     "coaching_plan_versions",
     "coaching_plan_assignments",
     "coaching_plan_latest_versions",
+    "coaching_starter_links",
+    "coaching_starter_link_saves",
     "discovery_share_links",
     "discovery_share_attributions",
     "consent_sharing_by_recipient",

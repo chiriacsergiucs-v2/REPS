@@ -1,7 +1,16 @@
 // The coaching screens mounted by route id (FLOW 12): the trainer's pages and the plans. Each case wraps its screen in a
 // RouteGuard with its features. The client's food day (RT-23) is given by screens-coaching.tsx, which composes food.
 import type { ComponentType, ReactElement } from 'react';
-import { AssignedWorkoutsScreen, AssignPlanScreen, coachingPlans, PlansScreen } from '../domains/coaching/index.ts';
+import { starterLinkPath } from '@reps/app-core/coaching';
+import {
+  AssignedWorkoutsScreen,
+  AssignPlanScreen,
+  coachingPlans,
+  PlansScreen,
+  PlansWithStarterLinks,
+  starterLinks,
+  StarterRoutineScreen,
+} from '../domains/coaching/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { LoadingState, ReadError, readFailureText } from '../ui-kit/index.ts';
@@ -22,12 +31,37 @@ export type ClientFoodRoute = ComponentType<{ relationshipId: Uuid; date: CivilD
 function PlansRoute(): ReactElement | null {
   const { account } = useServices();
   if (!account) return null;
+  const plans = {
+    data: coachingPlans,
+    accountId: account.id,
+    assignHref: (planId: Uuid) => href(`${PLANS_PATH}/${planId}/atribuie`),
+  };
   return (
     <WithBack parent="/conexiuni">
-      <PlansScreen
-        data={coachingPlans}
+      {__FEATURE_F_066__ && __FEATURE_F_018__ ? (
+        <PlansWithStarterLinks
+          {...plans}
+          links={starterLinks}
+          linkOf={(token) => `${window.location.origin}${href(starterLinkPath(token))}`}
+        />
+      ) : (
+        <PlansScreen {...plans} />
+      )}
+    </WithBack>
+  );
+}
+
+/** RT-134 (F-066): a received starter routine; the copy is a routine, so it needs F-018. */
+function StarterRoute({ token }: { token: string }): ReactElement | null {
+  const { account } = useServices();
+  if (!account) return null;
+  return (
+    <WithBack parent="/antrenamente/rutine">
+      <StarterRoutineScreen
+        data={starterLinks}
         accountId={account.id}
-        assignHref={(planId) => href(`${PLANS_PATH}/${planId}/atribuie`)}
+        token={token}
+        routinesHref={href('/antrenamente/rutine')}
       />
     </WithBack>
   );
@@ -56,6 +90,7 @@ function AssignedRoute(): ReactElement | null {
       <AssignedWorkoutsScreen
         data={coachingPlans}
         accountId={account.id}
+        movable={__FEATURE_F_074__}
         {...(__FEATURE_F_018__ ? { workoutsHref: href('/antrenamente') } : {})}
       />
     </WithBack>
@@ -124,6 +159,13 @@ export function coachingScreen(
   params: Record<string, string>,
   ClientFood: ClientFoodRoute,
 ): ReactElement | null {
+  if (__FEATURE_F_066__ && __FEATURE_F_018__ && routeId === 'RT-134') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-066', 'F-018']}>
+        <StarterRoute token={params.token ?? ''} />
+      </RouteGuard>
+    );
+  }
   if (!__FEATURE_F_020__) return null;
   switch (routeId) {
     case 'RT-21':

@@ -6,6 +6,11 @@
   "description": "Reps copy: t(), the typed Romanian key tables and ro-RO formatting (ADR-014, ADR-032, source-only).",
   "exports": {
     "./routines": "./src/ro-routines.ts",
+    "./routine-editor": "./src/ro-routine-editor.ts",
+    "./routine-keep": "./src/ro-routine-keep.ts",
+    "./starter-routine": "./src/ro-starter-routine.ts",
+    "./move-assignment": "./src/ro-move-assignment.ts",
+    "./plan-templates": "./src/ro-plan-templates.ts",
     ".": "./src/index.ts",
     "./command-message": "./src/command-message.ts",
     "./food-keys": "./src/food-keys.ts",

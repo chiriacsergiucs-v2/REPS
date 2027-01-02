@@ -36,6 +36,8 @@ export const FOOD_PATHS = {
   planSlots: __FEATURE_F_109__ && __FEATURE_F_112__ ? '/mancare/plan/sloturi' : '',
   /** SCR-083 training-aware plan (Task 318, F-110). */
   planTraining: __FEATURE_F_109__ && __FEATURE_F_110__ ? '/mancare/plan/automat' : '',
+  /** Meal plan templates (Task 452, F-144). */
+  planTemplates: __FEATURE_F_109__ && __FEATURE_F_144__ ? '/mancare/plan/sabloane' : '',
   /** SCR-088 recipe (Task 181, F-115). */
   recipe: __FEATURE_F_115__ && __FEATURE_F_017__ ? '/mancare/reteta' : '',
   /** SCR-087 prep session (Task 179, F-114): the week's plan, its recipes and their steps. */
@@ -106,6 +108,9 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_109__ && __FEATURE_F_113__
     ? ([{ id: 'RT-80', pattern: FOOD_PATHS.planReview, auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_109__ && __FEATURE_F_144__
+    ? ([{ id: 'RT-135', pattern: FOOD_PATHS.planTemplates, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_115__ && __FEATURE_F_017__
     ? ([{ id: 'RT-81', pattern: `${FOOD_PATHS.recipe}/:id`, auth: 'signedIn' }] as const)

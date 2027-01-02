@@ -115,6 +115,12 @@ export const ELIGIBLE_FEATURES = [
   'F-050',
   'F-057',
   'F-059',
+  // Keep workout changes, starter routine links, moving an assigned workout, plan templates (owner 2027-01-02: build
+  // Tasks 339, 340, 452, 1041, 1042 and 1045; all four are in docs/flow-10/scope-manifest.json).
+  'F-058',
+  'F-066',
+  'F-074',
+  'F-144',
 ] as const;
 
 /**

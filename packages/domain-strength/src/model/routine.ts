@@ -48,3 +48,6 @@ export type RoutineField =
   | 'hold'
   | 'baseRevision';
 export type RoutineError = Invalid<RoutineField> | NotFound | StaleRevision<Routine | null> | CommonCommandError;
+/** The answers of `strength_update_routine_from_session`; `denied`: someone else wrote the routine. */
+export type KeepRoutineError =
+  Invalid<RoutineField | 'sessionId'> | NotFound | StaleRevision<null> | { kind: 'denied' };

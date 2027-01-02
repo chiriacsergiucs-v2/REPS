@@ -12,6 +12,8 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-38', pattern: '/antrenamente/activitate', auth: 'signedIn' },
         // Personal routines (F-010, Task 767).
         { id: 'RT-131', pattern: '/antrenamente/rutine', auth: 'signedIn' },
+        { id: 'RT-132', pattern: '/antrenamente/rutine/noua', auth: 'signedIn' },
+        { id: 'RT-133', pattern: '/antrenamente/rutine/:id', auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_018__ && __FEATURE_F_055__

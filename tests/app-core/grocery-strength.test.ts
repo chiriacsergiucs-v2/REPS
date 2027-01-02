@@ -1,10 +1,11 @@
 // Grocery, plate-result and coaching wording both apps share (ADR-041; F-118, F-051, D-327).
 import { describe, expect, test } from 'vitest';
 import { commentAudienceText } from '@reps/app-core/coaching';
-import { GROCERY_UNITS, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
+import { GROCERY_UNITS, groceryLineSave, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
 import { plateResultLines } from '@reps/app-core/strength';
 import { t } from '@reps/i18n';
 import { tGrocery } from '@reps/i18n/food-grocery';
+import type { Uuid } from '@reps/shared/ids';
 import type { Decimal } from '@reps/shared/decimal';
 
 const D = (v: string) => v as Decimal;
@@ -66,4 +67,13 @@ describe('commentAudienceText', () => {
     expect(commentAudienceText([])).toBe(t('comment.onlyYou'));
     expect(commentAudienceText(['Ana', 'Ion'])).toBe(t('comment.visibleTo', { trainers: 'Ana, Ion' }));
   });
+});
+
+test('grocery edits retain the recipe and leave bought rows alone', () => {
+  const line = { label: 'Lapte', quantity: D('2'), unit: 'l' as const };
+  const item = { ...line, id: 'row' as Uuid, recipeId: 'recipe' as Uuid, quantity: D('1'), checked: false };
+  expect(groceryLineSave(null, line)).toEqual({ add: [line] });
+  expect(groceryLineSave(item, line)).toEqual({ removeIds: ['row'], add: [{ ...line, recipeId: 'recipe' }] });
+  expect(groceryLineSave({ ...item, recipeId: null }, line)).toEqual({ removeIds: ['row'], add: [line] });
+  expect(groceryLineSave({ ...item, checked: true }, line)).toBeNull();
 });

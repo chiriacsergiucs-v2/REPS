@@ -149,7 +149,6 @@ describe('the meal blocks of the food day (P5-99)', () => {
         .getAllByRole('button')
         .map((b) => b.props.accessibilityLabel);
       expect(names).toEqual([
-        t('food.catalog.search.forMeal', { slot: slot.label }),
         t('food.scan.forMeal', { slot: slot.label }),
         tSlot('food.entry.slot.add', { slot: slot.label }),
       ]);

@@ -67,6 +67,6 @@ it('shows the Nutri-Score grade, and with F-105 off neither the filter nor the b
   await fireEvent.press(await screen.findByRole('button', { name: t('food.catalog.search.submit') }));
   const grade = tRunC('food.nutriscore.grade', { grade: 'B' });
   expect(await screen.findByRole('button', { name: new RegExp(`^Lapte bun.*${grade}`) })).toBeTruthy();
-  expect(screen.queryByRole('checkbox', { name: t('food.catalog.verifiedOnly') })).toBeNull();
+  expect(screen.queryByRole('button', { name: t('food.catalog.verifiedOnly') })).toBeNull();
   expect(screen.queryByRole('button', { name: new RegExp(t('food.catalog.verified')) })).toBeNull();
 });

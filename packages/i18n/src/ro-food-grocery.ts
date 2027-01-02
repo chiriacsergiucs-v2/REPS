@@ -4,6 +4,11 @@
 import { fill, type Params } from './index.ts';
 
 export const roFoodGrocery = {
+  'food.grocery.start': 'Creează lista din…',
+  'food.grocery.progress': '{count} din {total}',
+  'food.grocery.complete': 'Ai cumpărat tot!',
+  'food.grocery.expand': 'Arată articolele',
+  'food.grocery.collapse': 'Ascunde articolele',
   'food.grocery.title': 'Cumpărături',
   'food.grocery.intro': 'Lista se face din planul săptămânii sau din jurnal.',
   'food.grocery.fromPlan': 'Din plan',
@@ -13,6 +18,8 @@ export const roFoodGrocery = {
   'food.grocery.noLines': 'Nu am găsit ingrediente de pus pe listă.',
   'food.grocery.toBuy': 'De cumpărat',
   'food.grocery.bought': 'Deja cumpărate',
+  'food.grocery.updated': 'Ai modificat {item}.',
+  'food.grocery.source': 'Din rețeta {name}',
   'food.grocery.add': 'Adaugă un articol',
   'food.grocery.clear': 'Golește lista',
   'food.grocery.clearConfirm': 'Se șterg toate articolele din listă, inclusiv cele cumpărate.',

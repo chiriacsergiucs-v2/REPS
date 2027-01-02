@@ -154,7 +154,14 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
               basis: t(BASIS_KEY[state.food.basis]),
             })}
           </AppText>
-          <LogAmount food={state.food} accountId={accountId} online={online} today={today} zone={zone} />
+          <LogAmount
+            food={state.food}
+            accountId={accountId}
+            online={online}
+            today={day}
+            meal={mealSlotId}
+            zone={zone}
+          />
           <Button variant="secondary" label={t('food.scan.again')} onPress={again} />
         </>
       ) : null}

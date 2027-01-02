@@ -50808,6 +50808,35 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1074,
+      "title": "Animated 3D barbell on the phone's sign-in screens",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The sign-in screen shows a lit 3D barbell whose zones light as the e-mail is typed and whose plates load one per digit of the code.",
+          "The barbell, the field and the button stay in view over the keyboard on an iPhone SE.",
+          "With Reduce Motion nothing travels; only colours change. Screen readers skip the barbell.",
+          "No e-mail text or code reaches the barbell, only lengths and counts."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/3d-login-2027-01-02; the whole flow seen on the iPhone 17 and iPhone SE simulators with a stand-in backend; two independent reviews, findings fixed; the Android JavaScript bundle exports; Android, a real phone and the frame rate are not checked (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: a spectacular dynamic login in the mobile apps, with realistic 3D zones, movement, and zones that light up as data is entered. Agent's choices, told to the owner: a barbell, drawn with @shopify/react-native-skia; the web app is not changed."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

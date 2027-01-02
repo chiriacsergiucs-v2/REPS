@@ -51026,6 +51026,33 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1079,
+      "title": "Antrenament on the web: the set form's labels and values stay whole on a phone",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an active workout on a phone 320 to 412 px wide, when the set form is open, then \"Greutate\" and \"Repetări\" stay on one line, a load such as \"102,25\" shows whole and the minus and plus buttons are level with their field, also with a hint or an error below it.",
+          "Given the same screen, when the set table is shown, then its column headings do not break inside a word."
+        ],
+        "tests": []
+      },
+      "evidence": "One stylesheet, apps/web/src/ui-kit/screens/b10.css; PR 640. Measured in the running web app on the local stack at 320, 360, 375, 390, 412, 768 and 1280 px, with a hint, with errors in the dark theme and with text at 200 %; not run on a real phone; a layout test is a row in planning/test-gaps.md (D-729).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Fix web set form\". The form kept two fields side by side from 360 px, which left 51 px for a field. Each one now moves to its own line where both do not fit, like the phone app. The table headings had the same fault at 360 px and below and were fixed with it."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

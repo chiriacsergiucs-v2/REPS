@@ -50,3 +50,9 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Conexiuni (SCR-030) | mobile | same | "Invită un client" was secondary; no primary button on screen | Now the one primary button. |
 | Conexiuni (SCR-030) | mobile | same | Pending-invitations row stood bare, outside a card | Wrapped in a card. |
 | Conexiuni (SCR-030) | mobile | same | Drawn "Vezi tot ce partajezi" ghost link | Not added: the existing overview row (SCR-137, flag-gated) already opens it. |
+| Antrenamente (workout tab, SCR-020) | web | Stitch "Antrenamente (Watercolor)", project 9898912887621357857, screen 1e180f52bb334985b8626d2b297f5d97 (800×2932, mobile; the taller variant) | Drawing's hero picture is an external image URL. Not loaded: the app loads no image from another origin (QG-08). | Kept bundled art `antrenamente`. Import offer moved above the navigation list, as drawn. Navigation rows wrapped in one card. History stays one card with dividers. |
+| Antrenamente (workout tab, SCR-020) | mobile | same | No CSV import row or card on mobile: the mobile workouts screen has no import feature. | Logged only. No import added. |
+| Antrenamente (workout tab, SCR-020) | mobile | same | No CSV export row on mobile: the mobile workouts screen has no export route. | Logged only. No export added. |
+| Antrenamente (workout tab, SCR-020) | mobile | same | "Notiță nouă" tag on history rows: web shows it from unread notes (useUnreadNotes); mobile does not read notes here. | Logged only. No logic added. |
+| Antrenamente (workout tab, SCR-020) | web, mobile | same | Drawing's top bar, avatar, bottom navigation and "Nu acum" link style are app shell, not this screen. | Skipped. Existing shell kept. |
+| Antrenamente (workout tab, SCR-020) | mobile | same | Navigation and history sit in cards: history title now card title, rows in one card. | Restyled: navigation in a Card, history in a Card with title "Istoric". Every state, row and the load-more button kept. |

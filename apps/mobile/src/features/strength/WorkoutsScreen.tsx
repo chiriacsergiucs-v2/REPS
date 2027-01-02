@@ -17,7 +17,7 @@ import {
   type WorkoutSession,
 } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, List, ListRow, Screen, StatusBanner, HeroImage, IconListRow } from '@reps/ui-native';
+import { AppText, Button, Card, List, ListRow, Screen, StatusBanner, HeroImage, IconListRow } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FEATURE_F_018, FEATURE_F_052, FEATURE_F_108 } from '../feature-constants.ts';
@@ -234,64 +234,67 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
         </>
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
-      <List>
-        <IconListRow icon="calendar" label={t('workouts.calendar')} onClick={() => strengthRoutes.calendar()} />
-        <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
-        {FEATURE_F_018 ? (
-          <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
+      <Card>
+        <List plain>
+          <IconListRow icon="calendar" label={t('workouts.calendar')} onClick={() => strengthRoutes.calendar()} />
+          <IconListRow icon="chart" label={tActivity('activity.link')} onClick={strengthRoutes.activity} />
+          {FEATURE_F_018 ? (
+            <IconListRow icon="list" label={tRoutines('routines.title')} onClick={() => router.push(ROUTINES_HREF)} />
+          ) : null}
+          {FEATURE_F_018 && FEATURE_F_052 ? (
+            <IconListRow
+              icon="dumbbell"
+              label={tPlaces('strength.location.title')}
+              onClick={() => router.push(PLACES_HREF)}
+            />
+          ) : null}
+          {FEATURE_F_018 && FEATURE_F_108 ? (
+            <IconListRow icon="notebook" label={t('schedule.title')} onClick={() => router.push(SCHEDULE_HREF)} />
+          ) : null}
+        </List>
+      </Card>
+      <Card title={t('workouts.history')}>
+        {sessions === 'loading' ? <LoadingLine /> : null}
+        {sessions === 'failed' ? <RetryBlock text={t('error.generic')} onRetry={() => void readSessions()} /> : null}
+        {Array.isArray(sessions) && sessions.length === 0 ? (
+          <AppText color="muted">{t('workouts.empty')}</AppText>
         ) : null}
-        {FEATURE_F_018 && FEATURE_F_052 ? (
-          <IconListRow
-            icon="dumbbell"
-            label={tPlaces('strength.location.title')}
-            onClick={() => router.push(PLACES_HREF)}
+        {refreshError && Array.isArray(sessions) ? (
+          <StatusBanner tone="error" message={readFailureText(refreshError)} />
+        ) : null}
+        <List plain>
+          {Array.isArray(sessions)
+            ? sessions
+                .slice(0, shown)
+                .map((s) => (
+                  <ListRow
+                    key={s.id}
+                    title={s.routineName ?? shortDate(s.sessionDate, today)}
+                    onPress={() => strengthRoutes.session(s.id)}
+                    subtitle={[
+                      s.routineName ? shortDate(s.sessionDate, today) : null,
+                      s.durationSeconds ? formatTime(s.confirmedAt) : null,
+                      sessionExerciseNames(s.sets),
+                      exercisesText(s.sets),
+                      setsText(s.sets.length),
+                      durationText(s.durationSeconds),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  />
+                ))
+            : null}
+        </List>
+        {moreFailed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+        {Array.isArray(sessions) && sessions.length > shown ? (
+          <Button
+            variant="secondary"
+            label={moreFailed ? t('action.retry') : t('workouts.loadMore')}
+            disabled={loadingMore}
+            onPress={() => once(showMore)}
           />
         ) : null}
-        {FEATURE_F_018 && FEATURE_F_108 ? (
-          <IconListRow icon="notebook" label={t('schedule.title')} onClick={() => router.push(SCHEDULE_HREF)} />
-        ) : null}
-      </List>
-      <AppText variant="body" accessibilityRole="header">
-        {t('workouts.history')}
-      </AppText>
-      {sessions === 'loading' ? <LoadingLine /> : null}
-      {sessions === 'failed' ? <RetryBlock text={t('error.generic')} onRetry={() => void readSessions()} /> : null}
-      {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
-      {refreshError && Array.isArray(sessions) ? (
-        <StatusBanner tone="error" message={readFailureText(refreshError)} />
-      ) : null}
-      <List>
-        {Array.isArray(sessions)
-          ? sessions
-              .slice(0, shown)
-              .map((s) => (
-                <ListRow
-                  key={s.id}
-                  title={s.routineName ?? shortDate(s.sessionDate, today)}
-                  onPress={() => strengthRoutes.session(s.id)}
-                  subtitle={[
-                    s.routineName ? shortDate(s.sessionDate, today) : null,
-                    s.durationSeconds ? formatTime(s.confirmedAt) : null,
-                    sessionExerciseNames(s.sets),
-                    exercisesText(s.sets),
-                    setsText(s.sets.length),
-                    durationText(s.durationSeconds),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                />
-              ))
-          : null}
-      </List>
-      {moreFailed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
-      {Array.isArray(sessions) && sessions.length > shown ? (
-        <Button
-          variant="secondary"
-          label={moreFailed ? t('action.retry') : t('workouts.loadMore')}
-          disabled={loadingMore}
-          onPress={() => once(showMore)}
-        />
-      ) : null}
+      </Card>
       {summary}
       {resumeDialog}
     </Screen>

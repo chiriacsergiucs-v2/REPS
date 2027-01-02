@@ -216,7 +216,27 @@ export function WorkoutsScreen({
         </div>
       ) : null}
       <Problem text={message} />
-      <nav aria-label={t('workouts.links')}>
+      {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
+        <div className="strength__card">
+          <p>{t('workouts.importOffer')}</p>
+          <div className="btn-group">
+            <a className="btn btn--secondary" href={nav.href(nav.importPath)}>
+              <span className="btn__label">{t('workouts.import')}</span>
+            </a>
+            <Button
+              variant="text"
+              onPress={() => {
+                dismissImportOffer(accountId);
+                setOfferShown(false);
+                historyRef.current?.focus();
+              }}
+            >
+              {t('workouts.importDismiss')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      <nav className="card" aria-label={t('workouts.links')}>
         <ul className="list">
           {[
             nav.calendar
@@ -278,26 +298,6 @@ export function WorkoutsScreen({
           </div>
         ) : null}
       </section>
-      {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
-        <div className="strength__card">
-          <p>{t('workouts.importOffer')}</p>
-          <div className="btn-group">
-            <a className="btn btn--secondary" href={nav.href(nav.importPath)}>
-              <span className="btn__label">{t('workouts.import')}</span>
-            </a>
-            <Button
-              variant="text"
-              onPress={() => {
-                dismissImportOffer(accountId);
-                setOfferShown(false);
-                historyRef.current?.focus();
-              }}
-            >
-              {t('workouts.importDismiss')}
-            </Button>
-          </div>
-        </div>
-      ) : null}
       {summary}
       <ResumeOrDiscardDialog
         open={starter.conflict !== null}

@@ -50814,7 +50814,7 @@
       "title": "Phone set form: the whole weight, aligned buttons, labels with larger text",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50826,7 +50826,7 @@
         ],
         "tests": []
       },
-      "evidence": "Branch task/set-form-fit-2027-01-02; seen on the iPhone 17 simulator at the default and the largest standard text size, with a caption and with an error; typecheck, lint and the affected phone tests pass locally; not run on Android, on a real phone or on a screen under 396 pt; new tests in planning/test-gaps.md (D-729).",
+      "evidence": "Merged in pull request 633 (2027-01-02), verify green. seen on the iPhone 17 simulator at the default and the largest standard text size, with a caption and with an error; typecheck, lint and the affected phone tests pass locally; not run on Android, on a real phone or on a screen under 396 pt; new tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2027-01-02",
@@ -50860,6 +50860,33 @@
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: a spectacular dynamic login in the mobile apps, with realistic 3D zones, movement, and zones that light up as data is entered. Agent's choices, told to the owner: a barbell, drawn with @shopify/react-native-skia; the web app is not changed."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1075,
+      "title": "Copied recipes say \"20 de porții\" and the cost filter says it is a maximum",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A copied library recipe reads \"Ulei: 20 de porții\"; copies made before are corrected.",
+          "The cost filter reads \"Cost maxim\" on web and phone, since it keeps every recipe at or under the chosen cost."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch task/recipe-wording-2027-01-02; migration 20270102510000 applied on the local stack, supabase/tests/food_copy_library_recipe.sql fails before it and passes after; not merged or deployed.",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02, from the simulator check of pull requests 629 and 631: fix both. The label names the maximum and the rule stays (agent's choice, Question 104)."
         }
       ],
       "was": [],

@@ -2,7 +2,7 @@
 -- 200100). Synthetic accounts and rows only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(17);
+select plan(18);
 
 select tap.new_account('e2830000-0000-4000-8000-0000000000a1', 'copy-reader@example.test');
 select tap.new_account_without_consent('e2830000-0000-4000-8000-0000000000a2', 'copy-noconsent@example.test');
@@ -58,6 +58,16 @@ create temp table saved as select tap.as_role('authenticated', :a, format('selec
 select is((select r #> '{value,copiedLines}' from saved), '["Linte: 200,5 g"]'::jsonb, 'a save answers the copied text');
 select is((select copied_lines from public.food_recipes where client_id = :a::uuid), array['Linte: 200,5 g'],
   'and keeps it in the row');
+
+-- Task 1075: the servings take the Romanian plural.
+insert into public.food_library_recipes (id, title, portions, energy_per_portion, energy_unit) values
+  ('e2830000-0000-4000-8000-000000000002', 'Zzplural', 4, 300, 'kcal');
+insert into public.food_library_recipe_ingredients
+  select 'e2830000-0000-4000-8000-000000000002', n.position, 'Ulei', n.quantity, 'serving'
+    from unnest(array[1, 1.5, 19, 20, 20.5, 100, 101, 120]) with ordinality n(quantity, position);
+select is(tap.copy(:a, gen_random_uuid(), 'e2830000-0000-4000-8000-000000000002') #> '{value,copiedLines}',
+  '["Ulei: 1 porție", "Ulei: 1,5 porții", "Ulei: 19 porții", "Ulei: 20 de porții", "Ulei: 20,5 porții",
+    "Ulei: 100 de porții", "Ulei: 101 porții", "Ulei: 120 de porții"]'::jsonb, 'servings take the Romanian plural');
 
 delete from public.strength_exercise_catalog;
 insert into public.strength_exercise_catalog (source, source_code, name, name_source, equipment) values

@@ -181,7 +181,7 @@ function DueCard({
           </>
         }
       >
-        <HeroImage art="chestionar-saptamanal" variant="banner" />
+        <HeroImage art="chestionar-saptamanal" variant="thumb" />
         <AppText color="muted">{t('coaching.questionnaire.blankHint')}</AppText>
         {questionnaire.questions.map((question, i) => (
           <TextField

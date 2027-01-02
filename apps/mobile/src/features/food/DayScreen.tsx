@@ -24,6 +24,7 @@ import {
   BottomSheet,
   Button,
   Card,
+  HeroImage,
   IconButton,
   List,
   ListRow,
@@ -268,6 +269,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
+      <HeroImage art="mancare" variant="thumb" />
       <AppText color="muted">{t('food.day.eyebrow')}</AppText>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />

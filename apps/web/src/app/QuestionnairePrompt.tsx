@@ -223,7 +223,7 @@ function DueCard({
             </>
           }
         >
-          <HeroImage art="chestionar-saptamanal" variant="banner" />
+          <HeroImage art="chestionar-saptamanal" variant="thumb" />
           <p>{t('coaching.questionnaire.blankHint')}</p>
           {questionnaire.questions.map((question, i) => (
             <TextField

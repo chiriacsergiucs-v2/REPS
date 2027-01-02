@@ -35,6 +35,7 @@ import importCsv from '../../tokens/art/import-csv.jpg';
 import intraInCont from '../../tokens/art/intra-in-cont.jpg';
 import invitaUnClient from '../../tokens/art/invita-un-client.jpg';
 import listaDeAzi from '../../tokens/art/lista-de-azi.jpg';
+import mancare from '../../tokens/art/mancare.jpg';
 import planuriDeAntrenament from '../../tokens/art/planuri-de-antrenament.jpg';
 import saptamana from '../../tokens/art/saptamana.jpg';
 
@@ -58,6 +59,7 @@ export const ART = {
   istoric,
   'locuri-de-antrenament': locuriDeAntrenament,
   'mese-salvate': meseSalvate,
+  mancare,
   obiective,
   'original-b-food': originalBFood,
   'original-b-today': originalBToday,

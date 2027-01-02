@@ -715,6 +715,7 @@ export function ActiveWorkoutScreen() {
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
       <View style={{ alignItems: 'center' }}>
+        <HeroImage art="antrenament-in-desfasurare" variant="thumb" />
         <AppText variant="title" align="center">
           {active.routine?.name ?? t('active.title')}
         </AppText>

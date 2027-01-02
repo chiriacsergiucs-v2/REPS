@@ -734,6 +734,7 @@ export function ActiveWorkoutScreen({
 
   return (
     <section className="strength">
+      <HeroImage art="antrenament-in-desfasurare" variant="thumb" />
       <div className="strength__head">
         <h1 ref={heading} tabIndex={-1} className="screen__title">
           {active.routine?.name ?? t('active.title')}

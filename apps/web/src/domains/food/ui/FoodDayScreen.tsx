@@ -30,6 +30,7 @@ import {
   useToast,
   useFocusAfterRemoval,
   ReadError,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { dayTotalLines } from '@reps/app-core/food';
@@ -224,10 +225,15 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
 
   return (
     <div className="screen food food--day">
-      <p className="food__eyebrow">{t('food.day.eyebrow')}</p>
-      <h1 ref={heading} tabIndex={-1} className="screen__title">
-        {t('food.day.title')}
-      </h1>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="mancare" variant="thumb" />
+        <div className="screen-header__text">
+          <p className="food__eyebrow">{t('food.day.eyebrow')}</p>
+          <h1 ref={heading} tabIndex={-1} className="screen__title">
+            {t('food.day.title')}
+          </h1>
+        </div>
+      </div>
       <div className="food__stepper">
         <DateStepper
           mode="day"

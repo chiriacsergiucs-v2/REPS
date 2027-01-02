@@ -26,6 +26,7 @@ export type ArtName =
   | 'invita-un-client'
   | 'istoric'
   | 'lista-de-azi'
+  | 'mancare'
   | 'locuri-de-antrenament'
   | 'mese-salvate'
   | 'obiective'

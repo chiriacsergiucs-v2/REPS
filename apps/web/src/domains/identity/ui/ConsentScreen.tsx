@@ -73,10 +73,12 @@ export function ConsentScreen({
       <h1 tabIndex={-1} className="screen__title">
         {t('consent.title')}
       </h1>
-      {TEXT.map((key) => (
-        <p key={key}>{t(key)}</p>
-      ))}
-      <p>{controllerLine(controller)}</p>
+      <section className="card consent-step__body">
+        {TEXT.map((key) => (
+          <p key={key}>{t(key)}</p>
+        ))}
+        <p>{controllerLine(controller)}</p>
+      </section>
       {error ? <p role="alert">{t(error)}</p> : null}
       <div className="consent-step__actions">
         <Button variant="primary" busy={busy} onPress={() => void agree()}>

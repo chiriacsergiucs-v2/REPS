@@ -67,7 +67,7 @@ export function RecipeLinkScreen(props: RecipeLinkScreenProps): ReactElement {
 
   if (load.status === 'ready' && !load.value.recipe) return <>{missing}</>;
   return (
-    <div className="screen food">
+    <div className="screen food recipe-link">
       <h1 tabIndex={-1} className="screen__title">
         {tRunA('food.recipe.link.title')}
       </h1>
@@ -167,6 +167,7 @@ function LinkForm(props: RecipeLinkScreenProps & { initial: Recipe }): ReactElem
     <>
       <form
         ref={formRef}
+        className="card"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -197,7 +198,7 @@ function LinkForm(props: RecipeLinkScreenProps & { initial: Recipe }): ReactElem
         </Button>
       </form>
       {recipe.sourceUrl === null ? null : (
-        <section aria-labelledby="recipe-source-saved">
+        <section className="card" aria-labelledby="recipe-source-saved">
           <h2 id="recipe-source-saved">{tRunA('food.recipe.link.savedTitle')}</h2>
           <p>{recipe.name}</p>
           <p className="food__meta">{tRunA('food.recipe.link.savedState')}</p>

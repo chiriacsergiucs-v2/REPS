@@ -8,7 +8,7 @@ import { baseCommandMessage } from '@reps/i18n/food-keys';
 import { foodRecipes, type Recipe, type RecipeError, type RecipeInput } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { AppText, BackControl, Button, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Linking } from 'react-native';
@@ -157,29 +157,31 @@ function LinkForm(props: Props & { initial: Recipe }) {
 
   return (
     <>
-      <TextField
-        label={tRunA('food.recipe.sourceUrl')}
-        value={url}
-        editable={!busy && !unconfirmed}
-        keyboardType="url"
-        autoCapitalize="none"
-        onChangeText={(next) => {
-          if (inFlight.current || unconfirmed) return;
-          setUrl(next);
-          setFieldError(null);
-          setNote(null);
-        }}
-        {...(fieldError === null ? {} : { errorText: fieldError })}
-      />
-      <AppText>{tRunA('food.recipe.link.warning')}</AppText>
-      <NoteLine note={note} />
-      <Button
-        label={unconfirmed ? t('action.retry') : tRunA('food.recipe.link.save')}
-        disabled={busy}
-        onPress={() => save(url)}
-      />
+      <Card>
+        <TextField
+          label={tRunA('food.recipe.sourceUrl')}
+          value={url}
+          editable={!busy && !unconfirmed}
+          keyboardType="url"
+          autoCapitalize="none"
+          onChangeText={(next) => {
+            if (inFlight.current || unconfirmed) return;
+            setUrl(next);
+            setFieldError(null);
+            setNote(null);
+          }}
+          {...(fieldError === null ? {} : { errorText: fieldError })}
+        />
+        <AppText>{tRunA('food.recipe.link.warning')}</AppText>
+        <NoteLine note={note} />
+        <Button
+          label={unconfirmed ? t('action.retry') : tRunA('food.recipe.link.save')}
+          disabled={busy}
+          onPress={() => save(url)}
+        />
+      </Card>
       {recipe.sourceUrl === null ? null : (
-        <>
+        <Card>
           <AppText accessibilityRole="header">{tRunA('food.recipe.link.savedTitle')}</AppText>
           <AppText>{recipe.name}</AppText>
           <AppText variant="caption" color="muted">
@@ -194,7 +196,7 @@ function LinkForm(props: Props & { initial: Recipe }) {
               onPress={() => save(null)}
             />
           )}
-        </>
+        </Card>
       )}
     </>
   );

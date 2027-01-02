@@ -73,6 +73,25 @@
   gap: var(--space-2);
   min-width: 0;
 }
+/* Section headings are larger than body text (watercolor-rules, Text): Plus Jakarta Sans 600. */
+.coaching__section > h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
+}
+/* The composer's save is the one primary action, a full-width pill; its cancel is a ghost text button. */
+.coaching__composer > .coaching__actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+.coaching__composer > .coaching__actions > .btn--primary {
+  width: 100%;
+}
+.coaching__composer > .coaching__actions > .btn--text {
+  align-self: flex-start;
+}
 .clients__filter {
   display: flex;
   flex-direction: column;

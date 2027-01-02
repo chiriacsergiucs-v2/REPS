@@ -16,7 +16,9 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   ConfirmDialog,
+  HeroImage,
   Screen,
   StatusBanner,
   useAnnounce,
@@ -102,7 +104,17 @@ export function PendingInvitationsScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <AppText variant="title">{t('pending.title')}</AppText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing.space4,
+        }}
+      >
+        <AppText variant="title">{t('pending.title')}</AppText>
+        <HeroImage art="cod-de-invitatie" variant="thumb" />
+      </View>
       {issued ? (
         <>
           <AppText>{issued.label}</AppText>
@@ -130,7 +142,7 @@ export function PendingInvitationsScreen() {
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <AppText color="muted">{t('pending.empty')}</AppText> : null}
       {rows.map((row) => (
-        <View key={row.id} style={{ gap: theme.spacing.space2 }}>
+        <Card key={row.id}>
           <AppText accessibilityRole="header">{row.label}</AppText>
           <AppText color="muted">
             {row.reissueCount > 0
@@ -152,7 +164,7 @@ export function PendingInvitationsScreen() {
             disabled={busy}
             onPress={() => setAsk({ kind: 'cancel', row })}
           />
-        </View>
+        </Card>
       ))}
       <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
       <ConfirmDialog

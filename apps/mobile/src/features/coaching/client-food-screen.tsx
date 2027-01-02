@@ -9,7 +9,7 @@ import { t } from '@reps/i18n';
 import { tDayReview } from '@reps/i18n/day-review';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Card, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
@@ -87,7 +87,9 @@ export function ClientFoodDayScreen() {
       <AppText accessibilityRole="header" variant="title">
         {t('tfood.title', { label: clientLabel(c) })}
       </AppText>
-      <DayStepper date={date} today={today} onChange={setDate} />
+      <Card>
+        <DayStepper date={date} today={today} onChange={setDate} />
+      </Card>
       {reviewed ? <AppText>{tDayReview('food.dayReview.client')}</AppText> : null}
       {review.status === 'error' && review.error.kind !== 'offline' ? (
         <RetryBlock onRetry={reloadReview} text={tDayReview('food.dayReview.readFailed')} />
@@ -103,12 +105,16 @@ export function ClientFoodDayScreen() {
       ) : load.value.length === 0 ? (
         <AppText color="muted">{t('food.day.empty')}</AppText>
       ) : (
-        load.value.map((entry) => (
-          <ListRow key={entry.id} title={entryName(entry)} subtitle={entrySubtitle(entry, [entryTime(entry)])} />
-        ))
+        <Card>
+          {load.value.map((entry) => (
+            <ListRow key={entry.id} title={entryName(entry)} subtitle={entrySubtitle(entry, [entryTime(entry)])} />
+          ))}
+        </Card>
       )}
       {shared && online && clientId !== null ? (
-        <TrainerGoalForm accountId={guard.accountId} clientId={clientId} today={today} online={online} />
+        <Card>
+          <TrainerGoalForm accountId={guard.accountId} clientId={clientId} today={today} online={online} />
+        </Card>
       ) : null}
     </Screen>
   );

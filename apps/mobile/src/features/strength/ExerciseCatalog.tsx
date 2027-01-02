@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import { equipmentWords, muscleWords, tExerciseCatalog } from '@reps/i18n/w2strength';
-import { AppText, List, ListRow, StatusBanner, TextButton } from '@reps/ui-native';
+import { AppText, Card, List, ListRow, StatusBanner, TextButton } from '@reps/ui-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { FEATURE_F_052 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -92,27 +92,28 @@ export function ExerciseCatalog(props: {
       {answered && found.failed ? <RetryBlock text={t('error.generic')} onRetry={retry} /> : null}
       {shown.length > 0 ? (
         <>
-          <AppText accessibilityRole="header">{tExerciseCatalog('picker.catalog.title')}</AppText>
-          <List>
-            {shown.map((entry) => (
-              <ListRow
-                key={entry.id}
-                title={entry.name}
-                subtitle={[...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
-                onPress={() => {
-                  if (!busy) once(() => pick(entry));
-                }}
-                trailing={
-                  <TextButton
-                    label={tExerciseCatalog('detail.about')}
-                    accessibilityLabel={[tExerciseCatalog('detail.about'), entry.name].join(': ')}
-                    onPress={() => setAbout(entry)}
-                  />
-                }
-              />
-            ))}
-          </List>
-          <AppText color="muted">{tExerciseCatalog('picker.catalog.attribution')}</AppText>
+          <Card title={tExerciseCatalog('picker.catalog.title')}>
+            <List plain>
+              {shown.map((entry) => (
+                <ListRow
+                  key={entry.id}
+                  title={entry.name}
+                  subtitle={[...muscleWords(entry.muscles ?? []), ...equipmentWords(entry.equipment)].join(' · ')}
+                  onPress={() => {
+                    if (!busy) once(() => pick(entry));
+                  }}
+                  trailing={
+                    <TextButton
+                      label={tExerciseCatalog('detail.about')}
+                      accessibilityLabel={[tExerciseCatalog('detail.about'), entry.name].join(': ')}
+                      onPress={() => setAbout(entry)}
+                    />
+                  }
+                />
+              ))}
+            </List>
+            <AppText color="muted">{tExerciseCatalog('picker.catalog.attribution')}</AppText>
+          </Card>
         </>
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}

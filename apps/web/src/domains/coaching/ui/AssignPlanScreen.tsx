@@ -105,7 +105,7 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
           ) : (
             <form
               noValidate
-              className="coaching__composer"
+              className="coaching__composer coaching__section"
               onSubmit={(event) => {
                 event.preventDefault();
                 void assign();

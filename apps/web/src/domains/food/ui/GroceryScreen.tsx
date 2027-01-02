@@ -215,7 +215,7 @@ export function GroceryScreen(props: GroceryScreenProps): ReactElement {
     if (shown.length === 0) return null;
     const title = tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy');
     return (
-      <section aria-label={title}>
+      <section className="card" aria-label={title}>
         <h2>{title}</h2>
         <ul className="food__list">
           {shown.map((item) => (

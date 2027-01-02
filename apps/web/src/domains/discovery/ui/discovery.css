@@ -16,6 +16,15 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Watercolor answer pair (Cereri către antrenori): accept and decline stacked, the same width and height. */
+.discovery__actions--stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.discovery__actions--stack > * {
+  width: 100%;
+  min-height: 44px;
+}
 .discovery__list {
   display: flex;
   flex-direction: column;
@@ -29,4 +38,9 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* Visitor link page (SCR-128): the one primary action spans the card, as drawn. */
+.share-landing .btn {
+  width: 100%;
 }

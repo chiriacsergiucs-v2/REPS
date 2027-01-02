@@ -32,8 +32,11 @@ import sabloaneTrimise from '../../tokens/art/sabloane-trimise.jpg';
 import chestionarSaptamanal from '../../tokens/art/chestionar-saptamanal.jpg';
 import exportCsv from '../../tokens/art/export-csv.jpg';
 import importCsv from '../../tokens/art/import-csv.jpg';
+import intraInCont from '../../tokens/art/intra-in-cont.jpg';
 import invitaUnClient from '../../tokens/art/invita-un-client.jpg';
+import linkPrimit from '../../tokens/art/link-primit.jpg';
 import listaDeAzi from '../../tokens/art/lista-de-azi.jpg';
+import mancare from '../../tokens/art/mancare.jpg';
 import planuriDeAntrenament from '../../tokens/art/planuri-de-antrenament.jpg';
 import saptamana from '../../tokens/art/saptamana.jpg';
 
@@ -55,8 +58,10 @@ export const ART = {
   'doar-energie': doarEnergie,
   'idei-de-mese': ideiDeMese,
   istoric,
+  'link-primit': linkPrimit,
   'locuri-de-antrenament': locuriDeAntrenament,
   'mese-salvate': meseSalvate,
+  mancare,
   obiective,
   'original-b-food': originalBFood,
   'original-b-today': originalBToday,
@@ -69,6 +74,7 @@ export const ART = {
   'chestionar-saptamanal': chestionarSaptamanal,
   'export-csv': exportCsv,
   'import-csv': importCsv,
+  'intra-in-cont': intraInCont,
   'invita-un-client': invitaUnClient,
   'lista-de-azi': listaDeAzi,
   'planuri-de-antrenament': planuriDeAntrenament,

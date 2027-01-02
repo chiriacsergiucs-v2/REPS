@@ -13,7 +13,7 @@ import {
   type MappingDraft,
 } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
-import { AppText, ChoiceGroup, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Card, ChoiceGroup, TextField, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import {
   columnName,
@@ -116,68 +116,70 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       heading={t('import.mapTitle')}
       back={state.phase === 'editing' ? () => ctx.nav.go(ctx.nav.file) : undefined}
     >
-      {select('date', 'import.field.date')}
-      {select('exercise', 'import.field.exercise')}
-      {select('load', 'import.field.load')}
-      <ChoiceGroup<'column' | 'fixed'>
-        layout="stack"
-        legend={t('import.field.unit')}
-        value={m.unitSource}
-        options={[
-          { value: 'column', label: t('import.unitFromColumn') },
-          { value: 'fixed', label: t('import.unitFixed') },
-        ]}
-        onChange={(unitSource) => set({ unitSource })}
-      />
-      {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit') : null}
-      {m.unitSource === 'fixed' ? (
-        <ChoiceGroup<LoadUnit>
+      <Card>
+        {select('date', 'import.field.date')}
+        {select('exercise', 'import.field.exercise')}
+        {select('load', 'import.field.load')}
+        <ChoiceGroup<'column' | 'fixed'>
           layout="stack"
-          legend={t('import.unitFixed')}
-          value={m.unitFixed}
+          legend={t('import.field.unit')}
+          value={m.unitSource}
           options={[
-            { value: 'kg', label: 'kg' },
-            { value: 'lb', label: 'lb' },
+            { value: 'column', label: t('import.unitFromColumn') },
+            { value: 'fixed', label: t('import.unitFixed') },
           ]}
-          onChange={(unitFixed) => set({ unitFixed })}
+          onChange={(unitSource) => set({ unitSource })}
         />
-      ) : null}
-      <ChoiceGroup<'total' | 'perSide'>
-        layout="stack"
-        legend={t('import.loadReading')}
-        value={state.loadReading.kind}
-        options={[
-          { value: 'total', label: t('import.loadTotal') },
-          { value: 'perSide', label: t('import.loadPerSide') },
-        ]}
-        onChange={(kind) => setReading({ kind })}
-      />
-      {state.loadReading.kind === null ? (
-        <AppText variant="caption" color="muted">
-          {t('import.loadReadingHint')}
-        </AppText>
-      ) : null}
-      {state.loadReading.kind === 'perSide' ? (
-        <>
-          <TextField
-            label={t('import.barMass')}
-            keyboardType="decimal-pad"
-            value={state.loadReading.bar}
-            onChangeText={(bar) => setReading({ bar })}
-            {...massError('bar')}
+        {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit') : null}
+        {m.unitSource === 'fixed' ? (
+          <ChoiceGroup<LoadUnit>
+            layout="stack"
+            legend={t('import.unitFixed')}
+            value={m.unitFixed}
+            options={[
+              { value: 'kg', label: 'kg' },
+              { value: 'lb', label: 'lb' },
+            ]}
+            onChange={(unitFixed) => set({ unitFixed })}
           />
-          <TextField
-            label={t('import.collarsMass')}
-            keyboardType="decimal-pad"
-            value={state.loadReading.collars}
-            onChangeText={(collars) => setReading({ collars })}
-            {...massError('collars')}
-          />
-        </>
-      ) : null}
-      {select('reps', 'import.field.reps')}
-      {select('setOrder', 'import.field.order')}
-      {select('session', 'import.field.session')}
+        ) : null}
+        <ChoiceGroup<'total' | 'perSide'>
+          layout="stack"
+          legend={t('import.loadReading')}
+          value={state.loadReading.kind}
+          options={[
+            { value: 'total', label: t('import.loadTotal') },
+            { value: 'perSide', label: t('import.loadPerSide') },
+          ]}
+          onChange={(kind) => setReading({ kind })}
+        />
+        {state.loadReading.kind === null ? (
+          <AppText variant="caption" color="muted">
+            {t('import.loadReadingHint')}
+          </AppText>
+        ) : null}
+        {state.loadReading.kind === 'perSide' ? (
+          <>
+            <TextField
+              label={t('import.barMass')}
+              keyboardType="decimal-pad"
+              value={state.loadReading.bar}
+              onChangeText={(bar) => setReading({ bar })}
+              {...massError('bar')}
+            />
+            <TextField
+              label={t('import.collarsMass')}
+              keyboardType="decimal-pad"
+              value={state.loadReading.collars}
+              onChangeText={(collars) => setReading({ collars })}
+              {...massError('collars')}
+            />
+          </>
+        ) : null}
+        {select('reps', 'import.field.reps')}
+        {select('setOrder', 'import.field.order')}
+        {select('session', 'import.field.session')}
+      </Card>
       <WizardActions ctx={ctx} state={state} onContinue={() => ctx.nav.go(ctx.nav.exercises)} blockedReason={message} />
     </WizardPage>
   );

@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import { AppText, BackControl, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, HeroImage, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -153,24 +153,26 @@ export function InvitationScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={leave} />
+      <HeroImage art="cod-de-invitatie" variant="thumb" />
       <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
       <AppText>{t('inv.intro', { trainer: name })}</AppText>
-      <AppText accessibilityRole="header">{t('inv.nothingShared')}</AppText>
-      <ToggleRow
-        label={t('inv.shareWorkouts')}
-        hint={t('inv.scope', { trainer: name })}
-        value={workouts}
-        onValueChange={setWorkouts}
-        disabled={locked}
-      />
-      <ToggleRow
-        label={t('inv.shareFood')}
-        hint={t('inv.scope', { trainer: name })}
-        value={nutrition}
-        onValueChange={setNutrition}
-        disabled={locked}
-      />
+      <Card title={t('inv.nothingShared')}>
+        <ToggleRow
+          label={t('inv.shareWorkouts')}
+          hint={t('inv.scope', { trainer: name })}
+          value={workouts}
+          onValueChange={setWorkouts}
+          disabled={locked}
+        />
+        <ToggleRow
+          label={t('inv.shareFood')}
+          hint={t('inv.scope', { trainer: name })}
+          value={nutrition}
+          onValueChange={setNutrition}
+          disabled={locked}
+        />
+      </Card>
       {acceptError ? <StatusBanner tone="error" message={acceptError} /> : null}
       <Button
         label={acceptError === t('state.unconfirmed') ? t('action.retry') : t('inv.accept')}

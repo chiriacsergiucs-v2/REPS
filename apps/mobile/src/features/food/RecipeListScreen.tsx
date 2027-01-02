@@ -6,7 +6,7 @@ import { tRecipe } from '@reps/i18n/food-recipe';
 import { foodRecipes } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { AppText, BackControl, Button, ListRow, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, ListRow, Screen } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
@@ -42,24 +42,26 @@ function Recipes({ accountId }: { accountId: AccountId }) {
         {t('food.personal.title')}
       </AppText>
       <RecipeTabs current="recipes" />
-      {load.status === 'loading' ? <LoadingLine /> : null}
-      {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
-      {load.status === 'ready' && load.value.list.length === 0 ? (
-        <AppText color="muted">{tRecipe('food.recipe.list.empty')}</AppText>
-      ) : null}
-      {load.status === 'ready'
-        ? load.value.list.map((recipe) => {
-            const summary = load.value.summaries.get(recipe.id);
-            return (
-              <ListRow
-                key={recipe.id}
-                title={recipe.name}
-                {...(summary ? { subtitle: recipeMetaText(summary) } : {})}
-                onPress={() => open(recipe.id)}
-              />
-            );
-          })
-        : null}
+      <Card>
+        {load.status === 'loading' ? <LoadingLine /> : null}
+        {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
+        {load.status === 'ready' && load.value.list.length === 0 ? (
+          <AppText color="muted">{tRecipe('food.recipe.list.empty')}</AppText>
+        ) : null}
+        {load.status === 'ready'
+          ? load.value.list.map((recipe) => {
+              const summary = load.value.summaries.get(recipe.id);
+              return (
+                <ListRow
+                  key={recipe.id}
+                  title={recipe.name}
+                  {...(summary ? { subtitle: recipeMetaText(summary) } : {})}
+                  onPress={() => open(recipe.id)}
+                />
+              );
+            })
+          : null}
+      </Card>
       <Button label={tRecipe('food.recipe.new')} onPress={() => foodRoutes.recipeBuilder()} />
     </Screen>
   );

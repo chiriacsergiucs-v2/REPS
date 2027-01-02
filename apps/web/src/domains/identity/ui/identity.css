@@ -9,6 +9,9 @@
   overflow-wrap: break-word;
 }
 .signin__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
 }
 /* The weekdays as wrapped chips. */
@@ -28,6 +31,19 @@
   background: var(--brand-tint);
   font-weight: 600;
 }
+/* Watercolor (watercolor-rules.md › Controls): the save and switch-off buttons share one width; every day is 44 px. */
+.reminders__days .checkbox {
+  min-height: 44px;
+  align-items: center;
+}
+.reminders form.card .btn-wrap {
+  display: flex;
+  width: 100%;
+}
+.reminders form.card .btn {
+  width: 100%;
+  min-height: 44px;
+}
 .signin__context,
 .signin__sent,
 .signin__legal,
@@ -36,6 +52,16 @@
 }
 .signin__error {
   color: var(--error);
+}
+/* Code step (Stitch "Intră în cont — Cod e-mail"): one white card, the code centred and spaced. */
+.signin__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.signin__code input {
+  text-align: center;
+  letter-spacing: 0.2em;
 }
 .signin__secondary {
   display: flex;
@@ -47,6 +73,7 @@
 .signin__invite,
 .signin__legal {
   display: flex;
+  justify-content: center;
 }
 @media (min-width: 600px) {
   .signin,
@@ -55,6 +82,18 @@
     max-width: calc(var(--content-width) * 5 / 9);
     margin-inline: auto;
   }
+}
+/* Watercolor consent (Stitch "Acord pentru datele de sănătate"): the title centred, the text in one card. */
+.consent-step > .screen__title {
+  text-align: center;
+}
+.consent-step__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.consent-step__body p {
+  margin: 0;
 }
 .consent-step__actions {
   display: flex;
@@ -85,11 +124,9 @@
 .account__consent > .link {
   align-self: flex-start;
 }
-.notifications > .row {
+.notifications > .card > .row {
   padding-inline: var(--space-4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-200);
+  min-height: 44px;
 }
 
 /* Accent dots (UI-173). The chosen one carries an ink ring, so it is told apart without colour; the border keeps a dot

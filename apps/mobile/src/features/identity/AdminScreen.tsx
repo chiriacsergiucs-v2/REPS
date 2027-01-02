@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { MODES, SURFACES, type Mode, type Surface } from '@reps/shared/appearance';
 import type { AccountId } from '@reps/shared/ids';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity';
-import { AppText, BackControl, ChoiceGroup, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Card, ChoiceGroup, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useAppearance } from '../../platform/appearance.tsx';
@@ -89,30 +89,36 @@ function Settings({ accountId }: { accountId: AccountId }) {
       {settings ? (
         <>
           <AppText>{t('admin.intro')}</AppText>
-          <ChoiceGroup<Mode>
-            legend={t('admin.defaultMode')}
-            value={settings.defaults.mode}
-            options={MODES.map((value) => ({ value, label: t(`appearance.mode.${value}`) }))}
-            disabled={sending}
-            onChange={(value) => void change('default_mode', value)}
-          />
-          <ChoiceGroup<Surface>
-            legend={t('admin.defaultSurface')}
-            value={settings.defaults.surface}
-            options={SURFACES.map((value) => ({ value, label: t(`appearance.surface.${value}`) }))}
-            disabled={sending}
-            onChange={(value) => void change('default_surface', value)}
-          />
-          <ChoiceGroup<'true' | 'false'>
-            legend={t('admin.glassAllowed')}
-            value={settings.defaults.glassAllowed ? 'true' : 'false'}
-            options={[
-              { value: 'true', label: t('admin.yes') },
-              { value: 'false', label: t('admin.no') },
-            ]}
-            disabled={sending}
-            onChange={(value) => void change('glass_allowed', value)}
-          />
+          <Card>
+            <ChoiceGroup<Mode>
+              legend={t('admin.defaultMode')}
+              value={settings.defaults.mode}
+              options={MODES.map((value) => ({ value, label: t(`appearance.mode.${value}`) }))}
+              disabled={sending}
+              onChange={(value) => void change('default_mode', value)}
+            />
+          </Card>
+          <Card>
+            <ChoiceGroup<Surface>
+              legend={t('admin.defaultSurface')}
+              value={settings.defaults.surface}
+              options={SURFACES.map((value) => ({ value, label: t(`appearance.surface.${value}`) }))}
+              disabled={sending}
+              onChange={(value) => void change('default_surface', value)}
+            />
+          </Card>
+          <Card>
+            <ChoiceGroup<'true' | 'false'>
+              legend={t('admin.glassAllowed')}
+              value={settings.defaults.glassAllowed ? 'true' : 'false'}
+              options={[
+                { value: 'true', label: t('admin.yes') },
+                { value: 'false', label: t('admin.no') },
+              ]}
+              disabled={sending}
+              onChange={(value) => void change('glass_allowed', value)}
+            />
+          </Card>
           {status === null ? null : (
             <StatusBanner
               tone={status === 'saved' ? 'info' : 'error'}

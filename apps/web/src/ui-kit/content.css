@@ -143,6 +143,7 @@ button.row__main {
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--card-fill, var(--raised));
+  box-shadow: var(--card-shadow);
   text-align: center;
   animation-name: dialog-in;
 }
@@ -193,6 +194,17 @@ button.row__main {
 }
 .dialog__footer > * {
   flex: 1 1 8rem;
+}
+/* ConfirmDialog stacked: one full-width button above the other, at least 44px tall (watercolor-rules, Controls). */
+.dialog__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.dialog__stack > .btn {
+  width: 100%;
+  min-height: 44px;
 }
 /* A short window (400% zoom, a phone on its side): the fixed head and footer would leave the body no room, so the whole
    dialog scrolls (WCAG 1.4.10). */

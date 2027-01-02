@@ -23,7 +23,7 @@ export function About({ controller, clientBuild, buildSha, parent, privacyPath }
     <div className="screen legal">
       <BackButton parent={parent} />
       <ScreenTitle>{t('legal.about.title')}</ScreenTitle>
-      <dl className="legal__facts">
+      <dl className="legal__facts card">
         <div className="legal__fact">
           <dt>{t('legal.about.app')}</dt>
           <dd>{t('legal.about.appName')}</dd>
@@ -33,11 +33,11 @@ export function About({ controller, clientBuild, buildSha, parent, privacyPath }
           <dd>{t('legal.about.buildValue', { build: String(clientBuild), sha: buildSha.slice(0, 12) })}</dd>
         </div>
       </dl>
-      <section className="legal__section">
+      <section className="legal__section card">
         <h2>{t('legal.about.controller')}</h2>
         <ControllerDetails controller={controller} />
       </section>
-      <section className="legal__section">
+      <section className="legal__section card">
         <h2>{t('legal.about.sources')}</h2>
         <p>{t('legal.about.sourcesFood')}</p>
         <p>{t('legal.about.sourcesExercises')}</p>

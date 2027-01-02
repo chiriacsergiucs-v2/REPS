@@ -190,6 +190,19 @@ section.strength__superset {
 .strength__plates {
   display: contents;
 }
+/* Watercolor card: a titled block of the plates dialog (watercolor-rules.md, Surfaces). */
+.strength__card {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.strength__pair .btn--icon {
+  min-width: 44px;
+  min-height: 44px;
+}
 /* A plate pair is one compact line: mass, count, remove. */
 .strength__pair {
   display: grid;
@@ -201,25 +214,46 @@ section.strength__superset {
 .strength__pair input {
   min-width: 0;
 }
+/* Watercolor Pickers: the countdown sits above two secondary pills (-15 s, +15 s) and a full-width primary stop. */
 .strength__timer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--focus);
-  border-radius: var(--radius-md);
-  background: var(--brand-tint);
+  gap: var(--space-2);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .strength__timer > p {
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
 }
 .strength__timer .btn {
+  width: 100%;
   padding-inline: var(--space-2);
   white-space: nowrap;
+}
+.strength__timer > .btn:not(.btn--primary) {
+  flex: 1 1 0;
+}
+.strength__timer > .btn--primary {
+  flex: 1 1 100%;
+}
+
+/* The reminder and rest-timer dialogs' actions as drawn: one per row, full width. */
+.strength__dialog-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+.strength__dialog-actions > .btn-wrap {
+  display: flex;
+  min-height: var(--target);
+}
+.strength__dialog-actions .btn {
+  width: 100%;
 }
 
 /* The workout's actions stay above the bottom navigation; without any, the bar takes no room. */
@@ -551,6 +585,26 @@ section.strength__superset {
   background: var(--brand-tint);
   font-weight: 700;
   white-space: nowrap;
+}
+/* Program de antrenament: one card per day (watercolor-rules, Surfaces), not rows in one list. */
+.strength .strength__days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.strength li[data-daytype] {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.strength li[data-daytype] > .row {
+  border-top: 0;
 }
 /* Program de antrenament: the day's type as a badge with a dot, always in words. */
 .strength li[data-daytype] .row__meta {

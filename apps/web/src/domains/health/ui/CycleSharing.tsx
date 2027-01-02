@@ -71,7 +71,7 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
           {tHealth('health.share.chooseOne')}
         </p>
       ) : null}
-      <div className="health__actions">
+      <div className="health__actions health__actions--stacked">
         <Button
           variant="primary"
           busy={busy}

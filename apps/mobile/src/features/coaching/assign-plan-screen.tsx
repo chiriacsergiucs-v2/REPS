@@ -107,7 +107,6 @@ function Assign({ accountId, planId }: { accountId: AccountId; planId: Uuid }) {
             <Card>
               <ChoiceGroup
                 legend={tS4('assign.client')}
-                layout="stack"
                 value={clientId}
                 options={clients.map((c) => ({ value: c.id, label: c.label }))}
                 onChange={setClientId}

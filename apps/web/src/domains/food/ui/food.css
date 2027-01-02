@@ -75,6 +75,43 @@
 .food--form {
   overflow-wrap: anywhere;
 }
+.food__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* Watercolor edit form: the fields sit in their own cards (one per group); the form itself is not a card. */
+.food--form > form.food {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Watercolor saved meals: each meal is its own card inside the list. */
+.food__saved-meals > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
 .food__section,
 .food__suggestions {
   padding: var(--card-padding);
@@ -259,6 +296,18 @@
   line-height: var(--text-caption-line);
   font-weight: var(--text-caption-weight);
 }
+/* Trainer templates (SCR-132 trainer): each template is a card, the list sets the gap between cards. */
+.food__list--cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.food__list > li.food__entry--card {
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--card-padding);
+  border-top: 0;
+}
 .food__totals {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -390,12 +439,31 @@ p > .food__energy {
 .food__compare caption {
   text-align: start;
 }
+/* Compare foods (Compară alimente drawing): the table in a card; the two choose buttons share one row. */
+.food__compare-card {
+  padding: var(--card-padding);
+}
+.food__compare-actions > .btn {
+  flex: 1 1 0;
+}
 
 /* SCR-082: one row per day; the weekday names are stored lower case. */
 .food__plan > li {
   flex-direction: column;
   align-items: flex-start;
   padding-block: var(--space-2);
+}
+/* Watercolor (watercolor-rules, Surfaces): each day is one card, cards 32px apart. */
+.food__plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.food__plan[hidden] {
+  display: none;
+}
+.food__plan > li.food__plan-day-card {
+  padding: var(--card-padding);
 }
 .food__plan-meals {
   width: 100%;
@@ -457,6 +525,21 @@ p > .food__energy {
 .food__step {
   font-size: var(--text-title-size);
   overflow-wrap: anywhere;
+}
+
+/* Kitchen mode as drawn (Watercolor): the step on its own card; the actions one per row, full width, 44 px or more. */
+.food__kitchen-step {
+  gap: var(--space-3);
+}
+.food__kitchen-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+.food__kitchen-actions > .btn-wrap,
+.food__kitchen-actions .btn-wrap > .btn {
+  display: flex;
+  width: 100%;
+  min-height: var(--target);
 }
 
 /* The representative photo of a product and its credit. */
@@ -606,6 +689,83 @@ p > .food__energy {
   flex-direction: column;
   gap: var(--space-4);
 }
+/* Watercolor card: the meal targets block of the goals screen (watercolor-rules.md, Surfaces). */
+.food__section--meal-targets {
+  padding: var(--space-6);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food__section--meal-targets > .food__section-title {
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
+}
+.food__section--meal-targets > .food__disclosure > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Weekly budget card (Watercolor, Stitch "Bugetul săptămânii"): a headline, a large tabular figure, a muted week label, and
+   a disclosure row with a chevron and a hairline above it. */
+.food__budget-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+}
+.food__budget-week {
+  color: var(--muted);
+}
+.food__budget-figure {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.food__budget-sub {
+  font-variant-numeric: tabular-nums;
+}
+.food__budget-disclosure {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--card-border);
+}
+.food__budget-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  list-style: none;
+}
+.food__budget-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.food__budget-disclosure > summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+}
+.food__budget-disclosure[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+/* Days of one card: a divider between rows, no card of their own. */
+.food__disclosure--day {
+  padding-block: var(--space-3);
+}
+.food__disclosure--day + .food__disclosure--day {
+  border-top: 1px solid var(--control-border);
+}
 
 /* The save of a long form stays in reach above the tab bar. */
 .food__submit {
@@ -708,4 +868,88 @@ p > .food__energy {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
+}
+
+/* Food day (Canonic drawing): a larger title, the date in a card, meal icons at 44 px, macros stacked, the add button full width. */
+.food--day > .screen__title,
+.food--client > .screen__title,
+.food--routine > .screen__title {
+  font-size: 2rem;
+  line-height: 2.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.food--day .food__stepper,
+.food--client .food__stepper {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food--day .food__meal .btn--icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.food--day .food__macros > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.food--day .food__add > .btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+}
+.food--day > .food__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+/* Client food day (Watercolor drawing): the entries sit in one card. */
+.food__card {
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+/* Routine list (Watercolor drawing): each edit link takes the row's full width at 44 px; the add button is a full-width pill. */
+.food--routine .food__entry > .btn {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+.food--routine > section > .btn--primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+}
+/* Watercolor (SCR-092, UI-168): the form and the saved recipe are cards; every button is full width, 44 px or more. */
+.recipe-link .card .btn-wrap {
+  display: flex;
+  width: 100%;
+}
+.recipe-link .card .btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Rețetele mele (Watercolor): the new-recipe action is the one primary pill, full width, 44 px or taller (watercolor-rules). */
+.food__new {
+  display: flex;
+  margin-top: var(--space-4);
+}
+.food__new > .btn {
+  flex: 1 1 auto;
+  min-height: var(--button-height);
+}
+
+/* Adaugă o masă (Watercolor): the add options sit in one card with their glyphs (watercolor-rules). */
+.food__add-list {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
 }

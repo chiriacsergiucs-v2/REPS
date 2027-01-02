@@ -4,7 +4,7 @@
 // from the build (platform/controller.ts, EXPO_PUBLIC_CONTROLLER_NAME), like the privacy notice; until the owner sets a
 // name it is the approved placeholder wording (D-491, D-502) (Task 799).
 import { t, type MessageKey } from '@reps/i18n';
-import { AppText, BackControl, Button, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { CONTROLLER_PLACEHOLDER } from '@reps/shared/controller';
@@ -67,11 +67,15 @@ export function ConsentStepScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={notNow} />
-      <AppText variant="title">{t('consent.title')}</AppText>
-      {TEXT.map((key) => (
-        <AppText key={key}>{t(key)}</AppText>
-      ))}
-      <AppText>{controllerLine()}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('consent.title')}
+      </AppText>
+      <Card>
+        {TEXT.map((key) => (
+          <AppText key={key}>{t(key)}</AppText>
+        ))}
+        <AppText>{controllerLine()}</AppText>
+      </Card>
       {error ? <AppText accessibilityRole="alert">{t(error)}</AppText> : null}
       <Button label={busy ? t('state.loading') : t('consent.agree')} disabled={busy} onPress={() => void agree()} />
       <Button label={t('consent.notNow')} variant="secondary" onPress={notNow} />

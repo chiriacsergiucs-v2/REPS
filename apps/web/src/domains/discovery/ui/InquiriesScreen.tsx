@@ -218,7 +218,7 @@ function Answer({ data, accountId, inquiry, reload }: CardProps): ReactElement {
           </div>
         </form>
       ) : (
-        <div ref={actions} className="discovery__actions">
+        <div ref={actions} className="discovery__actions discovery__actions--stack">
           <Button variant="primary" locked={busy} onPress={() => setAccepting(true)}>
             {tS3('discovery.inquiry.accept')}
           </Button>

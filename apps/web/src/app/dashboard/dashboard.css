@@ -7,6 +7,25 @@
   gap: var(--section-gap) var(--space-4);
 }
 
+/* Progres (Watercolor drawing; watercolor-rules, Layout): one column on every width, one card per block. The widgets keep
+   their sizes elsewhere; here the S/M/L spans are reset so no implicit second column opens. */
+.progress-hub .dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.progress-hub .dashboard-grid .widget {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+/* Panoul antrenorului (Watercolor drawing): one column, one card per widget, as on the progress hub. */
+.trainer-home .dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trainer-home .dashboard-grid .widget {
+  grid-column: auto;
+  grid-row: auto;
+}
+
 /* A widget is a card (drawing UI-004: each block of the home screen is one); what it renders brings no card of its own. */
 .widget {
   display: flex;
@@ -19,6 +38,13 @@
   background: var(--surface-200);
   box-shadow: var(--card-shadow);
   overflow-wrap: anywhere;
+}
+
+/* Watercolor widget heading: 18px, 600 (watercolor-rules, Surfaces and sections). */
+.widget > h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
 }
 
 .widget--S {
@@ -129,10 +155,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Watercolor calendar (drawing: round day chips, solid blue for a trained day). */
 .widget__day {
   display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
 }
 
 .widget__day--done {

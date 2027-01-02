@@ -121,39 +121,41 @@ export function CompareScreen(props: CompareScreenProps): ReactElement {
         <>
           <p>{tFoodMarks('food.compare.hint')}</p>
           {chosen[0] || chosen[1] ? (
-            <table className="food__compare">
-              <caption>{tFoodMarks('food.compare.per100g')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="visually-hidden">{tFoodMarks('food.compare.food')}</span>
-                  </th>
-                  {chosen.map((food, index) => (
-                    <th key={index} scope="col">
-                      {food?.name ?? tFoodMarks('food.compare.notChosen')}
-                      {food?.category ? (
-                        <>
-                          <br />
-                          <span className="food__meta">{tFoodExtras(`food.category.${food.category}`)}</span>
-                        </>
-                      ) : null}
+            <div className="card food__compare-card">
+              <table className="food__compare">
+                <caption>{tFoodMarks('food.compare.per100g')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span className="visually-hidden">{tFoodMarks('food.compare.food')}</span>
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARED_FIELDS.map((field) => (
-                  <tr key={field}>
-                    <th scope="row">{tFoodMarks(COMPARED_LABEL[field])}</th>
-                    <td>{value(chosen[0], field)}</td>
-                    <td>{value(chosen[1], field)}</td>
+                    {chosen.map((food, index) => (
+                      <th key={index} scope="col">
+                        {food?.name ?? tFoodMarks('food.compare.notChosen')}
+                        {food?.category ? (
+                          <>
+                            <br />
+                            <span className="food__meta">{tFoodExtras(`food.category.${food.category}`)}</span>
+                          </>
+                        ) : null}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {COMPARED_FIELDS.map((field) => (
+                    <tr key={field}>
+                      <th scope="row">{tFoodMarks(COMPARED_LABEL[field])}</th>
+                      <td>{value(chosen[0], field)}</td>
+                      <td>{value(chosen[1], field)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
           {fromCatalog ? <p className="food__notice">{t('food.catalog.attribution')}</p> : null}
-          <div ref={actionsRef} className="btn-group">
+          <div ref={actionsRef} className="btn-group food__compare-actions">
             <Button variant="secondary" onPress={() => setPicking(0)}>
               {tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
             </Button>

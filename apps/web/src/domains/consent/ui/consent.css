@@ -52,6 +52,10 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+.consent__actions--stacked > * {
+  flex: 1 1 100%;
+  width: 100%;
+}
 .consent__link-button {
   align-self: stretch;
 }
@@ -125,6 +129,17 @@
 }
 .consent__grant-state {
   color: var(--muted);
+}
+/* Watercolor: grant rows inside a card are divided by hairlines, not boxed (Ce partajezi, Partajare cu antrenorul). */
+.consent__grants > .consent__grant {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+  border-radius: 0;
+  background: none;
+}
+.consent__grants > .consent__grant:first-child {
+  border-top: 0;
 }
 /* In a dashboard widget the list is already inside a card. */
 .widget .consent__list {

@@ -10,7 +10,7 @@ import {
   type GoalField,
   type GoalInput,
 } from '@reps/domain-food';
-import { AppText, BackControl, Button, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -108,10 +108,12 @@ export function GoalsScreen() {
       {trainer ? (
         <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
       ) : null}
-      <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
-      {message ? <StatusBanner tone="error" message={message} /> : null}
-      {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
-      <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
+      <Card>
+        <GoalFields draft={draft} today={today} problems={problems} onChange={update} onSubmit={() => once(submit)} />
+        {message ? <StatusBanner tone="error" message={message} /> : null}
+        {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
+        <Button label={t('food.goals.save')} disabled={busy} onPress={() => once(submit)} />
+      </Card>
       {FEATURE_F_106 ? (
         <MealTargetsSection key={accountId} accountId={accountId} onDirty={(on) => mark('meal', on)} />
       ) : null}

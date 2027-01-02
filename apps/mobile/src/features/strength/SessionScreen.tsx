@@ -23,6 +23,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   ConfirmDialog,
   IconButton,
   List,
@@ -236,28 +237,30 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         </AppText>
       ) : null}
 
-      <View style={{ gap: theme.spacing.space2 }}>
-        <AppText variant="caption" color="muted">
-          {t('active.date')}
-        </AppText>
-        <Stepper
-          value={formatCivilDate(date, 'long')}
-          previousLabel={t('date.prevDay')}
-          nextLabel={t('date.nextDay')}
-          previousDisabled={busy}
-          nextDisabled={busy}
-          onPrevious={() => setDateDraft(addDays(date, -1))}
-          onNext={() => setDateDraft(addDays(date, 1))}
-        />
-        {dateDraft !== null && dateDraft !== current.sessionDate ? (
-          <Button
-            variant={editing ? 'secondary' : 'primary'}
-            label={t('action.saveChanges')}
-            disabled={busy}
-            onPress={() => void revise({ sets: current.sets.map(toRevised), sessionDate: dateDraft }, current)}
+      <Card>
+        <View style={{ gap: theme.spacing.space2 }}>
+          <AppText variant="caption" color="muted">
+            {t('active.date')}
+          </AppText>
+          <Stepper
+            value={formatCivilDate(date, 'long')}
+            previousLabel={t('date.prevDay')}
+            nextLabel={t('date.nextDay')}
+            previousDisabled={busy}
+            nextDisabled={busy}
+            onPrevious={() => setDateDraft(addDays(date, -1))}
+            onNext={() => setDateDraft(addDays(date, 1))}
           />
-        ) : null}
-      </View>
+          {dateDraft !== null && dateDraft !== current.sessionDate ? (
+            <Button
+              variant={editing ? 'secondary' : 'primary'}
+              label={t('action.saveChanges')}
+              disabled={busy}
+              onPress={() => void revise({ sets: current.sets.map(toRevised), sessionDate: dateDraft }, current)}
+            />
+          ) : null}
+        </View>
+      </Card>
 
       {conflict ? (
         <ConflictPanel

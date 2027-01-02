@@ -322,13 +322,15 @@ export function SessionScreen({
           {about ? <p className="strength__cue">{about}</p> : null}
         </div>
       </div>
-      <TextField
-        label={t('active.date')}
-        type="date"
-        value={dateDraft ?? current.sessionDate}
-        onChange={setDateDraft}
-        onBlur={() => void commitDate()}
-      />
+      <div className="card">
+        <TextField
+          label={t('active.date')}
+          type="date"
+          value={dateDraft ?? current.sessionDate}
+          onChange={setDateDraft}
+          onBlur={() => void commitDate()}
+        />
+      </div>
       {conflict ? (
         <ConflictPanel
           current={<SetList sets={conflict.current.sets} />}
@@ -356,7 +358,7 @@ export function SessionScreen({
             ) : (
               <section
                 key={block.kind === 'exercise' ? 'e-' + block.exerciseId : 'g-' + block.groupId}
-                className="strength__block"
+                className="strength__block card"
               >
                 {block.kind === 'exercise' ? (
                   <div className="strength__block-head">

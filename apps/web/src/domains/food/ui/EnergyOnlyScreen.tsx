@@ -203,7 +203,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           }}
         />
       ) : null}
-      <form className="food" noValidate onSubmit={(event) => event.preventDefault()}>
+      <form className="food card" noValidate onSubmit={(event) => event.preventDefault()}>
         <div className="food__row">
           <div
             ref={(el) => {

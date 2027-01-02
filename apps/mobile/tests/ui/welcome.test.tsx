@@ -28,7 +28,7 @@ describe('welcome route', () => {
   });
   it('shows the wordmark, the sign-in heading and a way in that opens /sign-in', async () => {
     await open();
-    expect(screen.getByText('reps.')).toBeTruthy();
+    expect(screen.getByText('Reps')).toBeTruthy();
     expect(screen.getByText('Intră în cont sau creează unul')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Intră în cont' }));
     expect(mockPush).toHaveBeenCalledWith('/sign-in');

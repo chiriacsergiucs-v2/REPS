@@ -51,7 +51,7 @@ export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: Trans
 
   return (
     <WizardPage step={5} heading={t('import.doneTitle')}>
-      <section className="card">
+      <div className="card">
         <p role="status">
           {t('import.doneSummary', {
             sets: String(result.importedCount),
@@ -65,7 +65,7 @@ export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: Trans
             <li>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</li>
           ) : null}
         </ul>
-      </section>
+      </div>
       {undo ? <UndoImport ctx={ctx} undo={undo} batchId={result.batchId} sessionIds={result.sessionIds} /> : null}
       <a className="btn btn--primary" href={ctx.nav.href(ctx.nav.workouts)}>
         <span className="btn__label">{t('import.seeWorkouts')}</span>

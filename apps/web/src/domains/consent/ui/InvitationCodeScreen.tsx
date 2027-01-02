@@ -72,12 +72,12 @@ export function InvitationCodeScreen({
   };
 
   return (
-    <div className="screen consent consent--form">
+    <div className="screen consent consent--form invite-code">
       <div className="screen-header screen-header--stacked">
-        <HeroImage art="cod-de-invitatie" variant="thumb" />
         <div className="screen-header__text">
           <ScreenTitle>{t('code.title')}</ScreenTitle>
         </div>
+        <HeroImage art="cod-de-invitatie" variant="banner" />
       </div>
       <form ref={form} className="card consent__form" noValidate onSubmit={(e) => void submit(e)}>
         <TextField

@@ -110,7 +110,8 @@ describe('the phone routine editor', () => {
 describe('the phone activity screen', () => {
   const open = async () => {
     await renderInSession(<ActivityScreen />, identity());
-    await screen.findByText(activity.kind);
+    // The row's title carries the measures after the kind.
+    await screen.findByText(new RegExp(`^${activity.kind}( · |$)`));
   };
 
   it('an unconfirmed delete says it is unconfirmed', async () => {

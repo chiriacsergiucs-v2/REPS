@@ -41,7 +41,10 @@ jest.mock('@reps/domain-identity', () => ({
 }));
 jest.mock('@reps/domain-strength', () => ({
   ...jest.requireActual('@reps/domain-strength'),
-  strengthData: { listSessions: async () => ({ ok: true, value: [] }) },
+  strengthData: {
+    listSessions: async () => ({ ok: true, value: [] }),
+    equipment: async () => ({ ok: true, value: null }),
+  },
 }));
 jest.mock('../../src/features/dashboard/views.tsx', () => {
   const { createElement } = jest.requireActual('react');
@@ -61,7 +64,7 @@ jest.mock('../../src/features/strength/WorkoutsScreen.tsx', () => ({
   WorkoutsScreen: ({ summary }: { summary: unknown }) => summary,
 }));
 
-const DAILY = ['food_today', 'add_food', 'workout_start', 'exercise_progress', 'trainer_note', 'water_today'];
+const DAILY = ['food_today', 'workout_start', 'add_food', 'exercise_progress', 'trainer_note', 'water_today'];
 const headers = () => screen.getAllByRole('header').map((h) => String(h.props.children));
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 
@@ -77,7 +80,15 @@ describe('dashboard presets on the phone', () => {
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.training') }));
     expect(headers().slice(1)).toEqual(['workout_start', 'exercise_progress', 'trainer_note']);
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.progress') }));
-    expect(headers().slice(1)).toEqual(['workout_calendar', 'exercise_progress', 'workout_start']);
+    expect(headers().slice(1)).toEqual([
+      'workout_calendar',
+      'exercise_progress',
+      'water_today',
+      'food_today',
+      'goals_summary',
+      'workout_start',
+      'trainer_note',
+    ]);
     await fireEvent.press(screen.getByRole('button', { name: tWidgets('dashboard.preset.daily') }));
     expect(headers().slice(1)).toEqual(DAILY);
   });
@@ -95,7 +106,11 @@ describe('dashboard presets on the phone', () => {
         'workout_calendar',
         'exercise_progress',
         'estimated_1rm',
+        'water_today',
+        t('journal.food.heading'),
+        'goals_summary',
         'workout_start',
+        'trainer_note',
       ]),
     );
     expect(await screen.findByText(tWidgets('widgets.oneRm.unset'))).toBeTruthy();

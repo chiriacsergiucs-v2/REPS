@@ -14,6 +14,8 @@ export type ListRowProps = {
   subtitle?: string;
   /** A glyph in a tinted circle before the text. */
   icon?: IconName;
+  /** The colour of the icon and its circle; `brand` (blue) when absent. */
+  iconTone?: 'brand' | 'fresh' | 'accent';
   /** A pressable row when set. */
   onPress?: () => void;
   /** A held press on a pressable row; give the same action a visible control too (QG-16). */
@@ -26,7 +28,7 @@ export type ListRowProps = {
  * A card row with a title, an optional second line and an optional trailing element. A pressable row is named by both
  * lines; the trailing element sits beside the pressable area, so a screen reader reaches it on its own.
  */
-export function ListRow({ title, subtitle, icon, onPress, onLongPress, trailing }: ListRowProps) {
+export function ListRow({ title, subtitle, icon, iconTone = 'brand', onPress, onLongPress, trailing }: ListRowProps) {
   const theme = useTheme();
   // A row of a List shares the list's card.
   const Frame = useInList() ? View : Surface;
@@ -50,11 +52,11 @@ export function ListRow({ title, subtitle, icon, onPress, onLongPress, trailing 
           bottom: 0,
           left: 0,
           borderRadius: 20,
-          backgroundColor: theme.colors.brand,
+          backgroundColor: theme.colors[iconTone],
           opacity: 0.14,
         }}
       />
-      <Icon name={icon} color={theme.colors.ink} />
+      <Icon name={icon} color={theme.colors[iconTone]} />
     </View>
   ) : null;
   const style = {

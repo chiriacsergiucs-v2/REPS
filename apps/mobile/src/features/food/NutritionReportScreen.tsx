@@ -17,7 +17,9 @@ import { addDays, type CivilDate } from '@reps/shared/time';
 import { useState } from 'react';
 import { printHtml } from '../../platform/print.ts';
 import { averageText, MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
-import { AppText, BackControl, Button, Card, Screen, Surface, useAnnounce, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Chip, Screen, useAnnounce, useTheme } from '@reps/ui-native';
+import { View } from 'react-native';
+import { dayCountText, periodLines } from '@reps/app-core/food-range';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
@@ -85,40 +87,52 @@ function Report({ today }: { today: CivilDate }) {
 function Preview({ report }: { report: NutritionReport }) {
   const theme = useTheme();
   const averages = dailyMacroAverages(report.days);
-  const card = { gap: theme.spacing.space1, padding: theme.spacing.space4 };
+  const period = periodLines(report);
+  const row = {
+    gap: theme.spacing.space1,
+    paddingVertical: theme.spacing.space2,
+    borderBottomWidth: 1,
+    borderColor: theme.colors.cardBorder,
+  };
   return (
     <>
       <AppText>{rangeText(report.from, report.to)}</AppText>
-      <AppText accessibilityRole="header">{t('food.report.daysHeading')}</AppText>
-      {report.days.map((day) => (
-        <Surface key={day.journalDate} style={card}>
-          <AppText accessibilityRole="header">{formatCivilDate(day.journalDate, 'short')}</AppText>
-          <AppText variant="caption" color="muted">
-            {t('food.report.col.energy')}
-          </AppText>
-          {day.energy.map((line) => (
-            <AppText key={line.unit}>
-              {t('food.report.energyCell', {
-                value: formatEnergy(line.totalUnrounded),
-                unit: t(UNIT_KEY[line.unit]),
-              })}
+      <Card title={t('food.report.daysHeading')} action={<Chip text={dayCountText(report.days.length)} />}>
+        {report.days.map((day) => (
+          <View key={day.journalDate} style={row}>
+            <AppText accessibilityRole="header">{formatCivilDate(day.journalDate, 'short')}</AppText>
+            <AppText variant="caption" color="muted">
+              {t('food.report.col.energy')}
             </AppText>
-          ))}
-          {MACRO_ORDER.map((macro) => (
-            <AppText key={macro}>{[t(MACRO_COL[macro]), macroText(day, macro)].join(': ')}</AppText>
-          ))}
-        </Surface>
-      ))}
-      <Surface style={card}>
+            {day.energy.map((line) => (
+              <AppText key={line.unit}>
+                {t('food.report.energyCell', {
+                  value: formatEnergy(line.totalUnrounded),
+                  unit: t(UNIT_KEY[line.unit]),
+                })}
+              </AppText>
+            ))}
+            {MACRO_ORDER.map((macro) => (
+              <AppText key={macro}>{[t(MACRO_COL[macro]), macroText(day, macro)].join(': ')}</AppText>
+            ))}
+          </View>
+        ))}
         <AppText accessibilityRole="header">{t('food.report.average')}</AppText>
         <AppText>
           {MACRO_ORDER.map((macro) => [t(MACRO_COL[macro]), averageText(averages, macro)].join(': ')).join(' · ')}
         </AppText>
-      </Surface>
-      {report.nutrients.length > 0 ? (
+      </Card>
+      {report.nutrients.length > 0 || period.length > 0 ? (
         <Card title={t('food.report.nutrientsHeading')}>
+          {period.map((line) => (
+            <View key={line.label} style={row}>
+              <AppText>{[line.label, line.value].join(': ')}</AppText>
+            </View>
+          ))}
           {report.nutrients.map((n) => (
-            <AppText key={n.nutrient}>{nutrientText(n)}</AppText>
+            <View key={n.nutrient} style={row}>
+              <AppText>{nutrientText(n)}</AppText>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -139,7 +153,7 @@ function PrintButton({ report }: { report: NutritionReport }) {
   };
   return (
     <>
-      <Button variant="secondary" label={t('food.report.print')} disabled={busy} onPress={() => void print()} />
+      <Button label={t('food.report.print')} disabled={busy} onPress={() => void print()} />
       {failed ? (
         <AppText color="muted" accessibilityRole="alert">
           {t('error.generic')}

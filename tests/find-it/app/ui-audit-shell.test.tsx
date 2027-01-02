@@ -42,7 +42,7 @@ describe.each(WIDTHS)('tabs of child routes at %i px', (width) => {
   test.each([
     ['/istoric', () => t('nav.journal')],
     ['/saptamana', () => t('nav.journal')],
-    ['/invitatie', () => t('nav.connections')],
+    ['/invitatie', () => t('nav.account')],
     ['/partajare', () => t('nav.food')],
     ['/cont', () => t('nav.account')],
     ['/setari/notificari', () => t('nav.account')],

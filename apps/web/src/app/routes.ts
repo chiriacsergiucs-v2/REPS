@@ -40,15 +40,15 @@ export const PATHS = {
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
 
-/** Primary navigation (navigation.md §1): four destinations, each mounted only when its feature is enabled. */
+/** Primary navigation (navigation.md §1): four destinations, each mounted only when its feature is enabled. Conexiuni
+ * is reached from the account screen, behind the profile button. */
 export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   ...(__FEATURE_F_017__ || __FEATURE_F_018__
-    ? [{ to: PATHS.journal, labelKey: 'nav.journal', icon: 'notebook' } as const]
+    ? [{ to: PATHS.journal, labelKey: 'nav.journal', icon: 'home' } as const]
     : []),
-  ...(__FEATURE_F_017__ ? [{ to: '/mancare', labelKey: 'nav.food', icon: 'bowl' } as const] : []),
+  ...(__FEATURE_F_017__ ? [{ to: '/mancare', labelKey: 'nav.food', icon: 'utensils' } as const] : []),
   ...(__FEATURE_F_018__ ? [{ to: '/antrenamente', labelKey: 'nav.workouts', icon: 'dumbbell' } as const] : []),
   ...(__FEATURE_F_018__ ? [{ to: PATHS.progress, labelKey: 'nav.progress', icon: 'chart' } as const] : []),
-  ...(__FEATURE_F_020__ ? [{ to: '/conexiuni', labelKey: 'nav.connections', icon: 'people' } as const] : []),
 ];
 
 /** Screens reached from a tab whose path does not sit under it: the tab they keep current. */

@@ -222,12 +222,14 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
   test('UIJ-12 T-194 F-090 trainer read path: client row → sessions → "Data trecută" → the food day with no total', async () => {
     const world = trainerWorld();
     const { user } = renderTrainer(world, { route: '/', width });
+    await user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await user.click(await screen.findByRole('link', { name: new RegExp(LABEL) }));
     await waitFor(() => expect(appPath()).toBe(href(clientRoute(world))));
     await user.click(await screen.findByRole('link', { name: /8 dec\./ }));
     expect(await screen.findByText(`${t('trainer.previousSession', { date: '7 dec.' })} 30 kg × 8`)).toBeTruthy();
     // SCR-044 has no Back control; the person returns through the navigation and the client row.
+    await user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await user.click(screen.getByRole('link', { name: t('nav.connections') }));
     await user.click(await screen.findByRole('link', { name: new RegExp(LABEL) }));
     await user.click(await screen.findByRole('link', { name: t('client.foodToday') }));
@@ -260,6 +262,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     if (!finished.ok) throw new Error('the finished session is not stored');
     world.reads.sessions.splice(0, world.reads.sessions.length, finished.value);
     const second = renderTrainer(world, { route: '/', width });
+    await second.user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await second.user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await second.user.click(await screen.findByRole('link', { name: new RegExp(LABEL) }));
     await second.user.click(await screen.findByRole('link', { name: /8 dec\./ }));
@@ -370,6 +373,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
 
     // Ana's phone: SCR-033 "Revocă", then SCR-034 "Revocă". The request is sent; the server has not answered yet.
     const first = renderApp({ route: '/', width, account: ANA, data: { consent: ana.consent } });
+    await first.user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await first.user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await first.user.click(await screen.findByRole('link', { name: new RegExp(ALEX.name) }));
     const workouts = await screen.findByRole('group', { name: t('sharing.workouts') });
@@ -383,6 +387,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
 
     // Alex's phone: SCR-044 is open on the 8 Dec session while the revocation is still pending.
     const second = renderTrainer(world, { route: '/', width });
+    await second.user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await second.user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await second.user.click(await screen.findByRole('link', { name: new RegExp(LABEL) }));
     await waitFor(() => expect(appPath()).toBe(href(clientRoute(world))));
@@ -399,6 +404,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
 
     // Ana's phone again: the confirmed state reads "Nepartajat".
     const third = renderApp({ route: '/', width, account: ANA, data: { consent: ana.consent } });
+    await third.user.click(await screen.findByRole('link', { name: t('nav.account') }));
     await third.user.click(await screen.findByRole('link', { name: t('nav.connections') }));
     await third.user.click(await screen.findByRole('link', { name: new RegExp(ALEX.name) }));
     const row = await screen.findByRole('group', { name: t('sharing.workouts') });

@@ -126,15 +126,13 @@ describe('FoodDayScreen', () => {
     expect(onDate.mock.calls[0]?.[0] < TODAY).toBe(true);
     expect(onDate.mock.calls[1]?.[0] > TODAY).toBe(true);
   });
-  it('opens the add, energy-only and goals screens and an entry', async () => {
+  it('opens Add Food and goals screens and an entry', async () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: t('journal.addFood') }));
-    await fireEvent.press(screen.getByRole('button', { name: t('food.add.label') }));
-    await fireEvent.press(screen.getByRole('button', { name: t('journal.addFood') }));
-    await fireEvent.press(screen.getByRole('button', { name: t('food.add.energyOnly') }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/food/search', params: { date: TODAY } });
     await fireEvent.press(screen.getByRole('button', { name: t('food.goals.link') }));
     await fireEvent.press(screen.getByRole('button', { name: /^Iaurt, / }));
-    expect(mockRouter.push).toHaveBeenCalledTimes(4);
+    expect(mockRouter.push).toHaveBeenCalledTimes(3);
   });
 
   describe('delete and undo', () => {

@@ -41,6 +41,8 @@ const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
 jest.mock('@reps/domain-transfer', () => ({
   ...jest.requireActual('@reps/domain-transfer'),
   transferData: new Proxy({}, { get: (_t, name: string) => (mockTransfer[name] ??= jest.fn(mockOffline)) }),
+  // Step 1 lists past imports under the form; none here, so its own retry is not drawn.
+  importHistory: { listImports: async () => ({ ok: true, value: [] }) },
   activityData: new Proxy({}, { get: (_t, name: string) => (mockActivity[name] ??= jest.fn(mockOffline)) }),
 }));
 

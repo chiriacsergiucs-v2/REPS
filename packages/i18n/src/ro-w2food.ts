@@ -25,6 +25,7 @@ export const roW2Food = {
   'food.story.field.protein': 'Proteine',
   'food.story.field.fat': 'Grăsimi',
   'food.story.format': '4:5 • HD',
+  'food.story.previewTitle': 'Previzualizare imagine',
   'food.story.share': 'Distribuie',
   'food.story.download': 'Descarcă imaginea',
   'food.story.downloaded': 'Imaginea a fost descărcată.',

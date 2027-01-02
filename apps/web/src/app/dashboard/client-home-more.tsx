@@ -2,6 +2,9 @@
 // (`widgets-more.tsx`) and copy (`ro-widgets.ts`), loaded by the client home after first paint so the start bundle does
 // not grow (D-481). A disabled feature has no entry, so its code stays out of the build (T-201).
 import type { ReactNode } from 'react';
+import { t } from '@reps/i18n';
+import type { PresetId } from '@reps/shared/dashboard-presets';
+import { FOOD_TODAY } from './specs.ts';
 import type { WidgetPlacement, WidgetRegistry, WidgetSpec } from '@reps/shared/dashboard';
 import { tWidgets, type WidgetsKey } from '@reps/i18n/widgets';
 import type { WidgetView, WidgetViews } from './DashboardGrid.tsx';
@@ -29,6 +32,7 @@ import {
   Estimated1RM,
   ExerciseChooser,
   ExerciseReminders,
+  FoodRow,
   LatestOneRM,
   NutrientsVsTargets,
   PlateShortcut,
@@ -165,9 +169,21 @@ const ENTRIES: readonly Entry[] = [
 ];
 
 /** The views of a fixed layout: the 1RM widget without a chosen exercise takes the most recently trained one. */
-export const presetViews = (): WidgetViews => {
+export const presetViews = (preset: PresetId): WidgetViews => {
   const oneRm = MORE_VIEWS[ESTIMATED_1RM.type];
-  return oneRm ? { ...MORE_VIEWS, [ESTIMATED_1RM.type]: { ...oneRm, render: () => <LatestOneRM /> } } : MORE_VIEWS;
+  const views = oneRm
+    ? { ...MORE_VIEWS, [ESTIMATED_1RM.type]: { ...oneRm, render: () => <LatestOneRM /> } }
+    : MORE_VIEWS;
+  if (preset !== 'progress') return views;
+  // Progress Hub draws food as one row and the trainer's note with its text.
+  const note = MORE_VIEWS[TRAINER_NOTE.type];
+  return {
+    ...views,
+    ...(__FEATURE_F_017__
+      ? { [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodRow /> } }
+      : {}),
+    ...(note ? { [TRAINER_NOTE.type]: { ...note, render: () => <RecentTrainerNotes /> } } : {}),
+  };
 };
 
 /** Every additional type this app knows, so a stored widget of a disabled feature is reported as such. */

@@ -102,9 +102,9 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
             ];
             const unlinked = !current || current.kind === 'unlinked';
             return (
-              <li key={label}>
+              <li key={label} className="card">
                 {/* The group sits inside the list item so the list keeps its listitem children (axe `list`, G-110). */}
-                <div className="card import__label" role="group" aria-label={label}>
+                <div className="import__label" role="group" aria-label={label}>
                   <h3>{label}</h3>
                   <p>{pluralText(t('import.exRows', { n: String(count) }), count)}</p>
                   <ChoiceGroup<Choice>

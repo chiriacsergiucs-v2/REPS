@@ -11,8 +11,9 @@ import {
   Button,
   EmptyState,
   HeroImage,
+  Icon,
   IconListRow,
-  ListRow,
+  type IconName,
   LoadingState,
   StatusTag,
   useDocumentTitle,
@@ -31,6 +32,14 @@ import type { FinishStatusParts } from './finish-status.tsx';
 import { inputText, Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import { useStartWorkout } from './useStartWorkout.ts';
 import './strength.css';
+
+/** The tones of the link circles and duration pills, in the drawn order. */
+const PILLS = [
+  'workouts__pill',
+  'workouts__pill workouts__pill--fresh',
+  'workouts__pill workouts__pill--accent',
+] as const;
+type PageLink = { to: string; title: string; icon: IconName; tone?: 'brand' | 'fresh' | 'accent' };
 
 const PAGE = 10;
 
@@ -177,9 +186,22 @@ export function WorkoutsScreen({
   };
 
   const live = typeof draft === 'object' ? draft : null;
+  // The drawn links; the others follow the history.
+  const drawnLinks: (PageLink | null)[] = [
+    nav.calendar
+      ? { to: nav.href(nav.calendar()), title: t('workouts.calendar'), icon: 'calendar', tone: 'brand' }
+      : null,
+    places ? { ...places, icon: 'dumbbell', tone: 'fresh' } : null,
+    schedule ? { ...schedule, icon: 'notebook', tone: 'accent' } : null,
+    { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link'), icon: 'chart', tone: 'brand' },
+  ];
+  const otherLinks: (PageLink | null)[] = [
+    routines ? { ...routines, icon: 'list' } : null,
+    nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export'), icon: 'download' } : null,
+  ];
   return (
     <section className="strength">
-      <div className="card">
+      <div className="card workouts__hero">
         <HeroImage art="antrenamente" variant="thumb" />
         <h1 tabIndex={-1} className="screen__title">
           {t('workouts.title')}
@@ -216,6 +238,86 @@ export function WorkoutsScreen({
         </div>
       ) : null}
       <Problem text={message} />
+      <nav aria-label={t('workouts.links')}>
+        <ul className="list">
+          {drawnLinks.map((link) =>
+            link ? (
+              <li key={link.to}>
+                <IconListRow
+                  icon={link.icon}
+                  {...(link.tone === undefined ? {} : { iconTone: link.tone })}
+                  label={link.title}
+                  to={link.to}
+                />
+              </li>
+            ) : null,
+          )}
+        </ul>
+      </nav>
+      <section className="workouts__history" aria-labelledby="workouts-history">
+        <h2 id="workouts-history" className="card__title" ref={historyRef} tabIndex={-1}>
+          {t('workouts.history')}
+        </h2>
+        {sessions === 'loading' ? <LoadingState rows={3} /> : null}
+        {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadHistory()} /> : null}
+        {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
+        {Array.isArray(sessions) && sessions.length > 0 ? (
+          <ul className="workouts__sessions">
+            {sessions.slice(0, shown).map((s, index) => {
+              const when = [
+                s.routineName ? dayTitle(s.sessionDate, today) : null,
+                s.durationSeconds ? formatTime(s.confirmedAt, ctx.zone) : null,
+              ]
+                .filter(Boolean)
+                .join(', ');
+              const duration = durationText(s.durationSeconds);
+              const detail = [sessionExerciseNames(s.sets), topLoad(s)].filter(Boolean).join(' · ');
+              return (
+                <li key={s.id}>
+                  <a className="workouts__session" href={nav.href(nav.session(s.id))}>
+                    <span className="workouts__session-head">
+                      <span className="row__title">{s.routineName ?? dayTitle(s.sessionDate, today)}</span>{' '}
+                      {duration ? <span className={PILLS[index % PILLS.length]}>{duration}</span> : null}
+                    </span>{' '}
+                    {when ? <span className="row__meta">{when}</span> : null}{' '}
+                    <span className="workouts__counts">
+                      <span>
+                        <Icon name="dumbbell" />
+                        {exercisesText(s.sets)}
+                      </span>{' '}
+                      <span>
+                        <Icon name="history" />
+                        {setsText(s.sets.length)}
+                      </span>
+                    </span>{' '}
+                    {detail ? <span className="row__meta">{detail}</span> : null}{' '}
+                    {unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : null}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {moreFailed ? <p role="alert">{t('error.generic')}</p> : null}
+        {Array.isArray(sessions) && sessions.length > shown ? (
+          <div className="btn-group btn-group--stack">
+            <Button variant="secondary" onPress={() => void showMore()}>
+              {moreFailed ? t('action.retry') : t('workouts.loadMore')}
+            </Button>
+          </div>
+        ) : null}
+      </section>
+      {otherLinks.some(Boolean) ? (
+        <ul className="list">
+          {otherLinks.map((link) =>
+            link ? (
+              <li key={link.to}>
+                <IconListRow icon={link.icon} label={link.title} to={link.to} />
+              </li>
+            ) : null,
+          )}
+        </ul>
+      ) : null}
       {nav.importPath && offerShown && Array.isArray(sessions) && sessions.length > 0 ? (
         <div className="strength__card">
           <p>{t('workouts.importOffer')}</p>
@@ -236,68 +338,6 @@ export function WorkoutsScreen({
           </div>
         </div>
       ) : null}
-      <nav className="card" aria-label={t('workouts.links')}>
-        <ul className="list">
-          {[
-            nav.calendar
-              ? { to: nav.href(nav.calendar()), title: t('workouts.calendar'), icon: 'calendar' as const }
-              : null,
-            routines ? { ...routines, icon: 'list' as const } : null,
-            places ? { ...places, icon: 'dumbbell' as const } : null,
-            schedule ? { ...schedule, icon: 'notebook' as const } : null,
-            nav.exportPath
-              ? { to: nav.href(nav.exportPath), title: t('workouts.export'), icon: 'download' as const }
-              : null,
-            { to: nav.href(`${nav.workouts}/activitate`), title: tActivity('activity.link'), icon: 'chart' as const },
-          ].map((link) =>
-            link ? (
-              <li key={link.to}>
-                <IconListRow icon={link.icon} label={link.title} to={link.to} />
-              </li>
-            ) : null,
-          )}
-        </ul>
-      </nav>
-      <section className="card" aria-labelledby="workouts-history">
-        <h2 id="workouts-history" className="card__title" ref={historyRef} tabIndex={-1}>
-          {t('workouts.history')}
-        </h2>
-        {sessions === 'loading' ? <LoadingState rows={3} /> : null}
-        {sessions === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => void reloadHistory()} /> : null}
-        {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
-        {Array.isArray(sessions) && sessions.length > 0 ? (
-          <ul className="list">
-            {sessions.slice(0, shown).map((s) => (
-              <li key={s.id}>
-                <ListRow
-                  to={nav.href(nav.session(s.id))}
-                  title={s.routineName ?? dayTitle(s.sessionDate, today)}
-                  meta={[
-                    s.routineName ? dayTitle(s.sessionDate, today) : null,
-                    s.durationSeconds ? formatTime(s.confirmedAt, ctx.zone) : null,
-                    sessionExerciseNames(s.sets),
-                    exercisesText(s.sets),
-                    setsText(s.sets.length),
-                    durationText(s.durationSeconds),
-                    topLoad(s),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {moreFailed ? <p role="alert">{t('error.generic')}</p> : null}
-        {Array.isArray(sessions) && sessions.length > shown ? (
-          <div className="btn-group btn-group--stack">
-            <Button variant="secondary" onPress={() => void showMore()}>
-              {moreFailed ? t('action.retry') : t('workouts.loadMore')}
-            </Button>
-          </div>
-        ) : null}
-      </section>
       {summary}
       <ResumeOrDiscardDialog
         open={starter.conflict !== null}

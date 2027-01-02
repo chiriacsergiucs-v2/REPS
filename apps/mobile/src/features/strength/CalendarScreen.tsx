@@ -9,18 +9,17 @@ import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import {
   AppText,
   BackControl,
-  CHECK_MARK,
   DOT_MARK,
   List,
   ListRow,
   MIN_TARGET,
-  Surface,
   Screen,
   StatusBanner,
   Stepper,
   useAnnounce,
   useTheme,
   HeroImage,
+  Surface,
 } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -117,13 +116,15 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           <AppText color="muted">{t('calendar.subtitle')}</AppText>
         </View>
       </View>
-      <Stepper
-        value={formatMonth(month)}
-        previousLabel={t('date.prevMonth')}
-        nextLabel={t('date.nextMonth')}
-        onPrevious={() => strengthRoutes.setMonth(addMonths(month, -1))}
-        onNext={() => strengthRoutes.setMonth(addMonths(month, 1))}
-      />
+      <Surface style={{ padding: theme.spacing.space2 }}>
+        <Stepper
+          value={formatMonth(month)}
+          previousLabel={t('date.prevMonth')}
+          nextLabel={t('date.nextMonth')}
+          onPrevious={() => strengthRoutes.setMonth(addMonths(month, -1))}
+          onNext={() => strengthRoutes.setMonth(addMonths(month, 1))}
+        />
+      </Surface>
       {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
         <RetryBlock
@@ -136,7 +137,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (
-        <Surface style={{ padding: theme.spacing.space4 }}>
+        <Surface style={{ padding: theme.spacing.space2 }}>
           <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
             <View style={{ flexDirection: 'row' }}>
               {WEEKDAYS.map((w) => (
@@ -169,23 +170,18 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                         minHeight: MIN_TARGET,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        borderRadius: theme.radius.md,
-                        borderWidth: date === today || chosen === date ? 2 : 0,
+                        borderRadius: theme.radius.pill,
+                        borderWidth: date === today && chosen !== date ? 2 : 0,
                         borderColor: theme.colors.focus,
-                        backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
+                        backgroundColor: chosen === date ? theme.colors.brand : 'transparent',
                         opacity: pressed ? 0.8 : 1,
                       })}
                     >
-                      <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                      <AppText color={chosen === date ? 'brandInk' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
                       {/* The dot marks a day with a workout without colour; the count is in the name. */}
                       {n > 0 ? (
-                        <AppText variant="caption" color="focus">
+                        <AppText variant="caption" color={chosen === date ? 'brandInk' : 'focus'}>
                           {DOT_MARK}
-                        </AppText>
-                      ) : null}
-                      {chosen === date ? (
-                        <AppText variant="caption" color="focus">
-                          {CHECK_MARK}
                         </AppText>
                       ) : null}
                     </Pressable>
@@ -199,7 +195,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
       {chosen ? (
         <View style={{ gap: theme.spacing.space2 }}>
-          <AppText variant="body" accessibilityRole="header">
+          <AppText accessibilityRole="header" size={18}>
             {sessions.status === 'ready' && sessions.value.length > 0
               ? pluralText(
                   t('calendar.dayCount', { date: formatCivilDate(chosen, 'long'), n: String(sessions.value.length) }),
@@ -212,27 +208,25 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           {sessions.status === 'ready' && sessions.value.length === 0 ? (
             <AppText>{t('calendar.noLogged')}</AppText>
           ) : null}
-          <Surface style={{ padding: theme.spacing.space4 }}>
-            <List>
-              {sessions.status === 'ready'
-                ? sessions.value.map((s) => (
-                    <ListRow
-                      icon="dumbbell"
-                      key={s.id}
-                      title={s.routineName ?? sessionExerciseNames(s.sets)}
-                      subtitle={[
-                        s.routineName ? sessionExerciseNames(s.sets) : null,
-                        exercisesText(s.sets),
-                        setsText(s.sets.length),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                      onPress={() => strengthRoutes.session(s.id)}
-                    />
-                  ))
-                : null}
-            </List>
-          </Surface>
+          <List>
+            {sessions.status === 'ready'
+              ? sessions.value.map((s) => (
+                  <ListRow
+                    icon="dumbbell"
+                    key={s.id}
+                    title={s.routineName ?? sessionExerciseNames(s.sets)}
+                    subtitle={[
+                      s.routineName ? sessionExerciseNames(s.sets) : null,
+                      exercisesText(s.sets),
+                      setsText(s.sets.length),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    onPress={() => strengthRoutes.session(s.id)}
+                  />
+                ))
+              : null}
+          </List>
         </View>
       ) : null}
     </Screen>

@@ -119,7 +119,7 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
     });
   };
   return (
-    <section aria-label={t('import.resume.title')} className="import__resume">
+    <section aria-label={t('import.resume.title')} className="card import__resume">
       <p role="status">{t('import.resume.title')}</p>
       <p>{t('import.resume.file', { name: draft.file.name })}</p>
       <Button variant="primary" onPress={resume}>

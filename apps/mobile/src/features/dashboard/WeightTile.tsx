@@ -6,6 +6,7 @@ import { formatDecimal } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import type { AccountId } from '@reps/shared/ids';
 import { StatTile } from '@reps/ui-native';
+import { View } from 'react-native';
 import { useCallback } from 'react';
 import { useLoad } from '../useLoad.ts';
 
@@ -16,11 +17,13 @@ export function WeightTile({ accountId }: { accountId: AccountId }) {
   if (!shown) return null;
   const trend = weightTileTrend(shown.latest.weightKg, shown.previous);
   return (
-    <StatTile
-      label={tS1('today.weight')}
-      value={formatDecimal(shown.latest.weightKg)}
-      unit={tS1('today.weight.unit')}
-      {...(trend ? { trend } : {})}
-    />
+    <View style={{ flexGrow: 1, flexBasis: 140 }}>
+      <StatTile
+        label={tS1('today.weight')}
+        value={formatDecimal(shown.latest.weightKg)}
+        unit={tS1('today.weight.unit')}
+        {...(trend ? { trend } : {})}
+      />
+    </View>
   );
 }

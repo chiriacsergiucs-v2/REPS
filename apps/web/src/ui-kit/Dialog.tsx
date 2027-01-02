@@ -190,11 +190,11 @@ export function DiscardConfirm(props: {
       initialFocus={keepRef}
       footer={
         <>
-          <button ref={keepRef} type="button" className="btn btn--secondary" onClick={props.onKeep}>
-            <span className="btn__label">{t('dialog.discard.keep')}</span>
-          </button>
           <button type="button" className="btn btn--danger" onClick={props.onDiscard}>
             <span className="btn__label">{t('dialog.discard.confirm')}</span>
+          </button>
+          <button ref={keepRef} type="button" className="btn btn--secondary" onClick={props.onKeep}>
+            <span className="btn__label">{t('dialog.discard.keep')}</span>
           </button>
         </>
       }

@@ -23,8 +23,6 @@ import {
   AppText,
   BottomSheet,
   Button,
-  Card,
-  HeroImage,
   IconButton,
   List,
   ListRow,
@@ -257,30 +255,22 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
 
   const day = load.kind === 'ready' ? load.day : null;
   const addWays = [
-    ...(FEATURE_F_005 && FEATURE_F_014
-      ? [{ label: t('food.catalog.search.open'), open: () => foodRoutes.search(shown) }]
-      : []),
-    ...(FEATURE_F_015 && FEATURE_F_005 && FEATURE_F_014
-      ? [{ label: t('food.scan.open'), open: () => foodRoutes.scan(shown) }]
-      : []),
     { label: t('food.add.label'), open: () => foodRoutes.addLabel(shown) },
     { label: t('food.add.energyOnly'), open: () => foodRoutes.addEnergy(shown) },
   ];
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
-      <HeroImage art="mancare" variant="thumb" />
-      <AppText color="muted">{t('food.day.eyebrow')}</AppText>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
-      {day ? (
-        <Card>
-          <DayTotalsLines totals={day.totals} />
-          <GoalLines goals={goals} date={shown} totals={day.totals} />
-        </Card>
-      ) : null}
+      {day ? <DayTotalsLines totals={day.totals} /> : null}
+      {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
-      <Button icon="plus" label={t('journal.addFood')} onPress={() => setAdding(true)} />
+      <Button
+        icon="plus"
+        label={t('journal.addFood')}
+        onPress={() => (FEATURE_F_005 && FEATURE_F_014 ? foodRoutes.search(shown) : setAdding(true))}
+      />
       <BottomSheet
         open={adding}
         title={t('journal.addFood')}
@@ -316,14 +306,6 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
               <View style={{ flex: 1 }}>
                 <AppText accessibilityRole="header">{slot.label}</AppText>
               </View>
-              {FEATURE_F_005 && FEATURE_F_014 ? (
-                <IconButton
-                  icon="search"
-                  variant="plain"
-                  label={t('food.catalog.search.forMeal', { slot: slot.label })}
-                  onPress={() => foodRoutes.search(shown, slot.id)}
-                />
-              ) : null}
               {FEATURE_F_015 && FEATURE_F_005 && FEATURE_F_014 ? (
                 <IconButton
                   icon="barcode"
@@ -336,7 +318,11 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
                 icon="plus"
                 variant="plain"
                 label={tSlot('food.entry.slot.add', { slot: slot.label })}
-                onPress={() => foodRoutes.addLabel(shown, slot.id)}
+                onPress={() =>
+                  FEATURE_F_005 && FEATURE_F_014
+                    ? foodRoutes.search(shown, slot.id)
+                    : foodRoutes.addLabel(shown, slot.id)
+                }
               />
             </View>
           ))}

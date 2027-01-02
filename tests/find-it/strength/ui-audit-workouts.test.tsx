@@ -121,21 +121,21 @@ describe.each(WIDTHS)('active workout at %i px', (width) => {
   });
 });
 
-describe.each(WIDTHS)('activity sheet at %i px', (width) => {
+describe.each(WIDTHS)('activity form at %i px', (width) => {
   const open = async () => {
     const view = renderStrength({ route: '/antrenamente/activitate', width, strength: fakeStrength() });
     await view.user.click(await screen.findByRole('button', { name: tActivity('activity.add') }));
-    const sheet = await screen.findByRole('dialog', { name: tActivity('activity.form.newTitle') });
+    const sheet = await screen.findByRole('form', { name: tActivity('activity.form.newTitle') });
     return { ...view, sheet };
   };
 
-  test('the type takes the focus, the date closes the form and one button is solid', async () => {
+  test('the type takes the focus, the date opens the form and one button is solid', async () => {
     const { sheet } = await open();
     const kind = within(sheet).getByRole('textbox', { name: tActivity('activity.field.kind') });
     await waitFor(() => expect(document.activeElement).toBe(kind));
     const note = within(sheet).getByRole('textbox', { name: tActivity('activity.field.note') });
     const date = within(sheet).getByLabelText(tActivity('activity.field.date'));
-    expect(note.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(date.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const add = screen.getByRole('button', { name: tActivity('activity.add') });
     expect(add.className).toContain('btn--secondary');
   });
@@ -143,10 +143,10 @@ describe.each(WIDTHS)('activity sheet at %i px', (width) => {
   test('closing with input typed asks first; without input it just closes', async () => {
     const { user, sheet } = await open();
     await user.type(within(sheet).getByRole('textbox', { name: tActivity('activity.field.kind') }), 'Mers');
-    await user.click(within(sheet).getByRole('button', { name: t('action.close') }));
+    await user.click(within(sheet).getByRole('button', { name: t('action.cancel') }));
     const question = await screen.findByRole('alertdialog');
     expect(question).toBeTruthy();
-    expect(screen.getByRole('dialog', { name: tActivity('activity.form.newTitle') })).toBeTruthy();
+    expect(screen.getByRole('form', { name: tActivity('activity.form.newTitle') })).toBeTruthy();
   });
 });
 

@@ -7,11 +7,12 @@
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
 import { t, tFood } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, Card } from '@reps/ui-native';
+import { AppText, Button, Card, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { DateField } from '../DateField.tsx';
 import type { TransferContext } from './shared.tsx';
-import { ExportStatus, useExport } from './use-export.tsx';
+import { ExportHeading, ExportStatus, useExport } from './use-export.tsx';
 
 export const foodExportHeaders = (): FoodExportHeaders =>
   Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, tFood(`exportFood.col.${c}`)])) as FoodExportHeaders;
@@ -19,6 +20,7 @@ export const foodExportHeaders = (): FoodExportHeaders =>
 type Share = (file: { fileName: string; text: string }) => Promise<boolean>;
 
 export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share: Share }) {
+  const theme = useTheme();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const { state, send, reset } = useExport(share);
@@ -48,13 +50,21 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
   const today = civilDateAt(ctx.now(), ctx.zone);
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
-    <Card title={tFood('exportFood.title')}>
+    <Card>
+      <ExportHeading icon="utensils" tone="fresh" title={tFood('exportFood.title')} />
       <AppText>{tFood('exportFood.scope')}</AppText>
-      <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={change(setFrom)} />
-      <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={change(setFrom)} />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={change(setTo)} />
+        </View>
+      </View>
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
         variant="secondary"
+        icon="download"
         label={t('export.sendFood')}
         onPress={() => void send(build)}
         disabled={reason !== undefined || state === 'preparing'}

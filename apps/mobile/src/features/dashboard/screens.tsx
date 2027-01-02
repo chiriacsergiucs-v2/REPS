@@ -6,11 +6,12 @@ import { consentData } from '@reps/domain-consent';
 import { LOCALE, t } from '@reps/i18n';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
-import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Screen, Card, HeroImage, IconListRow, useDesign } from '@reps/ui-native';
+import { AppText, BackControl, Screen, Card, HeroImage, IconListRow, useTheme } from '@reps/ui-native';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
+import { View } from 'react-native';
+import { useJournalContext } from '../journal-context.ts';
 import { FEATURE_F_017, FEATURE_F_018, FEATURE_F_073, FEATURE_F_109, FEATURE_F_141 } from '../feature-constants.ts';
 import { HISTORY_HREF, TODAY_HREF, WEEKLY_HREF } from '../routes.ts';
 import { QuestionnairePrompt } from './QuestionnairePrompt.tsx';
@@ -22,30 +23,41 @@ import { DashboardHost } from './Host.tsx';
 import { PresetList } from './PresetList.tsx';
 import { ALL_ENABLED, CLIENT_HOME_REGISTRY, homeTitle, TRAINER_HOME_REGISTRY } from './registries.ts';
 import { CLIENT_HOME_VIEWS, TRAINER_HOME_VIEWS } from './views.tsx';
-import { useJournalContext } from '../journal-context.ts';
 
 const HOME_DEFAULT = presetLayout('daily', CLIENT_HOME_REGISTRY);
 
-/** "vineri, 1 ian.": today's date under the title, as on the web (Watercolor Jurnal). */
-function dayLine(date: CivilDate): string {
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
+/** "vineri, 1 ian.": today's date beside the title, as on the web. */
+function DayLine() {
+  const { today } = useJournalContext();
+  const text = new Intl.DateTimeFormat(LOCALE, {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(`${today}T00:00:00Z`));
+  return <AppText color="muted">{text.charAt(0).toLocaleUpperCase(LOCALE) + text.slice(1)}</AppText>;
 }
 
 export function JournalScreen() {
+  const theme = useTheme();
   const guard = useAccountGuard();
-  const { today } = useJournalContext();
-  const design = useDesign();
   if ('redirect' in guard) return guard.redirect;
   return (
     <Screen scroll>
-      <HeroImage art={design === 'femeie' ? 'original-f-today' : 'original-b-today'} variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {t('nav.journal')}
-      </AppText>
-      <AppText color="muted">{dayLine(today)}</AppText>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: theme.spacing.space2,
+        }}
+      >
+        <AppText accessibilityRole="header" variant="title">
+          {t('nav.journal')}
+        </AppText>
+        <DayLine />
+      </View>
       <DashboardHost
         surface="client_home"
         accountId={guard.accountId}
@@ -56,8 +68,11 @@ export function JournalScreen() {
         // Daily Command Center (ADR-053).
         defaults={HOME_DEFAULT}
       />
-      {FEATURE_F_018 ? <VolumeTile accountId={guard.accountId} /> : null}
-      {FEATURE_F_141 ? <WeightTile accountId={guard.accountId} /> : null}
+      {/* Side by side as drawn; a tile with nothing to say takes no room. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+        {FEATURE_F_141 ? <WeightTile accountId={guard.accountId} /> : null}
+        {FEATURE_F_018 ? <VolumeTile accountId={guard.accountId} /> : null}
+      </View>
       {FEATURE_F_073 ? <QuestionnairePrompt accountId={guard.accountId} /> : null}
       <TrainerAccess />
       {FEATURE_F_109 ? (
@@ -84,7 +99,7 @@ export function ProgressScreen() {
       <AppText accessibilityRole="header" variant="title">
         {t('progressHub.title')}
       </AppText>
-      <PresetList preset="progress" column />
+      <PresetList preset="progress" />
     </Screen>
   );
 }

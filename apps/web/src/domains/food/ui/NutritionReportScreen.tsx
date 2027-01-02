@@ -21,6 +21,7 @@ import type { Result } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { Button, EmptyState, LoadingState, TextField, useDocumentTitle } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
+import { dayCountText, periodLines } from '@reps/app-core/food-range';
 import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
 
@@ -60,29 +61,33 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
 
   return (
     <section ref={box} className="report">
-      <div className="report__controls card">
+      <div className="report__controls">
         <h1 tabIndex={-1} className="screen__title">
           {t('food.report.title')}
         </h1>
-        <p>{t('food.report.intro')}</p>
-        <TextField
-          type="date"
-          label={t('food.report.from')}
-          value={from}
-          onChange={setFrom}
-          {...(fromError ? { error: fromError } : {})}
-        />
-        <TextField
-          type="date"
-          label={t('food.report.to')}
-          value={to}
-          onChange={setTo}
-          {...(toError ? { error: toError } : {})}
-        />
-        {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
-        <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
-          {t('food.report.show')}
-        </Button>
+        <p className="b6-note">{t('food.report.intro')}</p>
+        <div className="b6-card">
+          <div className="b6-grid2">
+            <TextField
+              type="date"
+              label={t('food.report.from')}
+              value={from}
+              onChange={setFrom}
+              {...(fromError ? { error: fromError } : {})}
+            />
+            <TextField
+              type="date"
+              label={t('food.report.to')}
+              value={to}
+              onChange={setTo}
+              {...(toError ? { error: toError } : {})}
+            />
+          </div>
+          {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
+          <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
+            {t('food.report.show')}
+          </Button>
+        </div>
       </div>
       {view.phase === 'loading' ? <LoadingState rows={3} /> : null}
       {view.phase === 'empty' ? (
@@ -98,11 +103,13 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
 
 function ReportPreview({ report, print }: { report: NutritionReport; print: (() => void) | undefined }): ReactElement {
   const averages = dailyMacroAverages(report.days);
+  const period = periodLines(report);
   return (
     <article aria-label={t('food.report.title')}>
       <h2 className="report__print-only">{t('food.report.title')}</h2>
-      <p>{rangeText(report.from, report.to)}</p>
-      <div className="card">
+      <div className="b6-card b6-days">
+        <span className="badge b6-days__count">{dayCountText(report.days.length)}</span>
+        <p className="b6-note">{rangeText(report.from, report.to)}</p>
         <table className="report__table">
           <caption>{t('food.report.daysHeading')}</caption>
           <thead>
@@ -132,7 +139,12 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
                 </td>
                 {MACRO_ORDER.map((macro) => {
                   const line = day.macros.find((m) => m.macro === macro);
-                  if (!line || line.total === null) return <td key={macro}>{t('food.report.unknown')}</td>;
+                  if (!line || line.total === null)
+                    return (
+                      <td key={macro} className="b6-unknown">
+                        {t('food.report.unknown')}
+                      </td>
+                    );
                   const value = formatAmount(line.total);
                   return (
                     <td key={macro}>{line.entriesWithout > 0 ? t('food.report.incomplete', { value }) : value}</td>
@@ -153,14 +165,26 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
           </tfoot>
         </table>
       </div>
-      {report.nutrients.length > 0 ? (
-        <section aria-label={t('food.report.nutrientsHeading')} className="card">
-          <h2>{t('food.report.nutrientsHeading')}</h2>
-          <ul>
+      {report.nutrients.length > 0 || period.length > 0 ? (
+        <section className="b6-card" aria-label={t('food.report.nutrientsHeading')}>
+          <h2 className="food__section-title">{t('food.report.nutrientsHeading')}</h2>
+          <dl className="b6-rows">
+            {period.map((line) => (
+              <div key={line.label}>
+                <dt>{line.label}</dt>
+                <dd>{line.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="b6-rows">
             {report.nutrients.map((n) => {
               const name = t(NUTRIENT_LABEL[n.nutrient]);
               if (n.total === null)
-                return <li key={n.nutrient}>{t('food.report.nutrientUnknown', { nutrient: name })}</li>;
+                return (
+                  <li key={n.nutrient} className="b6-unknown">
+                    {t('food.report.nutrientUnknown', { nutrient: name })}
+                  </li>
+                );
               const line = t('food.report.nutrientLine', {
                 nutrient: name,
                 amount: formatAmount(n.total),
@@ -177,9 +201,9 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
           </ul>
         </section>
       ) : null}
-      <p>{t('food.report.note')}</p>
+      <p className="b6-note b6-centre">{t('food.report.note')}</p>
       <div className="report__controls">
-        <Button variant="secondary" onPress={() => (print ?? (() => window.print()))()}>
+        <Button variant="primary" onPress={() => (print ?? (() => window.print()))()}>
           {t('food.report.print')}
         </Button>
       </div>

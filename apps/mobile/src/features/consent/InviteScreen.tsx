@@ -1,5 +1,5 @@
-// SCR-040 Invite a client (F-020, D-318, D-319): a private label (and the account's display name, asked only when it has
-// none) creates an invitation; its code is shown once (D-410). A create answered from its receipt carries no secret, so the
+// SCR-040 Invite a client (F-020, D-318, D-319): the account's display name (prefilled, saved only when changed) and a
+// private label create an invitation; its code is shown once (D-410). A create answered from its receipt carries no secret, so the
 // screen offers a new code (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the operation id (one invitation).
 // The link (Task 722, owner decision of Question 176): the web's `<root>/invitatie#<token>` is offered through the system
 // share sheet when this build has the web address (EXPO_PUBLIC_WEB_ORIGIN, platform/web-origin.ts); without it only the
@@ -18,7 +18,9 @@ import {
   useAnnounce,
   useSubmitErrors,
   Card,
+  ConfirmDialog,
   HeroImage,
+  TextButton,
   useTheme,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
@@ -34,13 +36,15 @@ import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
   const router = useRouter();
-  const theme = useTheme();
   const online = useOnline();
   const { identity } = useSession();
   const account = useAccount();
-  // True when the account has no display name (asked only then); null while the profile loads.
-  const [askName, setAskName] = useState<boolean | null>(null);
-  const [name, setName] = useState('');
+  const theme = useTheme();
+  // The stored display name, '' when there is none; null while the profile loads.
+  const [savedName, setSavedName] = useState<string | null>(null);
+  // null until typed, so the stored name shows as soon as the profile answers.
+  const [typedName, setName] = useState<string | null>(null);
+  const name = typedName ?? savedName ?? '';
   const [label, setLabel] = useState('');
   const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
   const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
@@ -50,6 +54,8 @@ export function InviteScreen() {
   const [held, setHeld] = useState(false);
   const [issued, setIssued] = useState<string | null>(null);
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
+  const [issuedId, setIssuedId] = useState<Uuid | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
 
   // A create waits for the profile: without it an account with no display name would invite without one (D-318).
@@ -60,7 +66,7 @@ export function InviteScreen() {
     let live = true;
     void identity.getMyProfile().then((profile) => {
       if (!live) return;
-      if (profile.ok) setAskName((profile.value.displayName ?? '').trim() === '');
+      if (profile.ok) setSavedName(profile.value.displayName ?? '');
       else setProfileError(profile.error);
     });
     return () => {
@@ -72,9 +78,9 @@ export function InviteScreen() {
   useAnnounce(issued ? t('invite.code') : null, { everywhere: true });
 
   const create = async () => {
-    if (busy || askName === null) return;
+    if (busy || savedName === null) return;
     const next: typeof errors = {};
-    if (askName && name.trim() === '') next.name = t('invite.nameRequired');
+    if (name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
     setErrors(next);
     if (next.name || next.label) {
@@ -90,7 +96,7 @@ export function InviteScreen() {
       return;
     }
     setBusy(true);
-    if (askName) {
+    if (name.trim() !== savedName.trim()) {
       const input = { displayName: name.trim() };
       const saved = await runWithPending(pendingKey(account.id, 'identity_update_name'), input, (operationId) =>
         identity.updateDisplayName(input, { operationId, accountId: account.id }),
@@ -103,7 +109,7 @@ export function InviteScreen() {
         else setErrors({ form: t('error.generic') });
         return;
       }
-      setAskName(false);
+      setSavedName(input.displayName);
     }
     const result = await runWithPending(pendingKey(account.id, 'consent_create_invitation'), { label }, (operationId) =>
       consentData.createInvitation({ label }, { operationId, accountId: account.id }),
@@ -114,6 +120,7 @@ export function InviteScreen() {
       if ('code' in result.value) {
         setIssued(result.value.code);
         setIssuedToken(result.value.token);
+        setIssuedId(result.value.invitationId);
       } else setWithheld(result.value.invitationId);
       return;
     }
@@ -127,16 +134,17 @@ export function InviteScreen() {
     else setErrors({ form: t('error.generic') });
   };
 
-  const reissueWithheld = async () => {
-    if (!withheld || busy) return;
+  // C-CO-02 for the invitation of this screen: one whose secret was withheld, or a new link asked for one shown.
+  const reissue = async (invitationId: Uuid) => {
+    if (busy) return;
     // Cleared so the same failure on this attempt is spoken again.
     setErrors({});
     setBusy(true);
     const list = await consentData.listPendingInvitations();
-    const row = list.ok ? list.value.find((p) => p.id === withheld) : undefined;
+    const row = list.ok ? list.value.find((p) => p.id === invitationId) : undefined;
     const input = row ? { invitationId: row.id, baseRevision: row.revision } : null;
     const result = input
-      ? await runWithPending(pendingKey(account.id, 'consent_reissue_invitation', withheld), input, (operationId) =>
+      ? await runWithPending(pendingKey(account.id, 'consent_reissue_invitation', invitationId), input, (operationId) =>
           consentData.reissueInvitation(input, { operationId, accountId: account.id }),
         )
       : null;
@@ -145,6 +153,7 @@ export function InviteScreen() {
       setWithheld(null);
       setIssued(result.value.code);
       setIssuedToken(result.value.token);
+      setIssuedId(result.value.invitationId);
     } else {
       const failed = result ?? list;
       const kind = failed.ok ? null : failed.error.kind;
@@ -167,52 +176,70 @@ export function InviteScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="invita-un-client" variant="banner" />
-      <AppText variant="title">{t('invite.title')}</AppText>
+      <View
+        style={{
+          alignSelf: 'center',
+          padding: theme.spacing.space2,
+          borderRadius: 999,
+          backgroundColor: theme.colors.surface200,
+        }}
+      >
+        <View style={{ borderRadius: 999, overflow: 'hidden' }}>
+          <HeroImage art="invita-un-client" variant="thumb" />
+        </View>
+      </View>
+      <AppText variant="title" align="center">
+        {t('invite.title')}
+      </AppText>
       {issued ? (
         <Card>
-          <AppText>{t('invite.code')}</AppText>
+          <AppText color="muted">{t('invite.sendHint')}</AppText>
+          {link !== null ? (
+            <>
+              <AppText variant="caption" color="muted" weight="600">
+                {t('invite.link')}
+              </AppText>
+              <AppText selectable>{link}</AppText>
+              <Button
+                label={t('invite.shareLink')}
+                icon="share"
+                onPress={() => void Share.share({ message: link }).catch(() => undefined)}
+              />
+            </>
+          ) : null}
+          <AppText variant="caption" color="muted" weight="600">
+            {t('invite.code')}
+          </AppText>
           <AppText variant="display" selectable accessibilityLabel={spellCode(issued)}>
             {formatCode(issued)}
           </AppText>
-          <AppText color="muted">{t('invite.sendHint')}</AppText>
-          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
-            {link !== null ? (
-              <View style={{ flex: 1 }}>
-                <Button
-                  label={t('invite.shareLink')}
-                  onPress={() => void Share.share({ message: link }).catch(() => undefined)}
-                />
-              </View>
-            ) : null}
-            <View style={{ flex: 1 }}>
-              <Button
-                label={t('invite.share')}
-                variant={link !== null ? 'secondary' : 'primary'}
-                onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
-              />
-            </View>
-          </View>
+          <Button
+            label={t('invite.share')}
+            variant={link !== null ? 'secondary' : 'primary'}
+            onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
+          />
+          {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
+          {issuedId ? (
+            <TextButton label={t('pending.reissue')} disabled={busy} onPress={() => setConfirming(true)} />
+          ) : null}
         </Card>
       ) : withheld ? (
         <Card>
           <AppText accessibilityRole="alert">{t('invite.withheld')}</AppText>
-          <Button label={t('pending.reissue')} disabled={busy} onPress={() => void reissueWithheld()} />
+          <Button label={t('pending.reissue')} disabled={busy} onPress={() => void reissue(withheld)} />
           {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
         </Card>
       ) : (
         <Card>
-          {askName ? (
-            <TextField
-              ref={fieldRef('name')}
-              label={t('invite.displayName')}
-              value={name}
-              onChangeText={setName}
-              editable={!nameLocked}
-              autoComplete="name"
-              {...(errors.name ? { errorText: errors.name } : {})}
-            />
-          ) : null}
+          <TextField
+            ref={fieldRef('name')}
+            label={t('invite.displayName')}
+            value={name}
+            onChangeText={setName}
+            editable={!nameLocked && savedName !== null}
+            autoComplete="name"
+            {...(errors.name ? { errorText: errors.name } : {})}
+          />
           <TextField
             ref={fieldRef('label')}
             label={t('invite.label')}
@@ -228,10 +255,10 @@ export function InviteScreen() {
           {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
           <Button
             label={errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
-            disabled={busy || askName === null}
+            disabled={busy || savedName === null}
             onPress={() => void create()}
           />
-          {askName === null && profileError ? (
+          {savedName === null && profileError ? (
             <RetryBlock
               error={profileError}
               onRetry={() => {
@@ -242,6 +269,17 @@ export function InviteScreen() {
           ) : null}
         </Card>
       )}
+      <ConfirmDialog
+        open={confirming}
+        title={t('pending.reissueConfirm')}
+        confirmLabel={t('pending.reissue')}
+        cancelLabel={t('action.cancel')}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          if (issuedId) void reissue(issuedId);
+        }}
+      />
     </Screen>
   );
 }

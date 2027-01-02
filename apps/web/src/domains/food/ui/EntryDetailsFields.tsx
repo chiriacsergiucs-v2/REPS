@@ -54,6 +54,7 @@ export function EntryDetailsFields(
     <>
       {slots ? (
         <ChoiceGroup
+          appearance="chips"
           legend={tSlot('food.meals.slot')}
           value={value.mealSlotId ?? NONE}
           disabled={readOnly}
@@ -72,7 +73,7 @@ export function EntryDetailsFields(
         />
       ) : null}
       {showTime ? (
-        <div ref={timeField}>
+        <div ref={timeField} className="food__time">
           <TextField
             label={tSlot('food.entry.time')}
             type="time"

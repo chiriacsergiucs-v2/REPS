@@ -1768,7 +1768,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Invită un client          │
 │ CMP-166 InviteForm           │
-│  Numele tău, așa cum îl vede │ only if the account has no display name
+│  Numele tău, așa cum îl vede │ prefilled with the display name, if any
 │  clientul [__________]       │
 │  Etichetă privată pentru     │
 │  client [Ana – luni/joi]     │
@@ -1782,8 +1782,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```
 
 - **Components:** CMP-166, CMP-167, CMP-011, CMP-010, CMP-015.
-- **Data dependencies:** `getMyProfile()` (C-ID-05; display name present?); `updateDisplayName({ displayName })`
-  (C-ID-06; only when missing, asked only when needed, APF line 15); `createInvitation({ label })` (C-CO-01) →
+- **Data dependencies:** `getMyProfile()` (C-ID-05; the display name prefills the field); `updateDisplayName({ displayName })`
+  (C-ID-06; only when the name was changed); `createInvitation({ label })` (C-CO-01) →
   `IssuedInvitation` (`token`, `code`); the link `<origin><base>/invitatie#<token>` is built on the device (D-410,
   RV3-001); a replayed create returns `secretsWithheld: true`, and the screen then offers "Creează un link nou"
   (C-CO-02).
@@ -1792,7 +1792,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (Copy the code) [P]; `k:invite.share` "Trimite…" (Share…) [P] (Web Share API, shown only when available); copy
   success toast `k:invite.copied` "Copiat" (Copied) [P].
 - **Validation:** label non-empty after trimming → `k:invite.labelRequired` "Scrie o etichetă." (Write a label.) [P];
-  display name non-empty when asked → `k:invite.nameRequired` "Scrie numele tău." (Write your name.) [P].
+  display name non-empty → `k:invite.nameRequired` "Scrie numele tău." (Write your name.) [P].
 - **Outcomes:** a pending `Invitation`; no payment step.
 - **Copy:** `k:invite.title` "Invită un client" (Invite a client) [P]; `k:invite.displayName` "Numele tău, așa cum îl
   vede clientul" (Your name, as the client sees it) [P]; `k:invite.label` "Etichetă privată pentru client" (Private label
@@ -1810,7 +1810,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR040-01: Given an empty label, When "Creează invitația" is pressed, Then "Scrie o etichetă." is shown.
   - UIAC-SCR040-02: Given an account with a display name, When the form opens, Then "Numele tău, așa cum îl vede
-    clientul" is absent.
+    clientul" holds that name; without one it is empty.
   - UIAC-SCR040-03: Given a created invitation at 390 px, When the link is shown, Then the page has no horizontal scroll.
 
 ## SCR-041 Pending invitations (trainer)

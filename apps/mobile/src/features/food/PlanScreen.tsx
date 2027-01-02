@@ -6,6 +6,7 @@ import {
   addedItems,
   dayItems,
   itemName,
+  planItemMeta,
   PLAN_WEEKDAYS,
   planSaveInput,
   type AddMealErrors,
@@ -25,6 +26,7 @@ import {
   weekStartOf,
   type MealPlan,
   type MealPlanInput,
+  type MealPlanItem,
   type MealPlanItemInput,
   type Weekday,
 } from '@reps/domain-food';
@@ -39,6 +41,7 @@ import {
   ConfirmDialog,
   Chip,
   ErrorCaption,
+  Icon,
   Surface,
   ListRow,
   MenuButton,
@@ -69,8 +72,9 @@ import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
-import { LoadingLine, Section, SectionCard } from '../ui.tsx';
-import { useConfirmLeave } from '../use-confirm-leave.ts';
+import { LoadingLine, Section } from '../ui.tsx';
+import { LeaveScope, useConfirmLeave, useLeaveScope } from '../use-confirm-leave.ts';
+import { PlanBuilderForm } from './PlanBuilderScreen.tsx';
 import { FoodPicker } from './FoodPicker.tsx';
 import { MEASURE_KEY, WEEKDAY_KEY } from './shared.ts';
 import { usePlanWeeks } from './use-plan-weeks.ts';
@@ -78,6 +82,8 @@ import { usePlanWeeks } from './use-plan-weeks.ts';
 /** A save as sent; `removal` marks one that carries no added meal. */
 type Pending = { input: MealPlanInput; key: string; removal: boolean };
 type PlanItem = MealPlan['items'][number] | MealPlanItemInput;
+
+const MEAL_TONES = ['brand', 'fresh', 'accent'] as const;
 
 export function PlanScreen() {
   const { accountId, today, online } = useJournalContext();
@@ -99,8 +105,9 @@ export function PlanScreen() {
   const inFlight = useRef(false);
   const weekStart = sent?.input.weekStart ?? (added.length > 0 ? addedWeek : null) ?? weekStartOf(today);
   const [formDirty, setFormDirty] = useState(false);
-  // One guard per screen: the unsaved meals and the open add form together.
-  useConfirmLeave(added.length > 0 || formDirty);
+  // One guard per screen: the unsaved meals, the open add form and the generator together.
+  const generator = useLeaveScope();
+  useConfirmLeave(added.length > 0 || formDirty || generator.dirty);
 
   if (accountId === null) return null;
   const data = weeks.load.status === 'ready' ? weeks.load.value : null;
@@ -196,10 +203,13 @@ export function PlanScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {tPlan('food.plan.title')}
-      </AppText>
-      {plan?.status === 'draft' ? <AppText color="muted">{tPlan('food.plan.draft')}</AppText> : null}
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <Icon name="calendar" size={24} color={theme.colors.focus} />
+        {plan?.status === 'draft' ? <AppText color="muted">{tPlan('food.plan.draft')}</AppText> : null}
+        <AppText variant="title" accessibilityRole="header">
+          {tPlan('food.plan.title')}
+        </AppText>
+      </Surface>
       {weeks.load.status === 'loading' ? <LoadingLine /> : null}
       {weeks.load.status === 'error' ? (
         <RetryBlock text={readFailureText(weeks.load.error)} onRetry={weeks.reload} />
@@ -207,6 +217,11 @@ export function PlanScreen() {
       {data ? (
         <>
           {items.length === 0 ? <AppText color="muted">{tPlan('food.plan.weekEmpty')}</AppText> : null}
+          {items.length > 0 ? (
+            <AppText accessibilityRole="header" size={18}>
+              {tPlan('food.plan.days')}
+            </AppText>
+          ) : null}
           {items.length > 0 ? (
             <View
               accessibilityLabel={tPlan('food.plan.days')}
@@ -235,15 +250,26 @@ export function PlanScreen() {
             // The same meal twice in a day gets an ordinal, so no two row menus share a name.
             const mealNames = uniqueNames(meals.map(nameOf));
             return (
-              <SectionCard key={weekday} title={day}>
-                {meals.length === 0 ? <AppText color="muted">{tPlan('food.plan.dayEmpty')}</AppText> : null}
+              <View key={weekday} style={{ gap: theme.spacing.space2 }}>
+                <AppText accessibilityRole="header">{day}</AppText>
+                {meals.length === 0 ? (
+                  <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                    <Icon name="calendar" color={theme.colors.muted} />
+                    <AppText color="muted">{tPlan('food.plan.dayEmpty')}</AppText>
+                  </Surface>
+                ) : null}
                 {meals.map((item, index) => {
                   const named = `${mealNames[index] ?? nameOf(item)}, ${day}`;
                   const remove = removal(item, named);
+                  const at = data.slots.findIndex((s) => s.id === item.mealSlotId);
+                  const slotName = data.slots[at]?.label ?? tSlot('food.meals.slotNone');
                   return (
                     <ListRow
                       key={index}
+                      icon="utensils"
+                      iconTone={MEAL_TONES[Math.max(at, 0) % MEAL_TONES.length] ?? 'brand'}
                       title={nameOf(item)}
+                      subtitle={[slotName, planItemMeta(data, item as MealPlanItem, undefined)].join(' · ')}
                       trailing={
                         remove ? (
                           <MenuButton
@@ -256,7 +282,7 @@ export function PlanScreen() {
                     />
                   );
                 })}
-              </SectionCard>
+              </View>
             );
           })}
           {error ? <StatusBanner tone="error" message={t(error)} /> : null}
@@ -264,9 +290,6 @@ export function PlanScreen() {
           {added.length > 0 && !adding && !sent ? <StatusBanner message={tPlan('food.plan.addedUnsaved')} /> : null}
           {/* Why Save and Add are off. Shown only where the review, which can lock the meal, exists. */}
           {blocked && !sent && FEATURE_F_113 ? <AppText>{tPlan('food.plan.deletedSlot')}</AppText> : null}
-          {FEATURE_F_113 && plan && added.length === 0 ? (
-            <TextButton label={tPlan('food.plan.review')} onPress={foodRoutes.planReview} />
-          ) : null}
           {plan && added.length === 0 ? (
             <>
               {FEATURE_F_118 ? (
@@ -277,25 +300,6 @@ export function PlanScreen() {
               ) : null}
             </>
           ) : null}
-          {added.length === 0 && FEATURE_F_017 && (FEATURE_F_129 || FEATURE_F_112 || FEATURE_F_110) ? (
-            <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-              <AppText accessibilityRole="header">{tPlan('food.plan.new')}</AppText>
-              {FEATURE_F_129 ? (
-                <TextButton label={tPlan('food.plan.generate.title')} onPress={foodRoutes.planNew} />
-              ) : null}
-              {FEATURE_F_112 ? (
-                <TextButton label={tPlan('food.plan.slots.title')} onPress={foodRoutes.planSlots} />
-              ) : null}
-              {FEATURE_F_110 ? (
-                <TextButton label={tPlan('food.plan.training.title')} onPress={foodRoutes.planTraining} />
-              ) : null}
-            </Surface>
-          ) : null}
-          <Button
-            label={tPlan('food.plan.save')}
-            disabled={busy || (!sent && (blocked || added.length === 0))}
-            onPress={save}
-          />
           {adding ? (
             <AddMealForm
               data={data}
@@ -316,6 +320,9 @@ export function PlanScreen() {
               onPress={() => setAdding(true)}
             />
           )}
+          {FEATURE_F_113 && plan && added.length === 0 ? (
+            <Button variant="secondary" label={tPlan('food.plan.review')} onPress={foodRoutes.planReview} />
+          ) : null}
           {/* A draft is activated as saved, so not while meals wait for a save. */}
           {plan?.status === 'draft' && added.length === 0 && sent === null ? (
             <Button
@@ -324,6 +331,38 @@ export function PlanScreen() {
               disabled={busy}
               onPress={() => void activate(plan)}
             />
+          ) : null}
+          <Button
+            label={tPlan('food.plan.save')}
+            disabled={busy || (!sent && (blocked || added.length === 0))}
+            onPress={save}
+          />
+          {FEATURE_F_017 && (FEATURE_F_129 || FEATURE_F_112 || FEATURE_F_110) ? (
+            // Hidden, not removed, while meals wait for a save: what was typed in the form stays.
+            <Surface
+              style={{
+                display: added.length > 0 ? 'none' : 'flex',
+                gap: theme.spacing.space2,
+                padding: theme.spacing.space4,
+              }}
+            >
+              <Icon name="star" size={24} color={theme.colors.focus} />
+              <AppText accessibilityRole="header">{tPlan('food.plan.new')}</AppText>
+              {FEATURE_F_112 || FEATURE_F_129 ? (
+                <LeaveScope value={generator.hold}>
+                  <PlanBuilderForm variant={FEATURE_F_112 ? 'slots' : 'goal'} grid={false} weeks={weeks} inline />
+                </LeaveScope>
+              ) : null}
+              {FEATURE_F_129 ? (
+                <TextButton label={tPlan('food.plan.generate.title')} onPress={foodRoutes.planNew} />
+              ) : null}
+              {FEATURE_F_112 ? (
+                <TextButton label={tPlan('food.plan.slots.title')} onPress={foodRoutes.planSlots} />
+              ) : null}
+              {FEATURE_F_110 ? (
+                <TextButton label={tPlan('food.plan.training.title')} onPress={foodRoutes.planTraining} />
+              ) : null}
+            </Surface>
           ) : null}
         </>
       ) : null}

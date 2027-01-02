@@ -6,7 +6,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { endsAccess } from '../use-foreground.ts';
 import { macroText } from '@reps/app-core/food';
 import { withoutText } from '@reps/i18n/food-keys';
-import { formatPercent, t, type MessageKey } from '@reps/i18n';
+import { formatDecimal, formatPercent, t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   formatAmount,
@@ -16,6 +16,7 @@ import {
   type DayMacros,
   type DayNutrients,
   type DayTotals,
+  type FoodGoal,
   type NutrientTarget,
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
@@ -72,7 +73,13 @@ export { withoutText };
 const MACRO_TONE = { protein: 'brand', carbohydrate: 'fresh', fat: 'accent' } as const;
 
 /** Macro totals of the day with each macro's share of the macro energy (C-FO-32, C-FO-33). */
-export function MacroTotals(props: Props & { totals: DayTotals }) {
+export function MacroTotals(
+  props: Props & {
+    totals: DayTotals;
+    /** The own goal of the day (the journal widget): the macros sit side by side, each against its target. */
+    targets?: Pick<FoodGoal, 'proteinG' | 'fatG' | 'carbohydrateG'>;
+  },
+) {
   const { value: day, error, retry } = useDayRead<DayMacros>(props, (input) => foodData.getDayMacros(input));
   const theme = useTheme();
   const lines = day ? macroSummary(day) : [];
@@ -90,31 +97,44 @@ export function MacroTotals(props: Props & { totals: DayTotals }) {
         : breakdown.incomplete
           ? 'food.day.breakdown.partial'
           : null;
+  const { targets } = props;
+  const targetOf = (macro: (typeof lines)[number]['macro']) =>
+    macro === 'protein' ? targets?.proteinG : macro === 'fat' ? targets?.fatG : targets?.carbohydrateG;
   return (
     <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
       <AppText accessibilityRole="header">{t('food.day.macros.section')}</AppText>
-      {lines.map((line) => {
-        const share = shares.find((s) => s.macro === line.macro);
-        return (
-          <View key={line.macro}>
-            {share ? (
-              <MacroBar
-                label={macroText(line)}
-                valueText={t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
-                fraction={Number(share.percent) / 100}
-                tone={MACRO_TONE[line.macro]}
-              />
-            ) : (
-              <AppText>{macroText(line)}</AppText>
-            )}
-            {line.total !== null && line.entriesWithout > 0 ? (
-              <AppText variant="caption" color="muted">
-                {t('food.day.macros.incomplete', { without: withoutText(line.entriesWithout) })}
-              </AppText>
-            ) : null}
-          </View>
-        );
-      })}
+      <View style={targets ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 } : {}}>
+        {lines.map((line) => {
+          const target = line.total === null ? null : targetOf(line.macro);
+          const share = shares.find((s) => s.macro === line.macro);
+          return (
+            <View key={line.macro} style={targets ? { flexGrow: 1, flexBasis: 90 } : {}}>
+              {target ? (
+                <MacroBar
+                  label={macroText(line)}
+                  valueText={t('food.macro.target', { target: formatDecimal(target) })}
+                  fraction={Number(line.total) / Number(target)}
+                  tone={MACRO_TONE[line.macro]}
+                />
+              ) : share ? (
+                <MacroBar
+                  label={macroText(line)}
+                  valueText={t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
+                  fraction={Number(share.percent) / 100}
+                  tone={MACRO_TONE[line.macro]}
+                />
+              ) : (
+                <AppText>{macroText(line)}</AppText>
+              )}
+              {line.total !== null && line.entriesWithout > 0 ? (
+                <AppText variant="caption" color="muted">
+                  {t('food.day.macros.incomplete', { without: withoutText(line.entriesWithout) })}
+                </AppText>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
       {note ? (
         <AppText variant="caption" color="muted">
           {t(note)}

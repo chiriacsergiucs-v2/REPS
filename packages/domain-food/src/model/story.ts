@@ -5,6 +5,7 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import { UNIT_ORDER } from './energy.ts';
+import type { MealSlot } from './meal-slot.ts';
 import { macroSummary, type DayMacros, type MacroSummaryLine } from './totals.ts';
 import type { DayTotals, EnergyUnit, FoodEntry, PortionMeasure } from './types.ts';
 
@@ -32,8 +33,8 @@ export type StoryItem =
   | { field: 'date'; date: CivilDate }
   | { field: 'energy'; unit: EnergyUnit; energy: Decimal }
   | { field: 'entry_count'; count: number }
-  /** `name` null = the entry has no name. */
-  | { field: 'food_names'; name: string | null }
+  /** `name` null = the entry has no name. `slot` is the entry's meal; `energy` is absent when energy is left out. */
+  | { field: 'food_names'; name: string | null; slot?: string; energy?: { unit: EnergyUnit; value: Decimal } }
   | { field: 'portion'; quantity: Decimal; measure: PortionMeasure }
   | { field: 'carbohydrate' | 'protein' | 'fat'; line: MacroSummaryLine };
 
@@ -43,11 +44,23 @@ export type StoryContent = { kind: 'day' | 'meal'; items: StoryItem[] };
 const without = (items: StoryItem[], excluded: ReadonlyArray<string>): StoryItem[] =>
   items.filter((item) => !excluded.includes(item.field));
 
+/** The food line of one entry, with its meal and, unless energy is left out, its stored energy. */
+const foodItem = (entry: FoodEntry, slots: ReadonlyArray<MealSlot>, excluded: ReadonlyArray<string>): StoryItem => {
+  const slot = slots.find((s) => s.id === entry.mealSlotId)?.label;
+  return {
+    field: 'food_names',
+    name: entry.foodName,
+    ...(slot === undefined ? {} : { slot }),
+    ...(excluded.includes('energy') ? {} : { energy: { unit: entry.energyUnit, value: entry.energyValue } }),
+  };
+};
+
 /** The day variant, from the food day read and, when it was read, the day's macro view of the same date. */
 export function dayStory(
   day: { entries: ReadonlyArray<FoodEntry>; totals: DayTotals },
   macros: DayMacros | null,
   excluded: ReadonlyArray<string>,
+  slots: ReadonlyArray<MealSlot> = [],
 ): StoryContent {
   const date = day.totals.journalDate;
   const lines = day.totals.lines
@@ -58,7 +71,7 @@ export function dayStory(
     { field: 'date', date },
     ...lines.map((line): StoryItem => ({ field: 'energy', unit: line.unit, energy: line.totalUnrounded })),
     ...(count > 0 ? [{ field: 'entry_count', count } as const] : []),
-    ...day.entries.map((entry): StoryItem => ({ field: 'food_names', name: entry.foodName })),
+    ...day.entries.map((entry) => foodItem(entry, slots, excluded)),
     ...(macros?.journalDate === date
       ? macroSummary(macros).map((line): StoryItem => ({ field: line.macro, line }))
       : []),
@@ -67,10 +80,15 @@ export function dayStory(
 }
 
 /** The meal variant: one food entry with its stored energy and portion. */
-export function mealStory(entry: FoodEntry, excluded: ReadonlyArray<string>): StoryContent {
+export function mealStory(
+  entry: FoodEntry,
+  excluded: ReadonlyArray<string>,
+  slots: ReadonlyArray<MealSlot> = [],
+): StoryContent {
   const items: StoryItem[] = [
     { field: 'date', date: entry.journalDate },
-    { field: 'food_names', name: entry.foodName },
+    // The entry's energy has its own line above the names here.
+    foodItem(entry, slots, [...excluded, 'energy']),
     { field: 'energy', unit: entry.energyUnit, energy: entry.energyValue },
   ];
   if (entry.portionQuantity !== null && entry.portionMeasure !== null)

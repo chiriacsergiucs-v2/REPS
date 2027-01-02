@@ -33,37 +33,45 @@ const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
-  const rowsOf = (links: ReadonlyArray<{ to: string; label: string; icon: IconName }>) =>
+  const rowsOf = (links: ReadonlyArray<{ to: string; label: string; icon: IconName; tone?: 'fresh' | 'accent' }>) =>
     links.map((link) => ({ ...link, to: href(link.to) }));
+  // Conexiuni is opened from the account screen, so that is where "Înapoi" goes without a history.
   return (
-    <ConnectionsScreen
-      data={data.consent}
-      hrefs={{
-        haveCode: href(PATHS.invitation),
-        invite: href('/conexiuni/invita'),
-        pending: href('/conexiuni/invitatii'),
-        sharing: (id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`),
-        overview: __FEATURE_F_021__ && __FEATURE_F_064__ ? href(SHARING_OVERVIEW_PATH) : null,
-        trainerHome: __FEATURE_F_098__ && __FEATURE_F_090__ ? href(TRAINER_HOME_PATH) : null, // SCR-069 (Task 761)
-        client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
-      }}
-      {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
-      trainerLinks={rowsOf([
-        ...(__FEATURE_F_011__ ? [{ to: PLANS_PATH, label: tS4('plans.link'), icon: 'notebook' as const }] : []),
-        ...(__FEATURE_F_044__ && __FEATURE_F_099__
-          ? [{ to: TEMPLATES_SENT_PATH, label: tS4('templates.link'), icon: 'share' as const }]
-          : []),
-      ])}
-      receivedLinks={rowsOf([
-        ...(__FEATURE_F_011__ ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link'), icon: 'dumbbell' as const }] : []),
-        ...(__FEATURE_F_044__ && __FEATURE_F_099__
-          ? [{ to: TEMPLATES_PATH, label: tS4('received.link'), icon: 'utensils' as const }]
-          : []),
-        ...(__CARE_CIRCLE__
-          ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title'), icon: 'people' as const }]
-          : []),
-      ])}
-    />
+    <WithBack parent={PATHS.account}>
+      <ConnectionsScreen
+        data={data.consent}
+        hrefs={{
+          haveCode: href(PATHS.invitation),
+          invite: href('/conexiuni/invita'),
+          pending: href('/conexiuni/invitatii'),
+          sharing: (id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`),
+          overview: __FEATURE_F_021__ && __FEATURE_F_064__ ? href(SHARING_OVERVIEW_PATH) : null,
+          trainerHome: __FEATURE_F_098__ && __FEATURE_F_090__ ? href(TRAINER_HOME_PATH) : null, // SCR-069 (Task 761)
+          client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
+        }}
+        {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
+        links={rowsOf([
+          ...(__FEATURE_F_011__ ? [{ to: PLANS_PATH, label: tS4('plans.link'), icon: 'notebook' as const }] : []),
+          ...(__FEATURE_F_011__
+            ? [{ to: ASSIGNED_PATH, label: tS4('assigned.link'), icon: 'dumbbell' as const, tone: 'fresh' as const }]
+            : []),
+          ...(__FEATURE_F_044__ && __FEATURE_F_099__
+            ? [
+                {
+                  to: TEMPLATES_SENT_PATH,
+                  label: tS4('templates.link'),
+                  icon: 'utensils' as const,
+                  tone: 'accent' as const,
+                },
+                { to: TEMPLATES_PATH, label: tS4('received.link'), icon: 'bowl' as const, tone: 'fresh' as const },
+              ]
+            : []),
+          ...(__CARE_CIRCLE__
+            ? [{ to: '/conexiuni/cerc', label: tCircle('circle.title'), icon: 'people' as const }]
+            : []),
+        ])}
+      />
+    </WithBack>
   );
 }
 
@@ -139,15 +147,15 @@ function InvitationRoute(): ReactElement | null {
 
 function InviteRoute(): ReactElement | null {
   const { account, data } = useServices();
-  const [askName, setAskName] = useState<boolean | null>(null);
-  // A failed read keeps `askName` unknown, so nothing is sent before it is known whether a name is needed.
+  const [savedName, setSavedName] = useState<string | null>(null);
+  // A failed read keeps `savedName` unknown, so nothing is sent before it is known whether a name is needed.
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     void data.identity.getMyProfile().then((profile) => {
       if (!live) return;
-      if (profile.ok) setAskName(profile.value.displayName === null);
+      if (profile.ok) setSavedName(profile.value.displayName ?? '');
       setFailed(!profile.ok);
     });
     return () => {
@@ -161,12 +169,13 @@ function InviteRoute(): ReactElement | null {
       <InviteScreen
         data={data.consent}
         accountId={account.id}
-        askName={askName}
+        savedName={savedName}
         saveName={async (displayName) => {
           const input = { displayName };
           const saved = await runWithPending(pendingKey(account.id, 'identity_update_name'), input, (operationId) =>
             data.identity.updateDisplayName(input, { operationId, accountId: account.id }),
           );
+          if (saved.ok) setSavedName(displayName);
           return saved.ok;
         }}
         appRoot={appRoot()}

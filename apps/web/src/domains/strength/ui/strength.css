@@ -667,20 +667,26 @@ section.strength__superset {
   justify-content: flex-start;
 }
 
-/* Ai un antrenament în desfășurare (Watercolor drawing): full-width actions, primary above discard; centred text. */
-.resume-actions {
+/* The Astăzi session card (ADR-062): the state sits on the painting, the name and the figures share a line. */
+.strength__start-art {
+  position: relative;
+}
+.strength__start-art > :not(.hero) {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  background: var(--surface-200);
+}
+.strength__start-name {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
 }
-.resume-actions > .btn {
-  width: 100%;
+.strength__start-name > h3 {
+  flex: 1 1 auto;
+  margin: 0;
 }
-.resume-dialog__body {
-  text-align: center;
-}
-/* Reassign sets (SCR-070): each block is a card; the one primary action spans the width, the text action sits below it. */
-.strength__reassign .btn--primary {
-  width: 100%;
+.strength__resume .btn__label::after {
+  content: ' →' / '';
 }

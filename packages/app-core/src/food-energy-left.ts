@@ -20,6 +20,8 @@ export function energyLeft(input: { goals: ReadonlyArray<FoodGoal>; date: CivilD
     unit: progress.unit,
     over: compareDecimals(progress.total, progress.goal) > 0,
     amount: formatEnergy(distance(progress.goal, progress.total)),
+    logged: formatEnergy(progress.total),
+    goal: formatEnergy(progress.goal),
     fraction: Number(progress.total) / Number(progress.goal),
   };
 }

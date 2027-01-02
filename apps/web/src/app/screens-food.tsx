@@ -113,7 +113,7 @@ import {
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { ListRow, LoadingState, ReadError, readFailureText } from '../ui-kit/index.ts';
-import { FOOD_PATHS } from './routes-food.ts';
+import { FOOD_PATHS, TEMPLATES_PATH } from './routes-food.ts';
 import { TAB_PARAM } from './routes.ts';
 
 const RANGE_PARAM = 'zile';
@@ -251,16 +251,14 @@ const SearchTab: ComponentType<{ onPick(product: CatalogProduct): void }> | unde
       }
     : undefined;
 /** The recent tab: a choice opens the copy form, so also behind F-032. */
-const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null; quick?: boolean }> | undefined =
+const RecentTab: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined =
   __FEATURE_F_102__ && __FEATURE_F_032__
-    ? function AddRecentTab({ date, meal, quick }) {
+    ? function AddRecentTab({ date, meal }) {
         const ctx = useFoodContext();
         if (!ctx) return null;
         return (
           <RecentEntries
-            {...(quick ? { quick } : {})}
             recent={foodRecent}
-            today={ctx.today}
             onPick={(entry) =>
               ctx.nav.go(ctx.nav.add({ copy: entry.id, ...(date ? { date } : {}), ...(meal ? { meal } : {}) }))
             }
@@ -622,6 +620,9 @@ function PersonalFoodsRoute(): ReactElement | null {
           personalFoods={foodPersonalFoods}
           {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
           tabs={tabs}
+          {...(__FEATURE_F_044__ && __FEATURE_F_020__ && __FEATURE_F_099__
+            ? { receivedHref: href(TEMPLATES_PATH) }
+            : {})}
         />
       )}
     </WithBack>
@@ -683,10 +684,21 @@ function LibraryRoute(): ReactElement | null {
   );
 }
 
+/** Where to get a first recipe, for the plan generator. */
+function FirstRecipeLinks(): ReactElement {
+  return (
+    <div className="list">
+      <ListRow to={href(`${FOOD_PATHS.personalFoods}?reteta=noua`)} title={tRecipe('food.recipe.new')} />
+      {__FEATURE_F_128__ ? <ListRow to={href(FOOD_PATHS.library)} title={tRecipe('food.library.link')} /> : null}
+    </div>
+  );
+}
+
 /** RT-79 SCR-082 (Task 172): the current week's plan over the plan, food, recipe and meal slot adapters. */
 function PlanRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
+  const recipeLinks = __FEATURE_F_099__ ? <FirstRecipeLinks /> : null;
   return (
     <PlanScreen
       {...ctx}
@@ -695,6 +707,15 @@ function PlanRoute(): ReactElement | null {
       recipes={foodRecipes}
       mealSlots={foodMealSlots}
       {...(__FEATURE_F_116__ ? { Filters: TimeCostFilters } : {})}
+      {...(__FEATURE_F_112__ || __FEATURE_F_129__
+        ? {
+            generator: {
+              variant: __FEATURE_F_112__ ? ('slots' as const) : ('goal' as const),
+              recipes: foodRecipes,
+              recipeLinks,
+            },
+          }
+        : {})}
       {...(__FEATURE_F_113__ ? { reviewPath: FOOD_PATHS.planReview } : {})}
       {...(__FEATURE_F_110__ || __FEATURE_F_112__ || __FEATURE_F_129__
         ? {
@@ -795,18 +816,7 @@ function PlanBuilderRoute({ variant }: { variant: PlanBuilderScreenProps['varian
       mealSlots={foodMealSlots}
       planPath={FOOD_PATHS.plan}
       {...(variant === 'training' && trainingWeek ? { readTrainingWeek: trainingWeek } : {})}
-      {...(__FEATURE_F_099__
-        ? {
-            recipeLinks: (
-              <div className="list">
-                <ListRow to={href(`${FOOD_PATHS.personalFoods}?reteta=noua`)} title={tRecipe('food.recipe.new')} />
-                {__FEATURE_F_128__ ? (
-                  <ListRow to={href(FOOD_PATHS.library)} title={tRecipe('food.library.link')} />
-                ) : null}
-              </div>
-            ),
-          }
-        : {})}
+      {...(__FEATURE_F_099__ ? { recipeLinks: <FirstRecipeLinks /> } : {})}
     />
   );
 }
@@ -976,15 +986,17 @@ const ShareLinkSlot: ComponentType<{ excluded: ReadonlyArray<string> }> | undefi
 /** RT-73 SCR-114 (Task 473): the picture of the day opened on `?data=`; only the chosen field names are saved. */
 function StoryRoute(): ReactElement | null {
   const ctx = useFoodContext();
-  const { search } = useRouter();
+  const { path, search, navigate } = useRouter();
   if (!ctx) return null;
   const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
   return (
     <WithBack parent={ctx.nav.day(date)}>
       <StoryScreen
         key={date}
+        onDate={(day) => navigate(`${path}?data=${day}`, { replace: true })}
         {...ctx}
         storySettings={foodStorySettings}
+        mealSlots={foodMealSlots}
         date={date}
         {...(ShareLinkSlot ? { LinkSlot: ShareLinkSlot } : {})}
       />

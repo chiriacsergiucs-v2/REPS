@@ -738,15 +738,15 @@ describe('SCR-021 workout header', () => {
     expect(screen.queryByText(/^Durată/)).toBeNull();
   });
 
-  test('a finish that fails says so in the action bar, next to the button', async () => {
+  test('a finish that fails says so in the header, next to the button', async () => {
     const strength = fakeStrength();
     startDraft(strength, [{ exercise: strength.seedExercise('Ramat cu bara'), load: '30', reps: 8 }]);
     setOnline(false);
     const { user } = open(strength);
     await user.click(await screen.findByRole('button', { name: t('active.finish') }));
     const message = await screen.findByText(t('active.offlineFinish'));
-    const bar = message.closest('.strength__bar') as HTMLElement;
-    expect(within(bar).getByRole('button', { name: t('active.finish') })).toBeTruthy();
+    const head = message.closest('.strength__head') as HTMLElement;
+    expect(within(head).getByRole('button', { name: t('active.finish') })).toBeTruthy();
   });
 
   test('set numbers are drawn only on the active workout, not on history or session lists', async () => {

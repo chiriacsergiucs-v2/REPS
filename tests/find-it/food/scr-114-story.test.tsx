@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import { tStory } from '@reps/i18n/w2food';
 import { ok } from '@reps/shared/result';
-import { foodStorySettings, type StorySettings } from '@reps/domain-food';
+import { foodMealSlots, foodStorySettings, type StorySettings } from '@reps/domain-food';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS, type Width } from '../setup.tsx';
@@ -50,6 +50,7 @@ beforeEach(() => {
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     downloads.push(this.download);
   });
+  vi.spyOn(foodMealSlots, 'listMealSlots').mockImplementation(async () => ok([]));
   vi.spyOn(foodStorySettings, 'saveStorySettings').mockImplementation(async (input) => {
     sent.push(input);
     return ok({ excludedFields: [...input.excludedFields], revision: sent.length });

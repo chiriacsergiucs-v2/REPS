@@ -49,20 +49,29 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
 
   return (
     <section className="export">
-      <HeroImage art="export-csv" variant="banner" />
-      <h1 tabIndex={-1} className="screen__title">
-        {t('export.title')}
-      </h1>
+      <div className="screen-header screen-header--stacked export__head">
+        <HeroImage art="export-csv" variant="thumb" />
+        <h1 tabIndex={-1} className="screen__title">
+          {t('export.title')}
+        </h1>
+      </div>
       <section className="card" aria-labelledby="export-workouts-title">
-        <h2 id="export-workouts-title" className="export__title">
-          <Icon name="dumbbell" />
+        <h2 id="export-workouts-title" className="visually-hidden">
           {t('export.workouts.title')}
         </h2>
-        <p>{t('export.scope')}</p>
-        <p>{t('export.leaves')}</p>
+        <div className="export__scope">
+          <span className="import__badge">
+            <Icon name="dumbbell" />
+          </span>
+          <div>
+            <p>{t('export.scope')}</p>
+            <p className="export__leaves">{t('export.leaves')}</p>
+          </div>
+        </div>
         {state === 'none' ? null : (
           <Button
             variant="primary"
+            icon="download"
             busy={state === 'preparing'}
             onPress={() => void download()}
             {...(ctx.online ? {} : { blockedReason: t('export.needsOnline') })}

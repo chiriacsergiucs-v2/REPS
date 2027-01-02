@@ -30,7 +30,6 @@ import {
   useToast,
   useFocusAfterRemoval,
   ReadError,
-  HeroImage,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { dayTotalLines } from '@reps/app-core/food';
@@ -148,20 +147,20 @@ export function AddFoodMenu(
         <span className="btn__label">{t('journal.addFood')}</span>
       </button>
       {open ? (
-        <ul id={listId} className="list food__add-list">
+        <ul id={listId} className="list">
           {items.includes('search') ? (
             <li>
-              <ListRow icon="search" to={nav.href(nav.search({ date }))} title={t('food.catalog.search.open')} />
+              <ListRow to={nav.href(nav.search({ date }))} title={t('food.catalog.search.open')} />
             </li>
           ) : null}
           {items.includes('scan') ? (
             <li>
-              <ListRow icon="barcode" to={nav.href(nav.scan({ date }))} title={t('food.scan.open')} />
+              <ListRow to={nav.href(nav.scan({ date }))} title={t('food.scan.open')} />
             </li>
           ) : null}
           {items.includes('label') ? (
             <li>
-              <ListRow icon="pencil" to={nav.href(nav.add({ date }))} title={t('food.add.label')} />
+              <ListRow to={nav.href(nav.add({ date }))} title={t('food.add.label')} />
             </li>
           ) : null}
           {items.includes('energyOnly') ? (
@@ -224,42 +223,34 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const go = (d: CivilDate) => nav.go(nav.day(d), { replace: true });
 
   return (
-    <div className="screen food food--day">
-      <div className="screen-header screen-header--stacked">
-        <HeroImage art="mancare" variant="thumb" />
-        <div className="screen-header__text">
-          <p className="food__eyebrow">{t('food.day.eyebrow')}</p>
-          <h1 ref={heading} tabIndex={-1} className="screen__title">
-            {t('food.day.title')}
-          </h1>
-        </div>
-      </div>
-      <div className="food__stepper">
-        <DateStepper
-          mode="day"
-          value={date}
-          today={today}
-          onChange={go}
-          onPick={(raw) => {
-            const picked = parseCivilDate(raw);
-            if (picked.ok) go(picked.value);
-          }}
-          after={
-            date !== today ? (
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  go(today);
-                  // "Azi" leaves with the step: focus goes to the heading, not to the page.
-                  heading.current?.focus();
-                }}
-              >
-                {t('date.today')}
-              </Button>
-            ) : null
-          }
-        />
-      </div>
+    <div className="screen food">
+      <h1 ref={heading} tabIndex={-1} className="screen__title">
+        {t('food.day.title')}
+      </h1>
+      <DateStepper
+        mode="day"
+        value={date}
+        today={today}
+        onChange={go}
+        onPick={(raw) => {
+          const picked = parseCivilDate(raw);
+          if (picked.ok) go(picked.value);
+        }}
+        after={
+          date !== today ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                go(today);
+                // "Azi" leaves with the step: focus goes to the heading, not to the page.
+                heading.current?.focus();
+              }}
+            >
+              {t('date.today')}
+            </Button>
+          ) : null
+        }
+      />
       {/* The stepper above stays mounted across dates, so it keeps focus and announces; the day below starts fresh. */}
       <DayBody key={date} {...props} heading={heading} />
     </div>
@@ -484,6 +475,7 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}
+        {...(confirm ? { body: `${entryName(confirm)} · ${energyText(confirm.energyValue, confirm.energyUnit)}` } : {})}
         confirmLabel={t('action.delete')}
         cancelLabel={t('action.cancel')}
         tone="danger"

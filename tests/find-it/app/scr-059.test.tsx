@@ -13,7 +13,7 @@ describe.each(WIDTHS)('SCR-059 at %i px', (width) => {
   test('T-297 UIAC-SCR059-01 About shows the app, this build and the controller with placeholders marked', async () => {
     renderApp({ route: '/despre', width, account: CLIENT });
     expect(await screen.findByRole('heading', { level: 1, name: t('legal.about.title') })).toBeTruthy();
-    expect(screen.getByText(t('legal.about.appName'))).toBeTruthy();
+    expect(screen.getByText(t('legal.about.appName'), { selector: 'dd' })).toBeTruthy();
     expect(screen.getByText(t('legal.about.buildValue', { build: '0', sha: 'dev' }))).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: t('legal.about.controller') })).toBeTruthy();
     expect(screen.getByText(t('legal.placeholder', { value: 'REPS' }))).toBeTruthy();

@@ -48,7 +48,7 @@ test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a 
   await client.getByRole('radiogroup', { name: 'Unitate' }).getByText('kg', { exact: true }).click();
   await client.getByRole('textbox', { name: 'Repetări' }).fill('8');
   await client.getByRole('button', { name: 'Salvează setul' }).click();
-  await client.getByRole('button', { name: 'Încheie antrenamentul' }).click();
+  await client.getByRole('button', { name: 'Finalizează' }).click();
   await expect(client.getByRole('heading', { level: 1, name: /^Antrenament din / })).toBeVisible();
 
   // Trainer: the client page lists the session (date and exercise, no count); the session reads 30 kg × 8 (T-083).

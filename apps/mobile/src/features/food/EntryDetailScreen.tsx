@@ -58,37 +58,39 @@ export function MissingEntry() {
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
+  const theme = useTheme();
   return (
-    <View accessible accessibilityLabel={[label, value].join(': ')}>
-      <AppText variant="caption" color="muted">
-        {label}
+    <View
+      accessible
+      accessibilityLabel={[label, value].join(': ')}
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        gap: theme.spacing.space2,
+        paddingVertical: theme.spacing.space2,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.colors.cardBorder,
+      }}
+    >
+      <AppText color="muted">{label}</AppText>
+      <AppText weight="600" shrink>
+        {value}
       </AppText>
-      <AppText>{value}</AppText>
     </View>
   );
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as entered. */
-function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; carbs: Decimal | null }) {
-  const theme = useTheme();
-  const rows: ReadonlyArray<[MessageKey, Decimal | null]> = [
-    ['nutrient.protein', props.protein],
-    ['nutrient.fat', props.fat],
-    ['nutrient.carbs', props.carbs],
+const macrosOfEntry = (entry: FoodEntry): ReadonlyArray<readonly [MessageKey, string]> => {
+  const text = (value: Decimal | null) =>
+    value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`;
+  return [
+    ['nutrient.protein', text(entry.proteinPerBasis)],
+    ['nutrient.fat', text(entry.fatPerBasis)],
+    ['nutrient.carbs', text(entry.carbohydratePerBasis)],
   ];
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-      {rows.map(([key, value]) => (
-        <Surface key={key} style={{ flexGrow: 1, flexBasis: 96, padding: theme.spacing.space4 }}>
-          <Detail
-            label={t(key)}
-            value={value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}
-          />
-        </Surface>
-      ))}
-    </View>
-  );
-}
+};
 
 type Load =
   | { kind: 'loading' }
@@ -105,6 +107,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [busy, once] = useSingleFlight();
+  const [mealLabel, setMealLabel] = useState<string | null>(null);
   const viewKey = `${accountId ?? ''}:${entryId}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
 
@@ -204,47 +207,74 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   // Two actions a row.
   const half = { flexGrow: 1, flexBasis: '45%' } as const;
   const source = copiedFrom?.key === viewKey ? copiedFrom.entry : null;
+  const subtitle = [portion, deleted || !entry.mealSlotId ? null : mealLabel].filter(Boolean).join(' · ');
+  const dayText = t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) });
+  const card = { gap: theme.spacing.space2, padding: theme.spacing.space6 };
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => foodRoutes.day(entry.journalDate)} />
-      <HeroImage art="detalii-intrare" variant="thumb" />
-      <AppText variant="caption" color="muted">
-        {tFoodMarks('food.detail.overline')}
-      </AppText>
-      <AppText accessibilityRole="header" variant="title">
-        {entryName(entry)}
-      </AppText>
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-        <AppText variant="display">
-          {entry.route === 'energy_only'
-            ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
-            : energyText(entry.energyValue, entry.energyUnit)}
-        </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="detalii-intrare" variant="thumb" />
+        <View style={{ flexShrink: 1, gap: theme.spacing.space1 }}>
+          <AppText variant="caption" color="muted">
+            {tFoodMarks('food.detail.overline')}
+          </AppText>
+          <AppText variant="title">{t('food.day.title')}</AppText>
+        </View>
+      </View>
+      <Surface style={card}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space4 }}>
+          <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+            <AppText accessibilityRole="header" variant="body" size={20} weight="700">
+              {entryName(entry)}
+            </AppText>
+            {subtitle ? (
+              <AppText variant="caption" color="muted">
+                {subtitle}
+              </AppText>
+            ) : null}
+          </View>
+          <AppText variant="title" color="focus" shrink>
+            {entry.route === 'energy_only'
+              ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
+              : energyText(entry.energyValue, entry.energyUnit)}
+          </AppText>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+          {macrosOfEntry(entry).map(([key, value]) => (
+            <View
+              key={key}
+              style={{
+                flexGrow: 1,
+                flexBasis: 88,
+                alignItems: 'center',
+                padding: theme.spacing.space2,
+                borderRadius: theme.radius.md,
+                backgroundColor: `${theme.colors.muted}14`,
+              }}
+            >
+              <AppText variant="caption" color="muted">
+                {t(key)}
+              </AppText>
+              <AppText weight="700">{value}</AppText>
+            </View>
+          ))}
+        </View>
       </Surface>
-      {FEATURE_F_008 && entry.catalogProductId && !deleted ? (
-        <EntryFavourite
-          key={entry.id}
-          accountId={accountId}
-          online={online}
-          productId={entry.catalogProductId}
-          name={entryName(entry)}
-        />
-      ) : null}
-      {FEATURE_F_104 && entry.catalogProductId && !deleted ? (
-        <RatingControl key={entry.id} accountId={accountId} online={online} productId={entry.catalogProductId} />
-      ) : null}
       {deleted ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner message={t('food.detail.deleted')} />
           <TextButton label={t('action.undoDelete')} disabled={busy} onPress={() => once(() => write(entry, false))} />
-          <Button
-            variant="secondary"
-            label={t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
-            onPress={() => foodRoutes.day(entry.journalDate)}
-          />
+          <Button variant="secondary" label={dayText} onPress={() => foodRoutes.day(entry.journalDate)} />
         </View>
       ) : null}
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ padding: theme.spacing.space6 }}>
+        <AppText accessibilityRole="header" variant="body" size={18} weight="700">
+          {tFoodMarks('food.detail.nutrition')}
+        </AppText>
+        {macrosOfEntry(entry).map(([key, value]) => (
+          <Detail key={key} label={t(key)} value={value} />
+        ))}
         <Detail label={t('food.detail.labelValue')} value={labelValue} />
         {entry.preparationState ? (
           <Detail label={t('food.detail.state')} value={t(PREP_KEY[entry.preparationState])} />
@@ -253,31 +283,60 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
         <Detail label={t('food.form.date')} value={formatCivilDate(entry.journalDate, 'short')} />
         <Detail label={t('food.detail.savedAt')} value={instantText(entry.recordedAt, entry.entryZone)} />
         <Detail label={t('food.detail.route')} value={t(ROUTE_KEY[entry.route])} />
-      </Surface>
-      {source ? (
-        <>
-          <Detail label={t('food.detail.copiedFrom')} value={shortDate(source.journalDate, today)} />
-          <Button
-            variant="secondary"
-            label={shortDate(source.journalDate, today)}
-            accessibilityLabel={t('a11y.itemAction', {
-              action: t('food.detail.copiedFrom'),
-              item: shortDate(source.journalDate, today),
-            })}
+        {source ? (
+          <TextButton
+            label={[t('food.detail.copiedFrom'), shortDate(source.journalDate, today)].join(': ')}
             onPress={() => foodRoutes.entry(source.id)}
           />
+        ) : null}
+      </Surface>
+      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
+      {deleted ? null : (
+        <>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+            <View style={half}>
+              <Button icon="pencil" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
+            </View>
+            <View style={half}>
+              <Button
+                variant="secondary"
+                icon="copy"
+                label={t('food.entry.copy')}
+                onPress={() => foodRoutes.copy(entry.id)}
+              />
+            </View>
+            <View style={half}>
+              <Button
+                variant="secondary"
+                icon="calendar"
+                label={t('food.repeat.action')}
+                onPress={() => foodRoutes.repeat(entry.id)}
+              />
+            </View>
+            <View style={half}>
+              <Button
+                variant="dangerSoft"
+                icon="trash"
+                label={t('action.delete')}
+                onPress={() => confirmDelete(entry)}
+              />
+            </View>
+          </View>
+          <View style={{ alignItems: 'center' }}>
+            {entry.route === 'energy_only' ? (
+              <View>
+                <TextButton
+                  label={t('food.detail.replace')}
+                  onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
+                />
+              </View>
+            ) : null}
+            <View>
+              <TextButton icon="calendar" label={dayText} onPress={() => foodRoutes.day(entry.journalDate)} />
+            </View>
+          </View>
         </>
-      ) : null}
-      {FEATURE_F_103 && !deleted ? (
-        <MealSlotPicker
-          key={entry.id}
-          accountId={accountId}
-          online={online}
-          entry={entry}
-          onEntry={(next) => setStored({ key: viewKey, load: { kind: 'ready', entry: next } })}
-        />
-      ) : null}
-      <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
+      )}
       {FEATURE_F_030 && entry.personalFoodId && !deleted ? (
         <EntryServings
           key={entry.id}
@@ -288,32 +347,28 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           zone={zone}
         />
       ) : null}
-      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
-      {deleted ? null : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-          <View style={half}>
-            <Button variant="primary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
-          </View>
-          <View style={half}>
-            <Button variant="secondary" label={t('food.entry.copy')} onPress={() => foodRoutes.copy(entry.id)} />
-          </View>
-          <View style={half}>
-            <Button variant="secondary" label={t('food.repeat.action')} onPress={() => foodRoutes.repeat(entry.id)} />
-          </View>
-          {entry.route === 'energy_only' ? (
-            <View style={half}>
-              <Button
-                variant="secondary"
-                label={t('food.detail.replace')}
-                onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
-              />
-            </View>
-          ) : null}
-          <View style={half}>
-            <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
-          </View>
-        </View>
-      )}
+      {FEATURE_F_008 && entry.catalogProductId && !deleted ? (
+        <EntryFavourite
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          productId={entry.catalogProductId}
+          name={entryName(entry)}
+        />
+      ) : null}
+      {FEATURE_F_103 && !deleted ? (
+        <MealSlotPicker
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          entry={entry}
+          onEntry={(next) => setStored({ key: viewKey, load: { kind: 'ready', entry: next } })}
+          onMealLabel={setMealLabel}
+        />
+      ) : null}
+      {FEATURE_F_104 && entry.catalogProductId && !deleted ? (
+        <RatingControl key={entry.id} accountId={accountId} online={online} productId={entry.catalogProductId} />
+      ) : null}
     </Screen>
   );
 }

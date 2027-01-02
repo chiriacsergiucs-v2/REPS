@@ -4,6 +4,7 @@
 // at the end are the ids `validatePersonalFood` returns (model/personal-food.ts); no value or example food is coded.
 export const roFoodPersonal = {
   'food.personal.title': 'Alimente proprii',
+  'food.personal.subtitle': 'Creează și gestionează rețetele tale zilnice',
   'food.personal.listLabel': 'Alimentele tale',
   'food.personal.empty': 'Nu ai niciun aliment propriu încă.',
   'food.personal.formTitle': 'Aliment nou',

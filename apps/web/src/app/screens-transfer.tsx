@@ -15,6 +15,7 @@ import {
   PreviewScreen,
   ResultScreen,
   transferUndo,
+  importHistory,
   type ActivityContext,
   type TransferContext,
 } from '../domains/transfer/index.ts';
@@ -101,7 +102,7 @@ function ExportRoute(): ReactElement | null {
 function transferScreen(routeId: string): ReactElement | null {
   if (__FEATURE_F_023__) {
     const screens: Record<string, (ctx: TransferContext) => ReactElement | null> = {
-      'RT-26': (ctx) => <FileScreen ctx={ctx} />,
+      'RT-26': (ctx) => <FileScreen ctx={ctx} history={importHistory} />,
       'RT-27': (ctx) => <ColumnsScreen ctx={ctx} />,
       'RT-28': (ctx) => <ExercisesScreen ctx={ctx} />,
       'RT-29': (ctx) => <PreviewScreen ctx={ctx} />,

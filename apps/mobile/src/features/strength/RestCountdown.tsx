@@ -3,7 +3,7 @@
 import { formatCountdown, restCountdown, type WorkoutDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
-import { AppText, Button, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Surface, TextButton, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
@@ -33,27 +33,36 @@ export function RestCountdown(props: {
   return (
     <Surface
       style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
         gap: theme.spacing.space2,
-        paddingVertical: theme.spacing.space4,
+        paddingVertical: theme.spacing.space2,
         paddingHorizontal: theme.spacing.space4,
       }}
     >
-      <View style={{ alignItems: 'center' }}>
-        <AppText variant="title" weight="700">
-          {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
+      {countdown.done ? (
+        <AppText weight="700" shrink>
+          {t('timer.done')}
         </AppText>
-      </View>
-      {onAdjust && !countdown.done ? (
-        <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
-          <View style={{ flex: 1 }}>
-            <Button variant="secondary" label={t('timer.less')} onPress={() => onAdjust(-15)} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button variant="secondary" label={t('timer.more')} onPress={() => onAdjust(15)} />
-          </View>
+      ) : (
+        <View accessible style={{ flexShrink: 1 }}>
+          <AppText variant="caption" color="muted" weight="700">
+            {t('exercise.pause')}
+          </AppText>
+          <AppText size={22} weight="800">
+            {formatCountdown(countdown.remainingSeconds)}
+          </AppText>
         </View>
+      )}
+      {onAdjust && !countdown.done ? (
+        <>
+          <TextButton label={t('timer.less')} onPress={() => onAdjust(-15)} />
+          <TextButton label={t('timer.more')} onPress={() => onAdjust(15)} />
+        </>
       ) : null}
-      {onStop ? <Button variant="primary" label={t('timer.stop')} onPress={onStop} /> : null}
+      {onStop ? <TextButton label={t('timer.stop')} onPress={onStop} /> : null}
     </Surface>
   );
 }

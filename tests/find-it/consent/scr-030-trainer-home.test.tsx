@@ -25,14 +25,14 @@ describe.each(WIDTHS)('SCR-030 trainer home link at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('UIAC-SCR030-05 AC-F098-11 one accepted client: the link is found under "Ca antrenor" and opens SCR-069', async () => {
+  test('UIAC-SCR030-05 AC-F098-11 one accepted client: the link is found under "Clienții mei" and opens SCR-069', async () => {
     const consent = fakeConsent({ me: TRAINER.id });
     consent.connections.push(
       connection(CLIENT.id, { myPosition: 'trainer', trainerId: TRAINER.id, clientLabel: 'Ana – luni/joi' }),
     );
     const { user } = renderApp({ route: '/conexiuni', width, account: TRAINER, data: { consent } });
-    const asTrainer = await screen.findByRole('heading', { level: 2, name: t('conn.asTrainer') });
-    const link = within(asTrainer.closest('section') as HTMLElement).getByRole('link', { name: LINK() });
+    const clients = await screen.findByRole('heading', { level: 2, name: t('conn.myClients') });
+    const link = within(clients.closest('section') as HTMLElement).getByRole('link', { name: LINK() });
     expect(link.getAttribute('href')).toBe(href('/conexiuni/panou'));
     await user.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: tWidgets('trainerHome.title') })).toBeTruthy();

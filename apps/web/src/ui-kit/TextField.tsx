@@ -11,6 +11,8 @@ export interface TextFieldProps {
   type?: 'text' | 'email' | 'date' | 'datetime-local' | 'time';
   multiline?: boolean;
   hint?: string;
+  /** Already translated example of what the field takes; the label stays the name. */
+  placeholder?: string;
   error?: string;
   autoComplete?: string;
   inputMode?: 'text' | 'numeric' | 'email' | 'decimal';
@@ -50,6 +52,7 @@ export function TextField(props: TextFieldProps): ReactElement {
     id,
     ref: props.inputRef,
     value,
+    placeholder: props.placeholder,
     onBlur,
     readOnly: props.readOnly,
     maxLength: props.maxLength,

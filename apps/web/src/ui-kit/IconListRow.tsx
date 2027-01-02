@@ -5,6 +5,7 @@ import { ListRow } from './ListRow.tsx';
 
 export interface IconListRowProps {
   icon: IconName;
+  iconTone?: 'brand' | 'fresh' | 'accent';
   /** Already translated title and optional second line. */
   label: string;
   detail?: string;
@@ -14,10 +15,11 @@ export interface IconListRowProps {
   onClick?: () => void;
 }
 
-export function IconListRow({ icon, label, detail, to, onClick }: IconListRowProps): ReactElement {
+export function IconListRow({ icon, iconTone, label, detail, to, onClick }: IconListRowProps): ReactElement {
   return (
     <ListRow
       icon={icon}
+      {...(iconTone === undefined ? {} : { iconTone })}
       title={label}
       {...(detail === undefined ? {} : { meta: detail })}
       {...(to === undefined ? {} : { to })}

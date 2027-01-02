@@ -17,6 +17,9 @@ import {
   useTheme,
   Card,
   HeroImage,
+  Icon,
+  List,
+  ListRow,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -145,67 +148,88 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
     <Screen scroll>
       {back}
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
-      <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
-      <AppText variant="title">{t('sharing.title', { trainer })}</AppText>
-      <AppText color="muted">{t('inv.identity', { trainer, email: c.trainerEmail })}</AppText>
+      <View style={{ alignItems: 'center', gap: theme.spacing.space2 }}>
+        <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
+        <AppText variant="title" align="center">
+          {t('sharing.title', { trainer })}
+        </AppText>
+        <AppText color="muted" align="center">
+          {t('inv.identity', { trainer, email: c.trainerEmail })}
+        </AppText>
+      </View>
       {stale ? <StatusBanner tone="error" message={t('sharing.stale')} /> : null}
-      <AppText variant="caption" color="muted">
+      <AppText accessibilityRole="header" size={18}>
         {t('sharing.confirmedLabel')}
       </AppText>
-      <Card>
-        {CATEGORIES.map((category, index) => {
-          const confirmed = c.grants[category].state;
-          const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-          const row = rows[category];
-          const state = typeof row === 'string' ? row : 'unconfirmed';
-          return (
-            <View
-              key={category}
-              style={{
-                gap: theme.spacing.space2,
-                paddingVertical: theme.spacing.space2,
-                borderTopWidth: index > 0 ? 1 : 0,
-                borderTopColor: theme.colors.cardBorder,
-              }}
-            >
-              <View accessible style={{ gap: theme.spacing.space2 }}>
-                <AppText>{categoryName(category)}</AppText>
-                <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
+      {CATEGORIES.map((category) => {
+        const confirmed = c.grants[category].state;
+        const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
+        const row = rows[category];
+        const state = typeof row === 'string' ? row : 'unconfirmed';
+        const tone = category === 'workouts' ? theme.colors.brand : theme.colors.fresh;
+        return (
+          <Card key={category}>
+            <View accessible style={{ flexDirection: 'row', gap: theme.spacing.space4 }}>
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 24,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: `${tone}24`,
+                }}
+              >
+                <Icon name={category === 'workouts' ? 'dumbbell' : 'utensils'} color={tone} />
               </View>
-              {/* Kept while the change is requested, so screen-reader focus is not lost. */}
-              <Button
-                label={actionLabel(to)}
-                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
-                variant={to === 'shared' ? 'secondary' : 'danger'}
-                disabled={state === 'requested'}
-                onPress={() => setConfirming({ category, to })}
-              />
-              {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
-              {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
-              {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
+              <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                <AppText weight="700">{categoryName(category)}</AppText>
+                <AppText variant="caption" color="brand" weight="600">
+                  {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
+                </AppText>
+                {state === 'requested' ? null : (
+                  <AppText color="muted">{t(CONFIRM[category][confirmed], { trainer })}</AppText>
+                )}
+              </View>
             </View>
-          );
-        })}
-      </Card>
-      <AppText variant="caption" color="muted">
+            {/* Kept while the change is requested, so screen-reader focus is not lost. */}
+            <Button
+              label={actionLabel(to)}
+              accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
+              variant={to === 'shared' ? 'primary' : 'secondary'}
+              disabled={state === 'requested'}
+              onPress={() => setConfirming({ category, to })}
+            />
+            {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
+            {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
+            {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
+          </Card>
+        );
+      })}
+      <AppText variant="caption" color="muted" align="center">
         {t('sharing.endHint')}
       </AppText>
-      <Card title={t('sharing.history')}>
-        {history.status === 'loading' ? <LoadingLine /> : null}
-        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
-        {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
-        {history.status === 'ready'
-          ? history.value.map((v) => (
-              <AppText key={v.id}>
-                {t('sharing.historyRow', {
-                  datetime: formatDateTime(v.changedAt),
-                  category: categoryName(v.category),
-                  state: stateName(v.state),
-                })}
-              </AppText>
-            ))
-          : null}
-      </Card>
+      <AppText accessibilityRole="header" size={18}>
+        {t('sharing.history')}
+      </AppText>
+      {history.status === 'loading' ? <LoadingLine /> : null}
+      {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
+      {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
+      {history.status === 'ready' ? (
+        <List>
+          {history.value.map((v) => (
+            <ListRow
+              key={v.id}
+              icon="history"
+              title={t('sharing.historyRow', {
+                datetime: formatDateTime(v.changedAt),
+                category: categoryName(v.category),
+                state: stateName(v.state),
+              })}
+            />
+          ))}
+        </List>
+      ) : null}
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

@@ -107,8 +107,8 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
 
   return (
     <div className="screen food">
-      <div className="screen-header screen-header--stacked">
-        <HeroImage art="sabloane-trimise" variant="banner" />
+      <div className="screen-header b5-head">
+        <HeroImage art="sabloane-trimise" variant="thumb" />
         <ScreenTitle>{tS4('templates.title')}</ScreenTitle>
       </div>
       {own.status === 'loading' ? <LoadingState rows={3} /> : null}
@@ -116,10 +116,10 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       {sends.status === 'error' ? <ReadError text={readFailureText(sends.error)} onRetry={reloadSends} /> : null}
       {own.status === 'ready' && own.value.length === 0 ? <EmptyState text={tS4('templates.empty')} /> : null}
       {own.status === 'ready' && own.value.length > 0 ? (
-        <ul className="food__list food__list--cards">
+        <ul className="b5-cards">
           {own.value.map((template) => (
-            <li key={template.id} data-row={template.id} className="card food__entry food__entry--card">
-              <span className="food__entry-text">{template.name}</span>
+            <li key={template.id} data-row={template.id} className="card b5-template">
+              <span className="card__title">{template.name}</span>
               <span className="food__meta">
                 {t('food.personal.rowMeta', {
                   energy: energyText(template.energyValue, template.energyUnit),
@@ -128,8 +128,8 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
               </span>
               {/* Unread sends are not "sent to nobody": the boxes wait for the read (QG-15). */}
               {sends.status === 'ready' ? (
-                <fieldset>
-                  <legend>{tS4('templates.sendTo')}</legend>
+                <fieldset className="b5-sends">
+                  <legend className="field__label">{tS4('templates.sendTo')}</legend>
                   {clients.length === 0 ? <p>{tS4('templates.noClients')}</p> : null}
                   {clients.map((client) => (
                     <Checkbox
@@ -143,22 +143,24 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
                   ))}
                 </fieldset>
               ) : null}
-              <Button
-                variant="secondary"
-                accessibleName={tS4('templates.editAccessible', { name: template.name })}
-                onPress={() => {
-                  openAsking(template);
-                }}
-              >
-                {tS4('templates.edit')}
-              </Button>
-              <Button
-                variant="danger"
-                accessibleName={tS4('templates.deleteAccessible', { name: template.name })}
-                onPress={() => setRemoving(template)}
-              >
-                {tS4('templates.delete')}
-              </Button>
+              <div className="b5-pair">
+                <Button
+                  variant="secondary"
+                  accessibleName={tS4('templates.editAccessible', { name: template.name })}
+                  onPress={() => {
+                    openAsking(template);
+                  }}
+                >
+                  {tS4('templates.edit')}
+                </Button>
+                <Button
+                  variant="danger"
+                  accessibleName={tS4('templates.deleteAccessible', { name: template.name })}
+                  onPress={() => setRemoving(template)}
+                >
+                  {tS4('templates.delete')}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
@@ -167,6 +169,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       {editing === null ? (
         <Button
           variant="primary"
+          icon="plus"
           buttonRef={newButton}
           onPress={() => {
             command.setMessage(null);
@@ -304,11 +307,12 @@ function TemplateForm({
   };
 
   return (
-    <section className="card" aria-labelledby="template-form">
-      <h2 ref={heading} id="template-form" tabIndex={-1}>
+    <section aria-labelledby="template-form" className="card">
+      <h2 ref={heading} id="template-form" tabIndex={-1} className="card__title">
         {tS4(template ? 'templates.formEdit' : 'templates.formNew')}
       </h2>
       <form
+        className="food"
         ref={form}
         noValidate
         onSubmit={(event) => {
@@ -323,25 +327,28 @@ function TemplateForm({
           {...error('name')}
         />
         <ChoiceGroup
+          appearance="chips"
           legend={t('food.personal.basis')}
           value={draft.basis}
           options={PERSONAL_FOOD_BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
           onChange={(basis) => update({ basis })}
           {...error('basis')}
         />
-        <NumberField
-          label={t('food.personal.energyValue')}
-          value={draft.energyValue}
-          onChange={(energyValue) => update({ energyValue })}
-          {...error('energyValue')}
-        />
-        <ChoiceGroup
-          legend={t('food.personal.energyUnit')}
-          value={draft.energyUnit}
-          options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-          onChange={(energyUnit) => update({ energyUnit })}
-          {...error('energyUnit')}
-        />
+        <div className="b5-pair">
+          <NumberField
+            label={t('food.personal.energyValue')}
+            value={draft.energyValue}
+            onChange={(energyValue) => update({ energyValue })}
+            {...error('energyValue')}
+          />
+          <ChoiceGroup
+            legend={t('food.personal.energyUnit')}
+            value={draft.energyUnit}
+            options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+            onChange={(energyUnit) => update({ energyUnit })}
+            {...error('energyUnit')}
+          />
+        </div>
         <NumberField
           label={t('food.personal.protein')}
           value={draft.proteinPerBasis}
@@ -370,7 +377,7 @@ function TemplateForm({
         <Button variant="primary" type="submit" busy={command.busy}>
           {tS4('templates.save')}
         </Button>
-        <Button variant="text" onPress={onClose}>
+        <Button variant="secondary" onPress={onClose}>
           {tS4('templates.cancel')}
         </Button>
       </form>

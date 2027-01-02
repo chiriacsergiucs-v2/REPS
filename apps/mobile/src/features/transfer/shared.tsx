@@ -7,7 +7,19 @@ import { columnName } from '@reps/app-core/transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, StatusBarStrip, useScreenPadding, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Card,
+  HeroImage,
+  Icon,
+  Screen,
+  StatusBarStrip,
+  useScreenPadding,
+  useTheme,
+  type IconName,
+} from '@reps/ui-native';
 import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
@@ -84,7 +96,7 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
   const stepText = t('import.step', { n: String(step) });
   const stepName = t(STEP_NAMES[step - 1] ?? 'import.stepName.1');
   return (
-    <View accessible accessibilityLabel={[stepText, stepName].join(': ')}>
+    <View accessible accessibilityLabel={[stepText, stepName].join(': ')} style={{ alignItems: 'center' }}>
       <AppText color="muted">{stepText}</AppText>
       <AppText variant="caption" color="muted">
         {stepName}
@@ -118,16 +130,21 @@ export function WizardPage<T>({
   const top = (
     <>
       {back ? <BackControl label={t('action.back')} onPress={back} /> : null}
-      <AppText accessibilityRole="header" variant="title">
-        {t('import.title')}
-      </AppText>
-      <StepIndicator step={step} />
+      <Card>
+        <View style={{ alignItems: 'center', gap: theme.spacing.space2 }}>
+          {step === 1 ? <HeroImage art="import-csv" variant="thumb" /> : null}
+          <AppText accessibilityRole="header" variant="title" align="center">
+            {t('import.title')}
+          </AppText>
+          <StepIndicator step={step} />
+          {heading ? (
+            <AppText accessibilityRole="header" variant="body" color="muted" align="center">
+              {heading}
+            </AppText>
+          ) : null}
+        </View>
+      </Card>
       <DraftFailedNotice />
-      {heading ? (
-        <AppText accessibilityRole="header" variant="body" color="muted">
-          {heading}
-        </AppText>
-      ) : null}
       {children}
     </>
   );
@@ -206,7 +223,7 @@ export function WizardActions({
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       {blockedReason ? (
-        <AppText variant="caption" color="muted">
+        <AppText variant="caption" color="muted" align="center">
           {blockedReason}
         </AppText>
       ) : null}
@@ -215,6 +232,25 @@ export function WizardActions({
         <Button label={t('action.continue')} onPress={onContinue} disabled={blockedReason !== undefined} />
       ) : null}
       {busy ? null : <Button label={t('import.cancel')} variant="danger" onPress={confirmCancel} />}
+    </View>
+  );
+}
+
+/** The drawn tinted circle with its glyph. */
+export function IconBadge({ name, tone = 'brand' }: { name: IconName; tone?: 'brand' | 'fresh' | 'accent' }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: `${theme.colors[tone]}24`,
+      }}
+    >
+      <Icon name={name} color={theme.colors[tone]} size={24} />
     </View>
   );
 }
@@ -238,14 +274,16 @@ export function RawRowsTable({
   const cell = { width: 120, padding: theme.spacing.space1 } as const;
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {caption}
-      </AppText>
-      <ScrollView horizontal accessibilityLabel={caption}>
+      <AppText size={18}>{caption}</AppText>
+      <ScrollView
+        horizontal
+        accessibilityLabel={caption}
+        style={{ borderWidth: 1, borderColor: theme.colors.cardBorder, borderRadius: theme.radius.md }}
+      >
         <View>
           {/* Each data row says its column names, so the header row is not read by itself. */}
           <View
-            style={{ flexDirection: 'row' }}
+            style={{ flexDirection: 'row', backgroundColor: `${theme.colors.muted}1a` }}
             accessibilityElementsHidden={rows.length > 0}
             importantForAccessibility={rows.length > 0 ? 'no-hide-descendants' : 'auto'}
           >
@@ -258,7 +296,12 @@ export function RawRowsTable({
             ))}
           </View>
           {rows.map((row, r) => (
-            <View key={r} style={{ flexDirection: 'row' }} accessible accessibilityLabel={rowSpoken(row, header)}>
+            <View
+              key={r}
+              style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: theme.colors.cardBorder }}
+              accessible
+              accessibilityLabel={rowSpoken(row, header)}
+            >
               {Array.from({ length: width }, (_, i) => (
                 <View key={i} style={cell}>
                   <AppText variant="caption">{row[i] ?? ''}</AppText>

@@ -2,12 +2,12 @@
 // actions (Continuă, Înapoi, Anulează importul with its confirmation) and the text helpers. Every visible string goes
 // through t() (QG-07, ADR-014). "Anulează importul" and "Înapoi" are not rendered while the import is sending or
 // unconfirmed, because the import may already be committed (RV3-006).
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useId, useState, type InputHTMLAttributes, type ReactElement, type ReactNode, type Ref } from 'react';
 import { columnName } from '@reps/app-core/transfer';
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
-import { Button, ConfirmDialog, useDocumentTitle } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, HeroImage, Icon, useDocumentTitle } from '../../../ui-kit/index.ts';
 import type { TransferData } from '@reps/domain-transfer/data';
 import { resetWizard, type WizardState } from '@reps/domain-transfer';
 import './transfer.css';
@@ -86,13 +86,54 @@ export function WizardPage({
   useDocumentTitle(t('import.title'));
   return (
     <section className="import">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('import.title')}
-      </h1>
-      <StepIndicator step={step} />
-      {heading ? <h2 tabIndex={-1}>{heading}</h2> : null}
+      <div className="card import__intro">
+        {step === 1 ? <HeroImage art="import-csv" variant="thumb" /> : null}
+        <h1 tabIndex={-1} className="screen__title">
+          {t('import.title')}
+        </h1>
+        <StepIndicator step={step} />
+        {heading ? <h2 tabIndex={-1}>{heading}</h2> : null}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** The drawn drop area. The file input covers all of it, unseen but focusable, and is named by the title. */
+export function FilePicker({
+  title,
+  hint,
+  inputRef,
+  ...input
+}: {
+  title: string;
+  hint?: string;
+  inputRef?: Ref<HTMLInputElement>;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'id' | 'className'>): ReactElement {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  return (
+    <div className="import__pick">
+      <span className="import__badge">
+        <Icon name="upload" size={24} />
+      </span>
+      <label htmlFor={id} className="import__pick-title">
+        {title}
+      </label>
+      {hint ? (
+        <p id={hintId} className="field__hint">
+          {hint}
+        </p>
+      ) : null}
+      <input
+        {...input}
+        ref={inputRef}
+        id={id}
+        type="file"
+        className="import__file-input"
+        aria-describedby={hint ? hintId : undefined}
+      />
+    </div>
   );
 }
 

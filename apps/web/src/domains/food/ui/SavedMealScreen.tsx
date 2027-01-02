@@ -16,7 +16,6 @@ import type { FoodDay } from '@reps/domain-food/data';
 import type { FoodSavedMeals } from '@reps/domain-food';
 import {
   Button,
-  Checkbox,
   EmptyState,
   LoadingState,
   readFailureText,
@@ -24,10 +23,13 @@ import {
   useDiscardGuard,
   useFocusRefusal,
   HeroImage,
+  Icon,
 } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
+
+const SEPARATOR = ' · ';
 
 export interface SavedMealScreenProps extends FoodContext {
   savedMeals: FoodSavedMeals;
@@ -102,13 +104,16 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <div className="screen-header">
-        <h1 tabIndex={-1} className="screen__title">
-          {t('food.savedMeal.title')}
-        </h1>
+      <div className="screen-header b4-head-start">
         <HeroImage art="mese-salvate" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('food.savedMeal.title')}
+          </h1>
+          <p className="b4-subtitle">{t('food.savedMeal.subtitle')}</p>
+        </div>
       </div>
-      <section ref={logBox} aria-label={t('food.savedMeal.title')}>
+      <section ref={logBox} className="b4-plain" aria-label={t('food.savedMeal.title')}>
         <TextField
           type="date"
           label={t('food.savedMeal.logTo')}
@@ -140,21 +145,36 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
         ) : null}
         {meals.kind === 'ready' && meals.meals.length === 0 ? <EmptyState text={t('food.savedMeal.empty')} /> : null}
         {meals.kind === 'ready' && meals.meals.length > 0 ? (
-          <ul className="food__list food__saved-meals">
-            {meals.meals.map((meal) => (
-              <li key={meal.id} className="food__entry">
-                <span className="food__entry-text">{meal.name}</span>
-                <span className="food__meta">{entriesText(meal.lines.length)}</span>
-                {savedMealTotals(meal.lines).map((total) => (
-                  <span key={total.unit} className="food__meta">
-                    {energyText(total.totalUnrounded, total.unit)}
+          <ul className="b4-meals">
+            {meals.meals.map((meal, index) => {
+              const names = meal.lines.flatMap((line) => (line.foodName ? [line.foodName] : []));
+              return (
+                <li key={meal.id} className="card b4-meal">
+                  <span className={index % 2 ? 'row__icon row__icon--fresh' : 'row__icon'} aria-hidden="true">
+                    <Icon name="utensils" />
                   </span>
-                ))}
-                <Button variant="secondary" busy={busyId === meal.id} onPress={() => void log(meal)}>
-                  {t('food.savedMeal.log', { name: meal.name })}
-                </Button>
-              </li>
-            ))}
+                  <h2 className="card__title">{meal.name}</h2>
+                  <p className="b4-meal__lines">
+                    {names.length === meal.lines.length ? names.join(', ') : entriesText(meal.lines.length)}
+                    {savedMealTotals(meal.lines).map((total) => (
+                      <strong key={total.unit}>
+                        {SEPARATOR}
+                        {energyText(total.totalUnrounded, total.unit)}
+                      </strong>
+                    ))}
+                  </p>
+                  <Button
+                    variant="primary"
+                    icon="plus"
+                    busy={busyId === meal.id}
+                    accessibleName={t('food.savedMeal.log', { name: meal.name })}
+                    onPress={() => void log(meal)}
+                  >
+                    {t('food.savedMeal.logShort')}
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
       </section>
@@ -237,8 +257,11 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   };
 
   return (
-    <section ref={saveBox} aria-labelledby="saved-meals-save">
-      <h2 id="saved-meals-save">{t('food.savedMeal.saveAction')}</h2>
+    <section ref={saveBox} className="card b4-form" aria-labelledby="saved-meals-save">
+      <h2 id="saved-meals-save" className="card__title">
+        {t('food.savedMeal.saveAction')}
+      </h2>
+      <p className="b4-subtitle">{t('food.savedMeal.pickHint')}</p>
       <form
         noValidate
         style={{ display: 'contents' }}
@@ -280,25 +303,33 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
             {...(refusedField === 'lines' ? { 'aria-invalid': true, 'aria-describedby': messageId } : {})}
           >
             <ul className="food__list">
-              {saveable.map((entry) => (
-                <li key={entry.id} className="food__entry">
-                  <Checkbox
-                    label={[entryName(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    checked={picked.has(entry.id)}
-                    onChange={(on) => {
-                      setRefusedField(null);
-                      setPicked((prev) => {
-                        const next = new Set(prev);
-                        if (on) next.add(entry.id);
-                        else next.delete(entry.id);
-                        return next;
-                      });
-                    }}
-                  />
-                </li>
-              ))}
+              {saveable.map((entry) => {
+                const name = [entryName(entry), portionText(entry)].filter(Boolean).join(' · ');
+                const energy = energyText(entry.energyValue, entry.energyUnit);
+                return (
+                  <li key={entry.id}>
+                    <label className="checkbox">
+                      <input
+                        type="checkbox"
+                        aria-label={[name, energy].join(SEPARATOR)}
+                        checked={picked.has(entry.id)}
+                        onChange={(event) => {
+                          const on = event.target.checked;
+                          setRefusedField(null);
+                          setPicked((prev) => {
+                            const next = new Set(prev);
+                            if (on) next.add(entry.id);
+                            else next.delete(entry.id);
+                            return next;
+                          });
+                        }}
+                      />
+                      <span className="b4-pick__name">{name}</span>
+                      <span className="b4-pick__energy">{energy}</span>
+                    </label>
+                  </li>
+                );
+              })}
             </ul>
           </fieldset>
         ) : null}

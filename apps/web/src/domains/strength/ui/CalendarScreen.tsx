@@ -48,7 +48,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const go = (m: CivilMonth) => nav.calendar && nav.go(nav.calendar(m), { replace: true });
 
   return (
-    <section className="strength">
+    <section className="strength b13-calendar">
       <div className="screen-header strength__header-lead">
         <HeroImage art="calendar" variant="thumb" />
         <div className="screen-header__text">
@@ -211,26 +211,24 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
             ) : null}
             {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
             {Array.isArray(sessions) ? (
-              <div className="card">
-                <ul className="list">
-                  {sessions.map((s) => (
-                    <li key={s.id}>
-                      <ListRow
-                        icon="dumbbell"
-                        to={nav.href(nav.session(s.id))}
-                        title={s.routineName ?? sessionExerciseNames(s.sets)}
-                        meta={[
-                          s.routineName ? sessionExerciseNames(s.sets) : null,
-                          exercisesText(s.sets),
-                          setsText(s.sets.length),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul className="list">
+                {sessions.map((s) => (
+                  <li key={s.id}>
+                    <ListRow
+                      icon="dumbbell"
+                      to={nav.href(nav.session(s.id))}
+                      title={s.routineName ?? sessionExerciseNames(s.sets)}
+                      meta={[
+                        s.routineName ? sessionExerciseNames(s.sets) : null,
+                        exercisesText(s.sets),
+                        setsText(s.sets.length),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    />
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </>
         ) : null}

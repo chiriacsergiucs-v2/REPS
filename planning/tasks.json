@@ -50103,7 +50103,7 @@
         ],
         "tests": []
       },
-      "evidence": "Every drawn screen takes the Watercolor layout and painting on web and phone (branch ops_i_did_it_again/dazzling-wright-yj1iy3, 2027-01-01). Local: typecheck, lint and the touched tests pass. Not merged, deployed or seen on a device.",
+      "evidence": "Every drawn screen takes the Watercolor layout and painting on web and phone (branch ops_i_did_it_again/dazzling-wright-yj1iy3, 2027-01-01). Local: typecheck, lint and the touched tests pass. Not merged, deployed or seen on a device. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50127,7 +50127,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Favorite and Create tabs built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Favorite and Create tabs built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50151,7 +50151,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Quick suggestions list built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Quick suggestions list built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50175,7 +50175,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Session progress on the workout card built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Session progress on the workout card built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50199,7 +50199,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Recent progress tiles (weight, weekly volume) and the trainer access line built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Recent progress tiles (weight, weekly volume) and the trainer access line built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50223,7 +50223,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Anterior and Stare columns built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Anterior and Stare columns built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",
@@ -50247,7 +50247,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Routine name in the workout header built on web and phone (same branch, 2027-01-01); not merged.",
+      "evidence": "Routine name in the workout header built on web and phone (same branch, 2027-01-01); not merged. PR #625 (2027-01-02): screens restyled to the drawings on web and phone; affected tests pass locally; not merged; phone not run on a device.",
       "history": [
         {
           "date": "2027-01-01",

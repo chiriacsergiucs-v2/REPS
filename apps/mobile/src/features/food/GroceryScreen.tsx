@@ -3,7 +3,7 @@
 // never rebuilt. One command runs at a time and every list control waits for it; an unconfirmed one is resent as it was,
 // with its operation id (ADR-010), and the list shown is the answered or read one with the higher revision.
 import { t } from '@reps/i18n';
-import { GROCERY_UNITS, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
+import { GROCERY_UNITS, groceryLineSave, groceryQuantityText, groceryUnitLabel } from '@reps/app-core/grocery';
 import { tGrocery } from '@reps/i18n/food-grocery';
 import { tPlan } from '@reps/i18n/food-plan';
 import { baseCommandMessage } from '@reps/i18n/food-keys';
@@ -33,6 +33,9 @@ import {
   BottomSheet,
   Button,
   Card,
+  List,
+  ProgressRing,
+  TextButton,
   Checkbox,
   ChoiceGroup,
   ConfirmDialog,
@@ -102,6 +105,8 @@ function Grocery({ accountId, online, today }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState('');
   const [dialog, setDialog] = useState<'add' | 'diary' | 'recipes' | 'clear' | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [editing, setEditing] = useState<GroceryItem | null>(null);
   const [removing, setRemoving] = useState<{ id: Uuid; name: string } | null>(null);
   /** Recipes of the last build that have no ingredient rows, so gave no lines. */
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -112,10 +117,12 @@ function Grocery({ accountId, online, today }: Props) {
   // A read that started before a command may answer after it: the higher revision wins.
   const list = answered && (data?.list?.revision ?? 0) < answered.revision ? answered : (data?.list ?? null);
   const items = list?.items ?? [];
+  const bought = items.filter((item) => item.checked).length;
   const locked = busy || held !== null;
 
   /** Opening or closing a sheet by hand drops the message of what came before. */
-  const show = (next: typeof dialog) => {
+  const show = (next: typeof dialog, item: GroceryItem | null = null) => {
+    setEditing(item);
     setError(null);
     setDialog(next);
   };
@@ -208,30 +215,62 @@ function Grocery({ accountId, online, today }: Props) {
     const shown = items.filter((item) => item.checked === checked);
     if (shown.length === 0) return null;
     return (
-      <Card title={tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy')}>
-        {shown.map((item) => {
-          const name = item.label ?? t('food.entry.unnamed');
-          return (
-            <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
-              <View style={{ flex: 1 }}>
-                <Checkbox
-                  label={[name, groceryQuantityText(item)].join(' · ')}
-                  checked={item.checked}
-                  disabled={locked}
-                  onChange={(on) => check(item, on)}
-                />
-              </View>
-              <MenuButton
-                label={t('food.entry.menu', { name })}
-                closeLabel={t('action.cancel')}
-                disabled={locked}
-                items={[
-                  { label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) },
-                ]}
-              />
-            </View>
-          );
-        })}
+      <Card
+        title={tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy') + ' · ' + String(shown.length)}
+        action={
+          checked ? (
+            <TextButton
+              label={tGrocery(collapsed ? 'food.grocery.expand' : 'food.grocery.collapse')}
+              onPress={() => setCollapsed(!collapsed)}
+            />
+          ) : null
+        }
+      >
+        {checked && collapsed ? null : (
+          <List plain>
+            {shown.map((item) => {
+              const source = item.recipeId ? data?.recipes.find((r) => r.id === item.recipeId) : null;
+              const name = item.label ?? t('food.entry.unnamed');
+              return (
+                <View
+                  key={item.id}
+                  style={{
+                    paddingHorizontal: theme.spacing.space4,
+                    paddingVertical: theme.spacing.space2,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.space2,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Checkbox
+                      label={[name, groceryQuantityText(item)].join(' · ')}
+                      checked={item.checked}
+                      disabled={locked}
+                      onChange={(on) => check(item, on)}
+                    />
+                    {source ? (
+                      <AppText variant="caption" color="muted">
+                        {tGrocery('food.grocery.source', { name: source.name })}
+                      </AppText>
+                    ) : null}
+                  </View>
+                  <MenuButton
+                    label={t('food.entry.menu', { name })}
+                    closeLabel={t('action.cancel')}
+                    disabled={locked}
+                    items={[
+                      ...(!item.checked && GROCERY_UNITS.includes(item.unit)
+                        ? [{ label: t('action.edit'), onPress: () => show('add', item) }]
+                        : []),
+                      { label: t('action.delete'), tone: 'danger', onPress: () => setRemoving({ id: item.id, name }) },
+                    ]}
+                  />
+                </View>
+              );
+            })}
+          </List>
+        )}
       </Card>
     );
   };
@@ -242,15 +281,28 @@ function Grocery({ accountId, online, today }: Props) {
       <AppText variant="title" accessibilityRole="header">
         {tGrocery('food.grocery.title')}
       </AppText>
-      <AppText variant="caption" color="muted">
-        {tGrocery('food.grocery.intro')}
-      </AppText>
       {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {data ? (
         <>
+          {items.length > 0 ? (
+            <Card>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+                <ProgressRing size={64} fraction={bought / items.length} />
+                <View style={{ flex: 1 }}>
+                  <AppText variant="title">
+                    {tGrocery('food.grocery.progress', { count: String(bought), total: String(items.length) })}
+                  </AppText>
+                  <AppText color="muted">
+                    {tGrocery(bought === items.length ? 'food.grocery.complete' : 'food.grocery.bought')}
+                  </AppText>
+                </View>
+              </View>
+            </Card>
+          ) : null}
+          <Button icon="plus" disabled={locked} label={tGrocery('food.grocery.add')} onPress={() => show('add')} />
           {items.length === 0 ? (
-            <>
+            <Card title={tGrocery('food.grocery.start')}>
               {FEATURE_F_109 ? (
                 <Button
                   variant="secondary"
@@ -273,7 +325,7 @@ function Grocery({ accountId, online, today }: Props) {
                   onPress={() => show('recipes')}
                 />
               ) : null}
-            </>
+            </Card>
           ) : null}
           {skipped.length > 0 ? (
             <StatusBanner message={tGrocery('food.grocery.notIncluded', { names: skipped.join(', ') })} />
@@ -288,7 +340,7 @@ function Grocery({ accountId, online, today }: Props) {
             </>
           ) : null}
           {error && dialog === null ? <StatusBanner tone="error" message={error} /> : null}
-          <Button disabled={locked} label={tGrocery('food.grocery.add')} onPress={() => show('add')} />
+
           {items.length > 0 ? (
             <Button
               variant="danger"
@@ -301,15 +353,22 @@ function Grocery({ accountId, online, today }: Props) {
       ) : null}
       {dialog === 'add' ? (
         <AddItemSheet
+          item={editing}
           busy={busy}
           error={error}
           onClose={() => show(null)}
-          onAdd={(line) =>
-            save('add', { add: [line] }, () => {
+          onAdd={(line) => {
+            const input = groceryLineSave(editing ? (items.find((i) => i.id === editing.id) ?? editing) : null, line);
+            if (!input || (editing && !items.some((i) => i.id === editing.id))) return setError(t('conflict.title'));
+            save(editing ? 'edit:' + editing.id : 'add', input, () => {
               setDialog(null);
-              setSaid(tPlan('food.plan.added', { item: line.label ?? t('food.entry.unnamed') }));
-            })
-          }
+              setSaid(
+                editing
+                  ? tGrocery('food.grocery.updated', { item: line.label })
+                  : tPlan('food.plan.added', { item: line.label }),
+              );
+            });
+          }}
         />
       ) : null}
       {dialog === 'diary' ? (
@@ -367,16 +426,21 @@ type SheetBase = { busy: boolean; error: string | null; onClose: () => void };
 
 type AddErrors = Partial<Record<'name' | 'quantity' | 'unit', string>>;
 
-function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave['add']>[number]) => void }) {
-  const [name, setName] = useState('');
-  const [quantity, setQuantity] = useState('');
-  const [unit, setUnit] = useState<GroceryUnit | null>(null);
+function AddItemSheet(
+  props: SheetBase & { item: GroceryItem | null; onAdd: (line: NonNullable<GrocerySave['add']>[number]) => void },
+) {
+  const [name, setName] = useState(props.item?.label ?? '');
+  const [quantity, setQuantity] = useState<string>(props.item?.quantity ?? '');
+  const [unit, setUnit] = useState<GroceryUnit | null>(props.item?.unit ?? null);
   const [errors, setErrors] = useState<AddErrors>({});
   const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
   const fieldRef = useSubmitErrors(attempt);
   // Asked inside the sheet: iOS presents no alert over a modal that is up.
   const [asking, setAsking] = useState(false);
-  const dirty = name !== '' || quantity !== '' || unit !== null;
+  const dirty =
+    name !== (props.item?.label ?? '') ||
+    quantity !== (props.item?.quantity ?? '') ||
+    unit !== (props.item?.unit ?? null);
 
   const submit = (): void => {
     const amount = readDecimal(quantity);
@@ -395,7 +459,7 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
   return (
     <BottomSheet
       open
-      title={tGrocery('food.grocery.add')}
+      title={props.item ? t('action.edit') : tGrocery('food.grocery.add')}
       closeOnBackdrop={!dirty}
       onClose={() => (dirty ? setAsking(true) : props.onClose())}
     >
@@ -432,7 +496,11 @@ function AddItemSheet(props: SheetBase & { onAdd: (line: NonNullable<GrocerySave
             {...(errors.unit ? { errorText: errors.unit } : {})}
           />
           {props.error ? <StatusBanner tone="error" message={props.error} /> : null}
-          <Button label={tGrocery('food.grocery.add')} disabled={props.busy} onPress={submit} />
+          <Button
+            label={props.item ? t('action.saveChanges') : tGrocery('food.grocery.add')}
+            disabled={props.busy || (!!props.item && !dirty)}
+            onPress={submit}
+          />
           <Button
             variant="secondary"
             label={t('action.cancel')}

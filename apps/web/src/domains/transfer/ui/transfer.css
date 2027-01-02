@@ -26,37 +26,16 @@
 .import > .link {
   align-self: flex-start;
 }
-.import__resume {
+.import__card {
   padding: var(--space-4);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);
 }
-.import__card {
-  padding: var(--card-padding);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-200);
-}
-/* The file picker is the drawn drop area. */
-.import__file {
-  gap: var(--space-2);
-  align-items: center;
-  border: 2px dashed var(--control-border);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.import__note {
-  color: var(--muted);
-}
 .export__title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-.import__file-input {
-  min-width: 0;
-  max-width: 100%;
 }
 .import__actions {
   display: flex;
@@ -90,12 +69,6 @@
 .import__label {
   gap: var(--space-2);
   overflow-wrap: anywhere;
-}
-/* Watercolor exercise labels (Stitch "Import exerciții"): one card per label, cards separated. */
-.import__labels {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 .import__cards {
   gap: var(--space-2);
@@ -134,9 +107,25 @@
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
+.import__table {
+  border-collapse: collapse;
+}
 .import__table caption {
   padding-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
   text-align: start;
+}
+.import__table :is(th, td) {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--card-border);
+  text-align: start;
+  vertical-align: middle;
+}
+.import__table thead th {
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
 }
 .import__preview {
   overflow-wrap: anywhere;

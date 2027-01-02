@@ -1,0 +1,139 @@
+/* Screen styles of batch B1 (goals/screens-match-drawings-2027-01-01.md): Astăzi and Progres. */
+
+.today .journal__head > p::first-letter {
+  text-transform: uppercase;
+}
+
+/* The two cards that head Astăzi carry their own heading; the widget title stays for assistive technology. */
+.today .widget[data-widget='food_today']:has(.food__hero):not(:has(.widget__toolbar)) > h2,
+.today .widget[data-widget='workout_start']:has(.strength__cue):not(:has(.widget__toolbar)) > h2,
+.progres .widget[data-widget='workout_start'] > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.today .food__add .btn {
+  width: 100%;
+}
+.today .food__add .btn__label::before {
+  content: '+ ' / '';
+}
+
+.today__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+.today__tiles:empty {
+  display: none;
+}
+
+/* Progres: the title lies over the foot of the painting. */
+.progres__head {
+  position: relative;
+}
+.progres__head > .screen__title {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(transparent, var(--surface-200));
+}
+
+.widget__calendar--week .widget__day {
+  justify-items: center;
+  gap: var(--space-1);
+  border: 0;
+  background: none;
+}
+.widget__calendar--week .widget__dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface-100);
+  font-size: var(--text-caption-size);
+}
+.widget__calendar--week .widget__day--done .widget__dot {
+  background: var(--brand);
+  color: var(--surface-200);
+}
+.widget__calendar--week .widget__day[aria-current='date'] {
+  outline: 0;
+  font-weight: 700;
+}
+.widget__calendar--week .widget__day[aria-current='date']:not(.widget__day--done) .widget__dot {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.widget__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+.widget__badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-size: var(--text-caption-size);
+}
+
+.progres__records > p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+}
+.progres__records strong {
+  font-family: var(--font-display);
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-variant-numeric: tabular-nums;
+}
+.progres__records span {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+
+/* Goals: the ring beside the macro bars. */
+.progres .widget[data-widget='goals_summary'] {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: center;
+}
+.progres .widget[data-widget='goals_summary'] > :not(.macro) {
+  grid-column: 1 / -1;
+}
+.progres .widget[data-widget='goals_summary'] > .macro {
+  grid-column: 2;
+}
+.progres .widget[data-widget='goals_summary'] .macro__row {
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  font-size: var(--text-caption-size);
+}
+.progres .widget[data-widget='goals_summary'] > .food__energy-goal {
+  grid-column: 1;
+  grid-row: 2 / span 3;
+  flex-direction: column;
+}
+
+/* The session card of Progres is its button alone. */
+.progres .strength__start-art > .hero {
+  display: none;
+}
+.progres .strength__start-art > :not(.hero) {
+  position: static;
+}

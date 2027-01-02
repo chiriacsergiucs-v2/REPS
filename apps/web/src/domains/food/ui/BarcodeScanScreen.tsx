@@ -14,7 +14,7 @@ import {
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { loadDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { afterDialogClosed, BackControl, Button, Card, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { afterDialogClosed, BackControl, Button, ListRow, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import { LogAmount, personalLogSource } from './LogAmount.tsx';
 import { BASIS_KEY, energyText, type FoodContext } from './shared.ts';
@@ -128,10 +128,14 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {t('food.scan.title')}
       </h1>
-      {state.kind === 'scanning' ? (
-        <>
-          <p>{t('food.scan.hint')}</p>
-          <Card title={t('food.scan.video')} action={<span className="badge">{t('food.scan.active')}</span>}>
+      {state.kind === 'scanning' ? <p>{t('food.scan.hint')}</p> : null}
+      <div className={state.kind === 'scanning' || state.kind === 'looking' ? 'card b5-scan' : 'b5-scan'}>
+        {state.kind === 'scanning' || state.kind === 'looking' ? (
+          <>
+            <div className="b5-scan__head">
+              <span className="field__label">{t('food.scan.video')}</span>
+              {state.kind === 'scanning' ? <span className="badge">{t('food.scan.active')}</span> : null}
+            </div>
             <div className="food__viewfinder">
               <video
                 ref={video}
@@ -143,25 +147,36 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
               />
               <span className="food__viewfinder-marks" aria-hidden="true" />
             </div>
-          </Card>
-        </>
-      ) : null}
-      {/* Always mounted: a status that arrives with its text is not reliably read out. */}
-      <p role="status">{state.kind === 'looking' ? t('food.scan.looking') : ''}</p>
+          </>
+        ) : null}
+        {/* Always mounted: a status that arrives with its text is not reliably read out. */}
+        <p role="status" className="b5-scan__status">
+          {state.kind === 'looking' ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              {t('food.scan.looking')}
+            </>
+          ) : (
+            ''
+          )}
+        </p>
+      </div>
       {__FEATURE_F_028__ && state.kind === 'own' ? (
-        <section aria-labelledby="scan-own">
-          <h2 id="scan-own" ref={ownHeading} tabIndex={-1}>
+        <section aria-labelledby="scan-own" className="card">
+          <h2 id="scan-own" ref={ownHeading} tabIndex={-1} className="card__title">
             {t('food.scan.own')}
           </h2>
-          <p>{state.food.name}</p>
-          <p className="food__meta">
-            {t('food.personal.rowMeta', {
+          <ListRow
+            icon="utensils"
+            iconTone="fresh"
+            title={state.food.name}
+            meta={t('food.personal.rowMeta', {
               energy: energyText(state.food.energyValue, state.food.energyUnit),
               basis: t(BASIS_KEY[state.food.basis]),
             })}
-          </p>
+          />
           <LogAmount sourceId={state.food.id} ctx={props} source={personalLogSource(state.food)} />
-          <Button variant="secondary" onPress={again}>
+          <Button variant="secondary" icon="barcode" onPress={again}>
             {t('food.scan.again')}
           </Button>
         </section>
@@ -169,7 +184,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       {state.kind === 'error' ? (
         <ReadError text={state.message} onRetry={again} retryLabel={t('food.scan.again')} />
       ) : null}
-      <ul className="food__menu-items">
+      <ul className="food__menu-items b5-links">
         <li>
           <a className="link" href={nav.href(searchPath)}>
             {t('food.scan.fallback.searchName')}

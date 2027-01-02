@@ -9,8 +9,6 @@ export interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel: string;
   tone: 'danger' | 'neutral';
-  /** Buttons one above the other, full width (Watercolor confirm drawing). Default: side by side. */
-  stacked?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -18,20 +16,6 @@ export interface ConfirmDialogProps {
 export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const bodyId = useId();
-  const buttons = (
-    <>
-      <button ref={cancelRef} type="button" className="btn btn--secondary" onClick={props.onCancel}>
-        <span className="btn__label">{props.cancelLabel}</span>
-      </button>
-      <button
-        type="button"
-        className={props.tone === 'danger' ? 'btn btn--danger' : 'btn btn--primary'}
-        onClick={props.onConfirm}
-      >
-        <span className="btn__label">{props.confirmLabel}</span>
-      </button>
-    </>
-  );
   return (
     <Dialog
       open={props.open}
@@ -41,7 +25,20 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
       describedBy={props.body ? bodyId : undefined}
       hideClose
       initialFocus={cancelRef}
-      footer={props.stacked ? <div className="dialog__stack">{buttons}</div> : buttons}
+      footer={
+        <>
+          <button
+            type="button"
+            className={props.tone === 'danger' ? 'btn btn--danger' : 'btn btn--primary'}
+            onClick={props.onConfirm}
+          >
+            <span className="btn__label">{props.confirmLabel}</span>
+          </button>
+          <button ref={cancelRef} type="button" className="btn btn--secondary" onClick={props.onCancel}>
+            <span className="btn__label">{props.cancelLabel}</span>
+          </button>
+        </>
+      }
     >
       {props.body ? <p id={bodyId}>{props.body}</p> : null}
     </Dialog>

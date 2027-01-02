@@ -3,11 +3,12 @@
 // Texts are the web's keys.
 import { energySeries } from '@reps/app-core/dashboard-food';
 import {
-  latestExerciseId,
   readExerciseEstimate,
   readRecentNotes,
   readReminderRows,
+  trainedExercises,
 } from '@reps/app-core/dashboard-strength';
+import { energyLeft } from '@reps/app-core/food-energy-left';
 import { coachingData } from '@reps/domain-coaching';
 import { foodData, foodSeriesReads, type SeriesDay } from '@reps/domain-food';
 import { EPLEY_MODEL, strengthData, type Equipment } from '@reps/domain-strength';
@@ -25,7 +26,7 @@ import {
 } from '@reps/shared/dashboard-specs-more';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays } from '@reps/shared/time';
-import { AppText, BottomSheet, Button, useTheme } from '@reps/ui-native';
+import { AppText, BottomSheet, Button, IconListRow, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { TargetProgress } from '../food/DaySections.tsx';
@@ -139,12 +140,57 @@ function Estimated1RM({ exerciseId }: { exerciseId: string | undefined }) {
   );
 }
 
-/** For a fixed layout (ADR-053), which has no choice of its own: the most recently trained exercise. */
+/** Progress Hub's food row: today's energy against the own goal, and the way to the day. */
+export function FoodRow() {
+  const { accountId, today } = useJournalContext();
+  if (!accountId) return null;
+  return (
+    <Loaded
+      id={readId(accountId, today)}
+      read={async () => {
+        const [day, goals] = await Promise.all([foodData.getFoodDay({ date: today, accountId }), foodData.getGoals()]);
+        if (!day.ok) return day;
+        if (!goals.ok) return goals;
+        return { ok: true as const, value: energyLeft({ goals: goals.value, date: today, totals: day.value.totals }) };
+      }}
+    >
+      {(left) => (
+        <IconListRow
+          icon="utensils"
+          iconTone="fresh"
+          label={t('journal.seeDay')}
+          detail={
+            left
+              ? t('food.hero.of', { logged: left.logged, goal: left.goal, unit: t(`food.unit.${left.unit}`) })
+              : undefined
+          }
+          onClick={() => foodRoutes.day(today)}
+        />
+      )}
+    </Loaded>
+  );
+}
+
+/** For a fixed layout (ADR-053), which has no choice of its own: the two first exercises of the newest session. */
 export function LatestOneRM() {
+  const theme = useTheme();
   const { accountId } = useJournalContext();
   return (
     <Loaded id={readId(accountId)} read={() => strengthData.listSessions(null, null, 1)}>
-      {(sessions) => <Estimated1RM exerciseId={latestExerciseId(sessions)} />}
+      {(sessions) => {
+        const latest = trainedExercises(sessions).slice(0, 2);
+        return latest.length === 0 ? (
+          <AppText>{tWidgets('widgets.oneRm.unset')}</AppText>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+            {latest.map((id) => (
+              <View key={id} style={{ flexGrow: 1, flexBasis: 120 }}>
+                <Estimated1RM exerciseId={id} />
+              </View>
+            ))}
+          </View>
+        );
+      }}
     </Loaded>
   );
 }
@@ -263,6 +309,8 @@ function RecentTrainerNotes() {
     </Loaded>
   );
 }
+
+export { RecentTrainerNotes };
 
 export const MORE_HOME_VIEWS: NativeViews = {
   [NUTRIENTS_VS_TARGETS.type]: {

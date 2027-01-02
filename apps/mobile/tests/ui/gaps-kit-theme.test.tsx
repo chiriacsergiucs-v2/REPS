@@ -38,12 +38,13 @@ const draw = (themeId: ThemeId, design: DesignId) =>
 
 describe('outline radii', () => {
   it.each(OUTLINE.flatMap((themeId) => DESIGN_IDS.map((design) => [themeId, design] as const)))(
-    '%s under %s draws cards 28, pill buttons and inputs 20',
+    '%s under %s draws cards 28, pill buttons and inputs 12',
     async (themeId, design) => {
       await draw(themeId, design);
       expect(radiusOf(screen.getByText('card'))).toBe(28);
       expect(radiusOf(screen.getByRole('button', { name: 'buton' }))).toBe(999);
-      expect(radiusOf(screen.getByLabelText('camp'))).toBe(20);
+      // The drawn field keeps 12 under every theme, as the web's does.
+      expect(radiusOf(screen.getByLabelText('camp'))).toBe(12);
     },
   );
 

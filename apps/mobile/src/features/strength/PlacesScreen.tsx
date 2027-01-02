@@ -9,12 +9,12 @@ import {
   AppText,
   BackControl,
   Button,
-  Chip,
   ConfirmDialog,
   HeroImage,
+  Icon,
   IconButton,
   List,
-  ListRow,
+  MIN_TARGET,
   Screen,
   StatusBanner,
   Surface,
@@ -22,7 +22,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { readChosenPlace, saveChosenPlace } from '../../platform/places.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -197,39 +197,72 @@ export function PlacesScreen() {
         <AppText color="muted">{tPlaces('strength.location.empty')}</AppText>
       ) : null}
       {rows.length > 0 ? (
-        <Surface style={{ padding: theme.spacing.space4 }}>
-          <List>
-            {rows.map((place) => {
-              const count = place.equipmentTags.length;
-              const on = place.id === chosen?.id;
-              const tags = pluralText(tPlaces('strength.location.tags', { n: String(count) }), count);
-              return (
-                <ListRow
-                  key={place.id}
-                  title={place.name}
-                  subtitle={on ? `${tPlaces('strength.location.chosen')} · ${tags}` : tags}
+        <List>
+          {rows.map((place) => {
+            const count = place.equipmentTags.length;
+            const on = place.id === chosen?.id;
+            const tags = pluralText(tPlaces('strength.location.tags', { n: String(count) }), count);
+            return (
+              <View
+                key={place.id}
+                style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.space4 }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={[place.name, on ? tPlaces('strength.location.chosen') : '', tags]
+                    .filter(Boolean)
+                    .join(', ')}
+                  accessibilityState={{ selected: on }}
                   onPress={() => choose(on ? null : place.id)}
-                  trailing={
-                    <View style={{ flexDirection: 'row' }}>
-                      <IconButton
-                        icon="pencil"
-                        variant="plain"
-                        label={tPlaces('strength.location.renameNamed', { name: place.name })}
-                        onPress={() => setRenaming({ place, text: place.name })}
-                      />
-                      <IconButton
-                        icon="trash"
-                        variant="danger"
-                        label={tPlaces('strength.location.deleteNamed', { name: place.name })}
-                        onPress={() => setRemoving(place)}
-                      />
-                    </View>
-                  }
+                  style={({ pressed }) => ({
+                    flex: 1,
+                    minHeight: MIN_TARGET + theme.spacing.space2,
+                    justifyContent: 'center',
+                    gap: theme.spacing.space1,
+                    paddingVertical: theme.spacing.space2,
+                    opacity: pressed ? 0.6 : 1,
+                  })}
+                >
+                  <View
+                    style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}
+                  >
+                    <AppText weight="600">{place.name}</AppText>
+                    {on ? (
+                      <View
+                        style={{
+                          paddingHorizontal: theme.spacing.space2,
+                          borderRadius: theme.radius.pill,
+                          backgroundColor: theme.colors.surface200,
+                          borderWidth: 1,
+                          borderColor: theme.colors.brand,
+                        }}
+                      >
+                        <AppText variant="caption" color="focus" weight="600">
+                          {tPlaces('strength.location.chosen')}
+                        </AppText>
+                      </View>
+                    ) : null}
+                  </View>
+                  <AppText size={14} color="muted">
+                    {tags}
+                  </AppText>
+                </Pressable>
+                <IconButton
+                  icon="pencil"
+                  variant="plain"
+                  label={tPlaces('strength.location.renameNamed', { name: place.name })}
+                  onPress={() => setRenaming({ place, text: place.name })}
                 />
-              );
-            })}
-          </List>
-        </Surface>
+                <IconButton
+                  icon="trash"
+                  variant="plain"
+                  label={tPlaces('strength.location.deleteNamed', { name: place.name })}
+                  onPress={() => setRemoving(place)}
+                />
+              </View>
+            );
+          })}
+        </List>
       ) : null}
       {renaming ? (
         <Surface style={card}>
@@ -250,17 +283,38 @@ export function PlacesScreen() {
       ) : null}
       {chosen ? (
         <Surface style={card}>
-          <AppText accessibilityRole="header">{tPlaces('strength.location.equipment', { name: chosen.name })}</AppText>
+          <AppText accessibilityRole="header" size={18}>
+            {tPlaces('strength.location.equipment', { name: chosen.name })}
+          </AppText>
           {chosen.equipmentTags.length === 0 ? (
             <AppText color="muted">{tPlaces('strength.location.noTags')}</AppText>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
               {chosen.equipmentTags.map((each) => (
-                <Chip
+                <Pressable
                   key={each}
-                  text={tPlaces('strength.location.removeTag', { tag: each })}
+                  accessibilityRole="button"
+                  accessibilityLabel={tPlaces('strength.location.removeTag', { tag: each })}
                   onPress={() => once(() => removeTag(chosen, each))}
-                />
+                  style={({ pressed }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.space2,
+                    maxWidth: '100%',
+                    minHeight: MIN_TARGET,
+                    paddingHorizontal: theme.spacing.space4,
+                    borderRadius: theme.radius.pill,
+                    borderWidth: 1,
+                    borderColor: theme.colors.cardBorder,
+                    backgroundColor: theme.colors.surface200,
+                    opacity: pressed ? 0.8 : 1,
+                  })}
+                >
+                  <AppText color="focus" weight="600">
+                    {each}
+                  </AppText>
+                  <Icon name="close" color={theme.colors.focus} />
+                </Pressable>
               ))}
             </View>
           )}
@@ -269,7 +323,6 @@ export function PlacesScreen() {
           </AppText>
           <TextField label={tPlaces('strength.location.tag')} value={tag} onChangeText={setTag} />
           <Button
-            variant="secondary"
             label={tPlaces('strength.location.addTag')}
             disabled={busy}
             onPress={() =>

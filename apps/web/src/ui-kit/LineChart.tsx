@@ -4,6 +4,7 @@
 // are formatted in ro-RO (QG-07); axis and category text arrive already translated. Colours are token variables, so
 // light and dark follow the theme. A series with no point shows the empty text instead of an axis.
 import { axisTicks } from '@reps/shared/chart';
+import { addDays, isoWeekday, type CivilDate } from '@reps/shared/time';
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 
@@ -27,11 +28,16 @@ export interface LineChartProps {
   range?: { from: string; to: string; fromLabel: string; toLabel: string };
   /** Digits after the decimal comma on the axis and in the table. */
   fractionDigits?: number;
+  /** A tint between the line and the horizontal axis. */
+  area?: boolean;
+  /** With a `range` of at most 7 days: one weekday mark per day instead of the two period ends. */
+  weekdayTicks?: boolean;
 }
 
 /** The width drawn before the box is measured. */
 const FALLBACK_WIDTH = 320;
 const HEIGHT = 180;
+const DAY_MS = 86_400_000;
 const PAD = { left: 52, right: 12, top: 12, bottom: 28 };
 const FONT = 13;
 
@@ -51,7 +57,16 @@ function useWidth(ref: RefObject<HTMLElement | null>, drawn: boolean): number {
   return width;
 }
 
-export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits = 0 }: LineChartProps): ReactElement {
+export function LineChart({
+  title,
+  xLabel,
+  yLabel,
+  points,
+  range,
+  fractionDigits = 0,
+  area,
+  weekdayTicks,
+}: LineChartProps): ReactElement {
   const finite = points.filter((p) => Number.isFinite(p.value));
   const box = useRef<HTMLElement>(null);
   const WIDTH = useWidth(box, finite.length > 0);
@@ -85,6 +100,11 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
   const first = range?.fromLabel ?? finite[0]?.label;
   const last = range?.toLabel ?? (finite.length > 1 ? finite[finite.length - 1]?.label : undefined);
 
+  const days =
+    weekdayTicks && range && span > 0 && span <= 6 * DAY_MS
+      ? Array.from({ length: span / DAY_MS + 1 }, (_, i) => addDays(range.from as CivilDate, i))
+      : null;
+
   return (
     <figure ref={box} className="chart">
       <figcaption className="chart__title">{title}</figcaption>
@@ -110,11 +130,34 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
             </text>
           </g>
         ))}
+        {area && finite.length > 1 ? (
+          <path
+            d={[
+              path,
+              `L${x(finite.length - 1).toFixed(1)} ${PAD.top + innerH}`,
+              `L${x(0).toFixed(1)} ${PAD.top + innerH}`,
+              'Z',
+            ].join(' ')}
+            style={{ fill: 'var(--brand)', opacity: 0.12 }}
+          />
+        ) : null}
         <path d={path} fill="none" strokeWidth={2} strokeLinejoin="round" style={{ stroke: 'var(--brand)' }} />
         {finite.map((p, i) => (
           <circle key={i} cx={x(i)} cy={y(p.value)} r={3} style={{ fill: 'var(--brand)' }} />
         ))}
-        {first ? (
+        {days?.map((day) => (
+          <text
+            key={day}
+            x={PAD.left + ((Date.parse(day) - start) / span) * innerW}
+            y={HEIGHT - 8}
+            textAnchor="middle"
+            fontSize={FONT}
+            style={{ fill: 'var(--muted)' }}
+          >
+            {t(`charts.weekday.${isoWeekday(day)}`)}
+          </text>
+        ))}
+        {!days && first ? (
           <text
             x={single ? x(0) : PAD.left}
             y={HEIGHT - 8}
@@ -125,7 +168,7 @@ export function LineChart({ title, xLabel, yLabel, points, range, fractionDigits
             {first}
           </text>
         ) : null}
-        {last ? (
+        {!days && last ? (
           <text x={WIDTH - PAD.right} y={HEIGHT - 8} textAnchor="end" fontSize={FONT} style={{ fill: 'var(--muted)' }}>
             {last}
           </text>

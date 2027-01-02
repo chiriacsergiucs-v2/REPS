@@ -13,8 +13,21 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
-import { AppText, BackControl, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Card,
+  Checkbox,
+  HeroImage,
+  Icon,
+  Screen,
+  Surface,
+  TextField,
+  useTheme,
+} from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
@@ -27,7 +40,6 @@ import { type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { energyText, entriesText, entryName, portionText } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-import { ScreenHeader } from './ScreenHeader.tsx';
 
 type Common = { accountId: AccountId; online: boolean; zone: IanaZone; today: CivilDate; date: CivilDate };
 
@@ -78,7 +90,15 @@ function SavedMeals(props: Common) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <ScreenHeader title={t('food.savedMeal.title')} art="mese-salvate" />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <HeroImage art="mese-salvate" variant="thumb" />
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText variant="title" accessibilityRole="header">
+            {t('food.savedMeal.title')}
+          </AppText>
+          <AppText color="muted">{t('food.savedMeal.subtitle')}</AppText>
+        </View>
+      </View>
       <DateField
         label={t('food.savedMeal.logTo')}
         value={logDate}
@@ -97,25 +117,36 @@ function SavedMeals(props: Common) {
         <AppText color="muted">{t('food.savedMeal.empty')}</AppText>
       ) : null}
       {meals.status === 'ready'
-        ? meals.value.map((meal) => (
-            <Surface key={meal.id} style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
-              <AppText>{meal.name}</AppText>
-              <AppText variant="caption" color="muted">
-                {entriesText(meal.lines.length)}
-              </AppText>
-              {savedMealTotals(meal.lines).map((total) => (
-                <AppText key={total.unit} variant="caption" color="muted">
-                  {energyText(total.totalUnrounded, total.unit)}
-                </AppText>
-              ))}
-              <Button
-                variant="secondary"
-                label={t('food.savedMeal.log', { name: meal.name })}
-                disabled={busyId === meal.id}
-                onPress={() => void log(meal)}
-              />
-            </Surface>
-          ))
+        ? meals.value.map((meal, index) => {
+            const names = meal.lines.flatMap((line) => (line.foodName ? [line.foodName] : []));
+            return (
+              <Surface key={meal.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space2 }}>
+                  <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                    <AppText accessibilityRole="header" size={18}>
+                      {meal.name}
+                    </AppText>
+                    <AppText color="muted">
+                      {names.length === meal.lines.length ? names.join(', ') : entriesText(meal.lines.length)}
+                    </AppText>
+                    {savedMealTotals(meal.lines).map((total) => (
+                      <AppText key={total.unit} color="focus" weight="700">
+                        {energyText(total.totalUnrounded, total.unit)}
+                      </AppText>
+                    ))}
+                  </View>
+                  <Icon name="utensils" color={index % 2 ? theme.colors.fresh : theme.colors.brand} />
+                </View>
+                <Button
+                  icon="plus"
+                  label={t('food.savedMeal.logShort')}
+                  accessibilityLabel={t('food.savedMeal.log', { name: meal.name })}
+                  disabled={busyId === meal.id}
+                  onPress={() => void log(meal)}
+                />
+              </Surface>
+            );
+          })
         : null}
       <SaveSection {...props} onSaved={reload} />
     </Screen>
@@ -123,7 +154,6 @@ function SavedMeals(props: Common) {
 }
 
 function SaveSection({ accountId, online, today, date: initialDate, onSaved }: Common & { onSaved: () => void }) {
-  const theme = useTheme();
   const [date, setDate] = useState<string>(initialDate);
   const [picked, setPicked] = useState<ReadonlySet<Uuid>>(new Set());
   const [name, setName] = useState('');
@@ -165,8 +195,8 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
   };
 
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-      <AppText accessibilityRole="header">{t('food.savedMeal.saveAction')}</AppText>
+    <Card title={t('food.savedMeal.saveAction')}>
+      <AppText color="muted">{t('food.savedMeal.pickHint')}</AppText>
       <DateField
         label={t('food.savedMeal.pickEntries')}
         value={date}
@@ -198,7 +228,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
       ))}
       <TextField label={t('food.savedMeal.name')} value={name} onChangeText={setName} />
       <NoteLine note={message} />
-      <Button variant="primary" label={t('action.save')} disabled={busy} onPress={() => void save()} />
-    </Surface>
+      <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
+    </Card>
   );
 }

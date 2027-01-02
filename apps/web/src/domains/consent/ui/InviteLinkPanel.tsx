@@ -14,6 +14,8 @@ export interface InviteLinkPanelProps {
   appRoot: string;
   /** The invitation route, `/invitatie`. */
   invitationPath: string;
+  /** "Creează un link nou" under the code; the caller asks for confirmation. */
+  onReissue?: () => void;
 }
 
 async function copy(text: string): Promise<boolean> {
@@ -25,7 +27,13 @@ async function copy(text: string): Promise<boolean> {
   }
 }
 
-export function InviteLinkPanel({ token, code, appRoot, invitationPath }: InviteLinkPanelProps): ReactElement {
+export function InviteLinkPanel({
+  token,
+  code,
+  appRoot,
+  invitationPath,
+  onReissue,
+}: InviteLinkPanelProps): ReactElement {
   const link = invitationLink(appRoot, invitationPath, token);
   const shown = formatCode(code);
   const [copied, setCopied] = useState('');
@@ -39,6 +47,7 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
   };
   return (
     <div className="card consent__panel">
+      <p className="consent__hint">{t('invite.sendHint')}</p>
       <TextField label={t('invite.link')} value={link} onChange={() => undefined} readOnly multiline />
       <div className="btn-group">
         <Button variant="secondary" icon="copy" onPress={() => void onCopy(link)}>
@@ -65,7 +74,11 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
           {t('invite.copyFailed')}
         </p>
       ) : null}
-      <p className="consent__hint">{t('invite.sendHint')}</p>
+      {onReissue ? (
+        <Button variant="text" onPress={onReissue}>
+          {t('pending.reissue')}
+        </Button>
+      ) : null}
       <p className="visually-hidden" aria-live="polite">
         {copied}
       </p>

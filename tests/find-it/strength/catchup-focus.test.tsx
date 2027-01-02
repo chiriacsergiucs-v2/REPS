@@ -169,15 +169,15 @@ describe('SCR-062 focus', () => {
     screen.getByRole('button', { name: t('a11y.itemAction', { action: t('action.edit'), item: kind }) });
   const add = () => screen.getByRole('button', { name: tActivity('activity.add') });
 
-  test('opening the form focuses its first field; closing the sheet returns to the button that opened it', async () => {
+  test('opening the form focuses its first field; cancelling the form returns to the button that opened it', async () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: tActivity('activity.add') }));
     await focused(() => screen.getByLabelText(tActivity('activity.field.kind')));
-    await user.click(screen.getByRole('button', { name: t('action.close') }));
+    await user.click(screen.getByRole('button', { name: t('action.cancel') }));
     await focused(add);
     await user.click(edit('Înot'));
     await focused(() => screen.getByLabelText(tActivity('activity.field.kind')));
-    await user.click(screen.getByRole('button', { name: t('action.close') }));
+    await user.click(screen.getByRole('button', { name: t('action.cancel') }));
     await focused(() => edit('Înot'));
   });
 

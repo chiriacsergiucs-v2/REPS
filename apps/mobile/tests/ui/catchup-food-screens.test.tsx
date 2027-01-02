@@ -1,6 +1,6 @@
 // D-729 catch-up for Task 896: the native nutrition report, nutrient analysis, saved meals, personal foods and servings,
 // meal ideas and routine items (SCR-064, SCR-067, SCR-066, SCR-072, SCR-090, SCR-068).
-import { t } from '@reps/i18n';
+import { pluralText, t } from '@reps/i18n';
 import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 import { DAY, deferred, foodDay, foodEntry, ports, resetFakes, state } from './catchup-food-mocks.ts';
@@ -44,6 +44,8 @@ const button = (name: string | RegExp) => screen.findByRole('button', { name });
 const press = async (name: string | RegExp) => fireEvent.press(await button(name));
 const type = async (label: string | RegExp, value: string) =>
   fireEvent.changeText(await screen.findByLabelText(label), value);
+/** The drawn food row opens its servings. */
+const openRow = () => press(/^Fulgi, /);
 const radio = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
 const tick = (name: string | RegExp) => fireEvent.press(screen.getByRole('checkbox', { name }));
 const ids = (mock: jest.Mock | undefined) =>
@@ -149,9 +151,13 @@ describe('unknown values are never shown as 0', () => {
   it('analysis: a nutrient no entry carries reads as unknown', async () => {
     await open(<AnalysisScreen />);
     await press(t('food.analysis.show'));
-    const total = `${t('food.analysis.col.total')}: ${t('food.report.unknown')}`;
-    const without = `${t('food.analysis.col.incomplete')}: 2`;
-    expect(await screen.findByText(`${total} · ${without}`)).toBeTruthy();
+    // A table row reads as one sentence with its column names.
+    const row = [
+      t('food.nutrient.fibre'),
+      `${t('food.analysis.col.total')}: ${t('food.report.unknown')}`,
+      `${t('food.analysis.col.incomplete')}: ${pluralText(t('food.analysis.entries', { n: '2' }), 2)}`,
+    ].join(', ');
+    expect(await screen.findByLabelText(row)).toBeTruthy();
   });
 });
 
@@ -282,6 +288,7 @@ describe('personal foods and servings', () => {
       .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
       .mockResolvedValue(ok({}));
     await open(<PersonalFoodsScreen />);
+    await openRow();
     await type(new RegExp(`^${t('food.serving.name')}`), 'Bol');
     await type(new RegExp(`^${t('food.serving.grams')}`), '40');
     await press(new RegExp(`^${t('food.serving.save')}`));
@@ -295,6 +302,7 @@ describe('personal foods and servings', () => {
   it('offers no serving form for a food per 100 mL', async () => {
     ports.foodPersonalFoods.listPersonalFoods = jest.fn(async () => ok([{ ...saved, basis: 'per_100_ml' }]));
     await open(<PersonalFoodsScreen />);
+    await openRow();
     expect(await screen.findByText(t('food.serving.basis.mass_only'))).toBeTruthy();
     expect(screen.queryByLabelText(new RegExp(`^${t('food.serving.grams')}`))).toBeNull();
     expect(screen.queryByRole('button', { name: new RegExp(`^${t('food.serving.save')}`) })).toBeNull();

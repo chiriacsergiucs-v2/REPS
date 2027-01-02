@@ -33,9 +33,11 @@ import {
   useFocusWhenLost,
   useLoad,
   HeroImage,
+  Icon,
 } from '../../../ui-kit/index.ts';
 import { usePlanCommand } from './plan-run.ts';
 import './coaching.css';
+import '../../../ui-kit/screens/b12.css';
 
 export interface PlansScreenProps {
   data: CoachingPlans;
@@ -93,11 +95,11 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
 
   return (
     <div className="screen coaching">
-      <div className="screen-header">
+      <div className="screen-header plans-head">
+        <HeroImage art="planuri-de-antrenament" variant="thumb" />
         <div className="screen-header__text">
           <ScreenTitle>{tS4('plans.title')}</ScreenTitle>
         </div>
-        <HeroImage art="planuri-de-antrenament" variant="thumb" />
       </div>
       {plans.status === 'loading' ? <LoadingState rows={3} /> : null}
       {plans.status === 'error' ? <ReadError text={readFailureText(plans.error)} onRetry={reload} /> : null}
@@ -106,22 +108,32 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
         <ul className="clients__list coaching__cards">
           {plans.value.map((plan) => (
             <li key={plan.id} data-row={plan.id} className="card coaching__composer">
-              <h2 className="clients__name">{plan.name}</h2>
-              {plan.updatedAt ? (
-                <p className="coaching__meta">{tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}</p>
-              ) : null}
-              <p className="coaching__meta">
-                {tS4('plans.summary', {
-                  count: String(plan.content.exercises.length),
-                  version: String(plan.version),
-                })}
-              </p>
+              <div className="plan-card__head">
+                <div className="coaching__composer">
+                  {plan.updatedAt ? (
+                    <p className="coaching__meta">
+                      {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
+                    </p>
+                  ) : null}
+                  <h2 className="clients__name">{plan.name}</h2>
+                  <p className="coaching__meta">
+                    {tS4('plans.summary', {
+                      count: String(plan.content.exercises.length),
+                      version: String(plan.version),
+                    })}
+                  </p>
+                </div>
+                <span className="row__icon">
+                  <Icon name="list" />
+                </span>
+              </div>
               <div className="coaching__actions">
                 <a
-                  className="btn btn--secondary"
+                  className="btn btn--secondary plan-card__assign"
                   href={assignHref(plan.id)}
                   aria-label={tS4('plans.assignAccessible', { plan: plan.name })}
                 >
+                  <Icon name="person" />
                   {tS4('plans.assign')}
                 </a>
                 <Button
@@ -149,19 +161,17 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       ) : null}
       <CommandMessage message={command.message} />
       {editing === null ? (
-        <div className="btn-group btn-group--stack">
-          <Button
-            variant="primary"
-            icon="plus"
-            buttonRef={newButton}
-            onPress={() => {
-              command.setMessage(null);
-              setEditing('new');
-            }}
-          >
-            {tS4('plans.new')}
-          </Button>
-        </div>
+        <Button
+          variant="primary"
+          icon="plus"
+          buttonRef={newButton}
+          onPress={() => {
+            command.setMessage(null);
+            setEditing('new');
+          }}
+        >
+          {tS4('plans.new')}
+        </Button>
       ) : (
         <PlanForm
           key={editing === 'new' ? 'new' : editing.id}
@@ -272,7 +282,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
   };
 
   return (
-    <section className="card coaching__composer" aria-labelledby="plan-form">
+    <section className="card coaching__composer plan-form" aria-labelledby="plan-form">
       <h2 ref={heading} id="plan-form" tabIndex={-1}>
         {tS4(plan ? 'plans.formEdit' : 'plans.formNew')}
       </h2>
@@ -297,7 +307,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
           const title = tS4('plans.exercise', { n });
           return (
             // Rows have no id of their own; they are added at the end and removed by position.
-            <fieldset key={index} className="coaching__composer coaching__item">
+            <fieldset key={index} className="coaching__composer">
               <legend>{title}</legend>
               <TextField
                 label={tS4('plans.exerciseName')}
@@ -305,20 +315,22 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
                 onChange={(name) => row(index, { name })}
                 {...error('exercises', index)}
               />
-              <NumberField
-                label={tS4('plans.sets')}
-                integer
-                value={exercise.sets}
-                onChange={(sets) => row(index, { sets })}
-                {...error('sets', index)}
-              />
-              <NumberField
-                label={tS4('plans.reps')}
-                integer
-                value={exercise.reps}
-                onChange={(reps) => row(index, { reps })}
-                {...error('reps', index)}
-              />
+              <div className="plan-form__pair">
+                <NumberField
+                  label={tS4('plans.sets')}
+                  integer
+                  value={exercise.sets}
+                  onChange={(sets) => row(index, { sets })}
+                  {...error('sets', index)}
+                />
+                <NumberField
+                  label={tS4('plans.reps')}
+                  integer
+                  value={exercise.reps}
+                  onChange={(reps) => row(index, { reps })}
+                  {...error('reps', index)}
+                />
+              </div>
               <NumberField
                 label={tS4('plans.load')}
                 value={exercise.loadKg}
@@ -328,6 +340,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
               {draft.exercises.length > 1 ? (
                 <Button
                   variant="danger"
+                  icon="close"
                   onPress={() => {
                     setProblems([]);
                     removedAt.current = index;
@@ -341,17 +354,16 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
           );
         })}
         {draft.exercises.length < PLAN_EXERCISES_MAX ? (
-          <div className="btn-group btn-group--stack">
-            <Button
-              variant="secondary"
-              onPress={() => {
-                removedAt.current = PLAN_EXERCISES_MAX;
-                setDraft((d) => ({ ...d, exercises: [...d.exercises, EMPTY_PLAN_EXERCISE] }));
-              }}
-            >
-              {tS4('plans.addExercise')}
-            </Button>
-          </div>
+          <Button
+            variant="secondary"
+            icon="plus"
+            onPress={() => {
+              removedAt.current = PLAN_EXERCISES_MAX;
+              setDraft((d) => ({ ...d, exercises: [...d.exercises, EMPTY_PLAN_EXERCISE] }));
+            }}
+          >
+            {tS4('plans.addExercise')}
+          </Button>
         ) : null}
         <TextField
           label={tS4('plans.note')}
@@ -361,14 +373,12 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
           {...error('note')}
         />
         <CommandMessage message={command.message} />
-        <div className="btn-group btn-group--stack">
-          <Button variant="primary" type="submit" busy={command.busy}>
-            {tS4('plans.save')}
-          </Button>
-          <Button variant="secondary" onPress={onClose}>
-            {tS4('plans.cancel')}
-          </Button>
-        </div>
+        <Button variant="primary" type="submit" icon="check" busy={command.busy}>
+          {tS4('plans.save')}
+        </Button>
+        <Button variant="secondary" onPress={onClose}>
+          {tS4('plans.cancel')}
+        </Button>
       </form>
       {discard}
     </section>

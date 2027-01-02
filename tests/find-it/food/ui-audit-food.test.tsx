@@ -8,19 +8,13 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { tS4 } from '@reps/i18n/screens-s4';
-import { tMealTargets } from '@reps/i18n/w6food';
 import { tSlot } from '@reps/i18n/w4food';
 import type { LibraryRecipe, MealSlot } from '@reps/domain-food';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  foodLibrary,
-  foodMealSlots,
-  foodMealTargets,
-  foodTemplates,
-} from '../../../apps/web/src/domains/food/index.ts';
+import { foodLibrary, foodMealSlots, foodTemplates } from '../../../apps/web/src/domains/food/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 import '../modules/food.ts';
@@ -98,25 +92,14 @@ describe.each(WIDTHS)('food day at %i px', (width) => {
     expect(screen.getAllByText(note)).toHaveLength(1);
     expect(list.textContent).not.toContain(note);
   });
-
-  test('the meal target form waits closed behind "Schimbă ținta unei mese"', async () => {
-    vi.spyOn(foodMealTargets, 'getMealTargets').mockImplementation(async () => ok([]));
-    renderApp({ route: '/mancare/obiective', width, account: CLIENT, data: { food: fakeFood() } });
-    await screen.findByText(tMealTargets('food.mealTargets.open'));
-    expect(disclosure(tMealTargets('food.mealTargets.open')).open).toBe(false);
-  });
 });
 
-describe.each(WIDTHS)('forms behind a disclosure at %i px', (width) => {
-  test('the goal and target forms are closed until asked for, with the unit on kcal', async () => {
-    const { user } = renderApp({ route: '/mancare/obiective', width, account: CLIENT, data: { food: fakeFood() } });
-    await screen.findByText(t('food.goals.open'));
-    expect(disclosure(t('food.goals.open')).open).toBe(false);
-    expect((await screen.findByText(t('food.targets.open'))).closest('details')?.open).toBe(false);
-    await user.click(screen.getByText(t('food.goals.open')));
-    expect(disclosure(t('food.goals.open')).open).toBe(true);
-    const unit = within(disclosure(t('food.goals.open'))).getByRole('radio', { name: t('food.unit.kcal') });
-    expect((unit as HTMLInputElement).checked).toBe(true);
+describe.each(WIDTHS)('forms and disclosures at %i px', (width) => {
+  test('the goal and target forms are open, with the unit on kcal', async () => {
+    renderApp({ route: '/mancare/obiective', width, account: CLIENT, data: { food: fakeFood() } });
+    await screen.findByRole('button', { name: t('food.goals.save') });
+    expect(await screen.findByRole('button', { name: t('food.targets.add') })).toBeTruthy();
+    expect(checked(t('food.unit.kcal'))).toBe(true);
   });
 
   test('the optional nutrients of a label are closed, and the energy unit is kcal', async () => {

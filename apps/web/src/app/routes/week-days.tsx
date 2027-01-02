@@ -1,12 +1,12 @@
 // The single days of the shown week on SCR-063: food's daily totals and strength's daily set counts, as the database
 // returned them. The device recomputes no total; a day with nothing has no row.
 import { weekDayName, weekSessionStats, weekSessionTitle } from '@reps/app-core/strength';
-import { useEffect, useState, type ReactElement } from 'react';
+import { Fragment, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { formatDayTotals, type FoodSeriesReads, type SeriesDay } from '@reps/domain-food';
 import type { StrengthData, StrengthDay, StrengthSeriesReads, WorkoutSession } from '@reps/domain-strength';
-import { readFailureText, ReadError, type Load } from '../../ui-kit/index.ts';
+import { Icon, readFailureText, ReadError, type Load } from '../../ui-kit/index.ts';
 
 const number = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
@@ -41,7 +41,7 @@ function Rows<T>({
 }: {
   load: Load<T[]>;
   onRetry: () => void;
-  row: (day: T) => { date: CivilDate; text: string };
+  row: (day: T) => { date: CivilDate; content: ReactNode };
 }): ReactElement | null {
   if (load.status === 'loading') return null;
   if (load.status === 'error') {
@@ -50,10 +50,10 @@ function Rows<T>({
   if (load.value.length === 0) return null;
   return (
     <ul className="weekly__days">
-      {load.value.map(row).map(({ date, text }) => (
+      {load.value.map(row).map(({ date, content }) => (
         <li key={date}>
-          <span>{weekDayName(date)}</span>
-          <span>{text}</span>
+          <span className="weekly__day">{weekDayName(date)}</span>
+          <span>{content}</span>
         </li>
       ))}
     </ul>
@@ -68,14 +68,17 @@ export function FoodDays({ reads, weekStart }: { reads: FoodSeriesReads; weekSta
       onRetry={retry}
       row={(day) => ({
         date: day.totals.journalDate,
-        text: formatDayTotals(day.totals)
-          .map((line) =>
-            t('weekly.food.line', {
-              total: `${line.displayTotal} ${t(`food.unit.${line.unit}`)}`,
-              entries: pluralText(t('weekly.food.entries', { count: number(line.entryCount) }), line.entryCount),
-            }),
-          )
-          .join(' · '),
+        content: formatDayTotals(day.totals).map((line, i) => (
+          <Fragment key={line.unit}>
+            {i > 0 ? ' · ' : null}
+            <strong>{[line.displayTotal, t(`food.unit.${line.unit}`)].join(' ')}</strong>
+            <span className="weekly__meta">
+              {['', pluralText(t('weekly.food.entries', { count: number(line.entryCount) }), line.entryCount)].join(
+                ' · ',
+              )}
+            </span>
+          </Fragment>
+        )),
       })}
     />
   );
@@ -89,7 +92,7 @@ export function StrengthDays({ reads, weekStart }: { reads: StrengthSeriesReads;
       onRetry={retry}
       row={(day) => ({
         date: day.sessionDate,
-        text: pluralText(t('weekly.strength.sets', { count: number(day.setCount) }), day.setCount),
+        content: pluralText(t('weekly.strength.sets', { count: number(day.setCount) }), day.setCount),
       })}
     />
   );
@@ -117,13 +120,16 @@ export function StrengthSessions({
   }, [data, weekStart]);
   if (sessions?.key !== weekStart || sessions.value.length === 0) return fallback;
   return (
-    <ul className="weekly__days">
+    <ul className="weekly__days weekly__sessions">
       {[...sessions.value]
         .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
         .map((s) => (
           <li key={s.id}>
-            <span>{weekSessionTitle(s.sessionDate, s.routineName)}</span>
-            <span>{weekSessionStats(s)}</span>
+            <span className="weekly__session">
+              <strong>{weekSessionTitle(s.sessionDate, s.routineName)}</strong>
+              <span className="weekly__meta">{weekSessionStats(s)}</span>
+            </span>
+            <Icon name="check" />
           </li>
         ))}
     </ul>

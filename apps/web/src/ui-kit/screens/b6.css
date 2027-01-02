@@ -1,0 +1,121 @@
+/* Screen styles of batch B6 (goals/screens-match-drawings-2027-01-01.md). */
+.screen-header.b6-header {
+  justify-content: flex-start;
+}
+.b6-header p,
+.b6-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.b6-grid2,
+.b6-grid3 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+}
+.b6-grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.b6-grid2 :is(input),
+.b6-grid3 :is(input) {
+  width: 100%;
+  min-width: 0;
+}
+.b6-target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+}
+.b6-target > span {
+  flex: 1;
+  min-width: 0;
+}
+.b6-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+}
+.b6-panel p {
+  margin: 0;
+}
+.b6-panel__week {
+  color: var(--brand);
+  font-weight: 600;
+}
+.b6-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+@media screen {
+  section.report > article {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+@media print {
+  .b6-card {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+.b6-days {
+  position: relative;
+}
+.b6-days__count {
+  position: absolute;
+  top: var(--card-padding);
+  right: var(--card-padding);
+}
+.b6-days .b6-note {
+  padding-right: 6rem;
+}
+.b6-days :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.b6-unknown {
+  color: var(--muted);
+  font-style: italic;
+}
+.b6-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b6-rows > * {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--card-border);
+}
+.b6-rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.b6-rows dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.b6-centre {
+  text-align: center;
+}

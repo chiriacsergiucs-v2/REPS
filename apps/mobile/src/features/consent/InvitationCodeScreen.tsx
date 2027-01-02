@@ -68,12 +68,12 @@ export function InvitationCodeScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <View style={{ alignSelf: 'center' }}>
-        <HeroImage art="cod-de-invitatie" variant="thumb" />
-      </View>
       <AppText variant="title" align="center">
         {t('code.title')}
       </AppText>
+      <View style={{ width: '62%', alignSelf: 'center' }}>
+        <HeroImage art="cod-de-invitatie" variant="banner" />
+      </View>
       <Card>
         <TextField
           label={t('code.label')}

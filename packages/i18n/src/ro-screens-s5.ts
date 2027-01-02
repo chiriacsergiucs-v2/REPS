@@ -32,6 +32,7 @@ export const roScreensS5 = {
   'overview.accessFrom': 'Acces din {datetime}',
   'overview.accessUntil': 'Acces până la {datetime}',
   'overview.change': 'Modifică sau retrage accesul pentru {trainer}',
+  'overview.connected': 'Conectat',
   'overview.unnamed': 'Antrenor fără nume afișat',
   'overview.access': '{trainer} are acces la jurnalul tău',
   'overview.manage': 'Gestionează',

@@ -3,13 +3,14 @@
 import { CATEGORIES, sharingOverviewData, type RecipientGrant } from '@reps/domain-consent';
 import { formatDateTime, t } from '@reps/i18n';
 import { tS5 } from '@reps/i18n/screens-s5';
-import { AppText, BackControl, Button, Card, HeroImage, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, HeroImage, Icon, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
+import { Avatar } from './Avatar.tsx';
 import { categoryName, stateName } from './format.ts';
 
 const BOUNDS = [
@@ -40,43 +41,90 @@ export function SharingOverviewScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="ce-partajezi" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {tS5('overview.title')}
-      </AppText>
-      <AppText color="muted">{tS5('overview.intro')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText accessibilityRole="header" variant="title">
+            {tS5('overview.title')}
+          </AppText>
+          <AppText color="muted">{tS5('overview.intro')}</AppText>
+        </View>
+        <HeroImage art="ce-partajezi" variant="thumb" />
+      </View>
       {grants.status === 'loading' ? <LoadingLine /> : null}
       {grants.status === 'error' ? <RetryBlock onRetry={reload} error={grants.error} /> : null}
       {grants.status === 'ready' && byTrainer.size === 0 ? <AppText>{tS5('overview.empty')}</AppText> : null}
-      {[...byTrainer].map(([relationshipId, rows]) => {
+      {[...byTrainer].map(([relationshipId, rows], index) => {
         const trainer = rows[0]?.trainerName ?? tS5('overview.unnamed');
+        const ordered = CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category));
+        // One line for the card when both categories changed at the same instant, otherwise one under each.
+        const oneChange = new Set(ordered.map((g) => g.changedAt)).size === 1;
+        const changed = (datetime: string) => (
+          <AppText variant="caption" color="muted">
+            {tS5('overview.changedAt', { datetime: formatDateTime(datetime) })}
+          </AppText>
+        );
         return (
           <Card key={relationshipId}>
-            <AppText accessibilityRole="header">{trainer}</AppText>
-            {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g, index) => (
-              <View
-                key={g.category}
-                style={{
-                  gap: theme.spacing.space2,
-                  paddingVertical: theme.spacing.space2,
-                  borderTopWidth: index > 0 ? 1 : 0,
-                  borderTopColor: theme.colors.cardBorder,
-                }}
-              >
-                <AppText>{categoryName(g.category)}</AppText>
-                <AppText>{stateName(g.state)}</AppText>
-                {g.state === 'shared' ? (
-                  <AppText variant="caption" color="muted">
-                    {windowText(g)}
-                  </AppText>
-                ) : null}
-                <AppText variant="caption" color="muted">
-                  {tS5('overview.changedAt', { datetime: formatDateTime(g.changedAt) })}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+              <Avatar name={rows[0]?.trainerName ?? null} />
+              <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                <AppText accessibilityRole="header" size={18}>
+                  {trainer}
+                </AppText>
+                <AppText variant="caption" color="fresh" weight="600">
+                  {tS5('overview.connected')}
                 </AppText>
               </View>
-            ))}
+            </View>
+            {ordered.map((g, row) => {
+              const shared = g.state === 'shared';
+              // The start of access, when the grant has one, is the pill; the other bounds stay in the line below.
+              const from = shared ? g.accessFrom : null;
+              const window = from === null ? windowText(g) : windowText({ ...g, accessFrom: null });
+              const tone = g.category === 'workouts' ? theme.colors.brand : theme.colors.fresh;
+              return (
+                <View
+                  key={g.category}
+                  style={{
+                    flexDirection: 'row',
+                    gap: theme.spacing.space4,
+                    paddingVertical: theme.spacing.space2,
+                    borderTopWidth: row === 0 ? 0 : 1,
+                    borderTopColor: theme.colors.cardBorder,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: `${tone}24`,
+                    }}
+                  >
+                    <Icon name={g.category === 'workouts' ? 'dumbbell' : 'utensils'} color={tone} />
+                  </View>
+                  <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+                    <AppText weight="700">{categoryName(g.category)}</AppText>
+                    <AppText variant="caption" color="brand" weight="600">
+                      {from === null
+                        ? stateName(g.state)
+                        : tS5('overview.accessFrom', { datetime: formatDateTime(from) })}
+                    </AppText>
+                    {shared && (from === null || window !== tS5('overview.wholeHistory')) ? (
+                      <AppText variant="caption" color="muted">
+                        {window}
+                      </AppText>
+                    ) : null}
+                    {oneChange ? null : changed(g.changedAt)}
+                  </View>
+                </View>
+              );
+            })}
+            {oneChange && ordered[0] ? changed(ordered[0].changedAt) : null}
             <Button
-              variant="secondary"
+              variant={index === 0 ? 'primary' : 'secondary'}
               label={tS5('overview.change', { trainer })}
               onPress={() => router.push(`/sharing/${relationshipId}`)}
             />

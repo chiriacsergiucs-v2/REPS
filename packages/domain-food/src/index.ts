@@ -85,6 +85,8 @@ export {
   analyseNutrients,
   composeNutritionReport,
   dailyMacroAverages,
+  dailyEnergyAverages,
+  macroPeriodTotals,
   type NutrientTotal,
   type NutritionReport,
   type NutritionReportResult,

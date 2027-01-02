@@ -89,79 +89,78 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const r = view.state === 'ready' ? view.remaining : null;
   const { over, shown } = budgetOver(r);
   return (
-    <section className="food__section food__budget card" aria-labelledby="food-budget-title">
-      <h2 id="food-budget-title" className="food__section-title food__budget-title">
+    <section className="food__section" aria-labelledby="food-budget-title">
+      <h2 id="food-budget-title" className="food__section-title">
         {t('food.budget.title')}
       </h2>
-      <p>{t('food.budget.intro')}</p>
-      <p className="food__budget-week">{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</p>
-      {view.state === 'failed' ? (
-        <div>
-          <p role="status">{t('food.budget.loadFailed')}</p>
-          <Button
-            variant="secondary"
-            onPress={() => {
-              setView({ state: 'loading' });
-              reload();
-            }}
-          >
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
-      {r?.kind === 'no_budget' ? <EmptyState text={t('food.budget.none')} /> : null}
-      {r?.kind === 'budget' ? (
-        <div aria-live="polite">
-          <p className="food__totals food__budget-figure">
-            {over
-              ? t('food.budget.over', { value: shown })
-              : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
-          </p>
-          {r.perDay !== null ? (
-            <p className="food__budget-sub">
-              {t(r.daysLeft === 1 ? 'food.budget.perDayOne' : 'food.budget.perDay', {
-                value: formatEnergy(r.perDay),
-                days: String(r.daysLeft),
-              })}
+      <p className="b6-note">{t('food.budget.intro')}</p>
+      <div className="b6-panel">
+        <p className="b6-panel__week">{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</p>
+        {view.state === 'failed' ? (
+          <div>
+            <p role="status">{t('food.budget.loadFailed')}</p>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setView({ state: 'loading' });
+                reload();
+              }}
+            >
+              {t('action.retry')}
+            </Button>
+          </div>
+        ) : null}
+        {r?.kind === 'no_budget' ? <EmptyState text={t('food.budget.none')} /> : null}
+        {r?.kind === 'budget' ? (
+          <div aria-live="polite">
+            <p className="food__totals">
+              {over
+                ? t('food.budget.over', { value: shown })
+                : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
             </p>
-          ) : r.daysLeft === 0 ? (
-            <p>{t('food.budget.noDaysLeft')}</p>
-          ) : null}
-          {r.kjEntryCount > 0 ? <p>{t('food.budget.kj', { count: String(r.kjEntryCount) })}</p> : null}
-        </div>
-      ) : null}
-      <details className="food__disclosure food__budget-disclosure">
-        <summary>{t('food.budget.open')}</summary>
-        <form
-          ref={box}
-          className="food"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save();
+            {r.perDay !== null ? (
+              <p>
+                {t(r.daysLeft === 1 ? 'food.budget.perDayOne' : 'food.budget.perDay', {
+                  value: formatEnergy(r.perDay),
+                  days: String(r.daysLeft),
+                })}
+              </p>
+            ) : r.daysLeft === 0 ? (
+              <p>{t('food.budget.noDaysLeft')}</p>
+            ) : null}
+            {r.kjEntryCount > 0 ? <p>{t('food.budget.kj', { count: String(r.kjEntryCount) })}</p> : null}
+          </div>
+        ) : null}
+      </div>
+      <form
+        ref={box}
+        className="food"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <NumberField
+          id="budget-energy"
+          label={t('food.budget.input')}
+          value={raw}
+          onChange={(value) => {
+            setSaved(false);
+            setInvalid(false);
+            setMessage(null);
+            setRaw(value);
           }}
-        >
-          <NumberField
-            id="budget-energy"
-            label={t('food.budget.input')}
-            value={raw}
-            onChange={(value) => {
-              setSaved(false);
-              setInvalid(false);
-              setMessage(null);
-              setRaw(value);
-            }}
-            {...(invalid ? { error: t('food.budget.invalid') } : {})}
-          />
-          <Button variant="secondary" type="submit">
-            {t('food.budget.save')}
-          </Button>
-          <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
-            {message}
-          </p>
-          <p role="status">{saved ? t('food.budget.saved') : null}</p>
-        </form>
-      </details>
+          {...(invalid ? { error: t('food.budget.invalid') } : {})}
+        />
+        <Button variant="secondary" type="submit">
+          {t('food.budget.save')}
+        </Button>
+        <p {...(message ? { role: 'alert' } : {})} aria-live="assertive" className="field__error">
+          {message}
+        </p>
+        <p role="status">{saved ? t('food.budget.saved') : null}</p>
+      </form>
       {discard}
     </section>
   );

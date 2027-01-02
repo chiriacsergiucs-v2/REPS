@@ -103,6 +103,9 @@ export function LastSession(): ReactElement | null {
   );
 }
 
+const weekdayLetter = (day: CivilDate): string =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'narrow' }).format(new Date(`${day}T00:00:00Z`));
+
 /** F-045: the trained days of the current week (M) or of the last five weeks (L), from Monday; text, not colour only. */
 export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | null {
   const ctx = useStrengthContext();
@@ -118,19 +121,17 @@ export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | n
         const thisWeek = sessions.filter((s) => s.sessionDate >= monday).length;
         return (
           <>
-            <p>
-              <strong className="widget__metric">{thisWeek}</strong>{' '}
-              {pluralText(tWidgets('widgets.calendar.week'), thisWeek)}
-            </p>
-            <ol className="widget__calendar">
+            <ol className={large ? 'widget__calendar' : 'widget__calendar widget__calendar--week'}>
               {days.map((day) => (
                 <li
                   key={day}
                   className={trained.has(day) ? 'widget__day widget__day--done' : 'widget__day'}
                   aria-current={day === today ? 'date' : undefined}
                 >
-                  <span aria-hidden="true">{Number(day.slice(8))}</span>
-                  <span aria-hidden="true">{trained.has(day) ? '✓' : ' '}</span>
+                  <span aria-hidden="true">{large ? Number(day.slice(8)) : weekdayLetter(day)}</span>
+                  <span className="widget__dot" aria-hidden="true">
+                    {trained.has(day) ? '✓' : large ? ' ' : day === today ? tWidgets('widgets.calendar.today') : '·'}
+                  </span>
                   <span className="visually-hidden">
                     {tWidgets(
                       trained.has(day)
@@ -144,6 +145,10 @@ export function WorkoutCalendar({ large }: { large: boolean }): ReactElement | n
                 </li>
               ))}
             </ol>
+            <p>
+              <strong className="widget__metric">{thisWeek}</strong>{' '}
+              {pluralText(tWidgets('widgets.calendar.week'), thisWeek)}
+            </p>
             {ctx.nav.calendar ? link(ctx.nav.href(ctx.nav.calendar()), tWidgets('widgets.calendar.open')) : null}
           </>
         );
@@ -212,36 +217,40 @@ function Progress({
   }));
   return (
     <>
-      <label className="widget__field">
-        {tWidgets('widgets.progress.exercise')}
-        <select value={id} onChange={(event) => setPicked(event.target.value as Uuid)}>
-          {trained.map((value) => (
-            <option key={value} value={value}>
-              {exerciseName(exercises, value)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="widget__field">
-        {tWidgets('widgets.progress.period')}
-        <select value={weeks} onChange={(event) => setWeeks(Number(event.target.value))}>
-          {PERIODS.map((value) => (
-            <option key={value} value={value}>
-              {pluralText(tWidgets('widgets.progress.weeks', { count: String(value) }), value)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="widget__fields">
+        <label className="widget__field">
+          {tWidgets('widgets.progress.exercise')}
+          <select value={id} onChange={(event) => setPicked(event.target.value as Uuid)}>
+            {trained.map((value) => (
+              <option key={value} value={value}>
+                {exerciseName(exercises, value)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="widget__field">
+          {tWidgets('widgets.progress.period')}
+          <select value={weeks} onChange={(event) => setWeeks(Number(event.target.value))}>
+            {PERIODS.map((value) => (
+              <option key={value} value={value}>
+                {pluralText(tWidgets('widgets.progress.weeks', { count: String(value) }), value)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {last && first ? (
         <p>
           <strong className="widget__metric">
             {formatNumber(last.value)} {last.unit}
           </strong>{' '}
-          {comparable.length > 1
-            ? tWidgets('widgets.progress.change', {
-                change: `${last.value >= first.value ? '+' : '−'}${formatNumber(Math.abs(last.value - first.value))} ${last.unit}`,
-              })
-            : tWidgets('widgets.progress.one')}
+          <span className="widget__badge">
+            {comparable.length > 1
+              ? tWidgets('widgets.progress.change', {
+                  change: `${last.value >= first.value ? '+' : '−'}${formatNumber(Math.abs(last.value - first.value))} ${last.unit}`,
+                })
+              : tWidgets('widgets.progress.one')}
+          </span>
         </p>
       ) : null}
       <LineChart

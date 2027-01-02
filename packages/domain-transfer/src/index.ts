@@ -21,6 +21,7 @@ export {
   type UndoResult,
   type UndoSession,
 } from './data/undo.ts';
+export { importHistory, type ImportHistory, type PastImport } from './data/history.ts';
 export {
   adoptAccount,
   mountWizard,

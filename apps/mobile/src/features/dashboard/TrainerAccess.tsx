@@ -22,6 +22,7 @@ export function TrainerAccess() {
         <IconListRow
           key={c.relationshipId}
           icon="shield"
+          iconTone="accent"
           label={tS5('overview.access', { trainer: c.trainerName ?? c.trainerEmail })}
           detail={tS5('overview.manage')}
           onClick={() => router.push(`/sharing/${c.relationshipId}`)}

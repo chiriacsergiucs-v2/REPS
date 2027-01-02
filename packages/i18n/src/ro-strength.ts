@@ -62,7 +62,7 @@ export const roStrength = {
   'active.discard': 'Renunță la antrenament',
   'active.discardConfirm': 'Renunți la acest antrenament? Seturile salvate pe acest dispozitiv se vor pierde.',
   'active.editSet': 'Editează setul',
-  'active.finish': 'Încheie antrenamentul',
+  'active.finish': 'Finalizează',
   'active.finished': 'Antrenament salvat',
   'active.finishNeedsSet': 'Salvează cel puțin un set ca să poți încheia. Poți renunța la antrenament.',
   'active.loadNotNegative': 'Greutatea nu poate fi negativă.',
@@ -108,6 +108,7 @@ export const roStrength = {
   'set.unit': 'Unitate',
 
   'session.title': 'Antrenament din {date}',
+  'session.setNumber': 'setul {n}',
   'session.comments': 'Comentariile tale',
   'session.delete': 'Șterge antrenamentul',
   'session.deleteConfirm': 'Ștergi antrenamentul? Notițele și comentariile lui dispar odată cu el.',
@@ -179,7 +180,7 @@ export const roStrength = {
   'timer.minutes': 'Minute',
   'timer.running': 'Pauză {time}',
   'timer.seconds': 'Secunde',
-  'timer.stop': 'Oprește',
+  'timer.stop': 'Omite pauza',
 
   'reminder.title': 'Memento personal · {exercise}',
   'reminder.cue': 'Memento: {text}',

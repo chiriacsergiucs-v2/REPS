@@ -52,7 +52,7 @@ function useLogPortion(
   onSaved: () => void,
 ) {
   const held = useHeldCommand<FoodEntryInput, FoodError>({
-    key: pendingKey(accountId, 'food_save_entry', sourceId, today),
+    key: pendingKey(accountId, 'food_save_entry', sourceId, today, ...(meal ? [meal] : [])),
     send: (input, operationId) => foodData.saveFoodEntry(input, { operationId, accountId }),
     failMessage,
     savedKey: 'food.saved',

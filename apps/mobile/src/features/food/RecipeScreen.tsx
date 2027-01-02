@@ -25,7 +25,18 @@ import {
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
-import { AppText, BackControl, Button, Card, ListRow, Screen, StatTile, TextField, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Card,
+  ListRow,
+  Screen,
+  StatTile,
+  TextButton,
+  TextField,
+  useTheme,
+} from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -157,39 +168,31 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
           ) : (
             <AppText>{tRecipe('food.recipe.perPortion.none')}</AppText>
           )}
-          <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
-          {/* A copied library recipe has its lines as text only (C-FO-101). */}
-          {recipe.ingredients.length === 0
-            ? recipe.copiedLines?.map((text, index) => <ListRow key={index} title={text} />)
-            : null}
-          {recipe.ingredients.map((line, index) => (
-            <ListRow
-              key={index}
-              title={loaded.names.get(line.foodId) ?? t('food.entry.unnamed')}
-              subtitle={[decimalText(line.grams), t('food.measure.g')].join(' ')}
-            />
-          ))}
+          <Card title={tRecipe('food.recipe.ingredients')}>
+            {/* A copied library recipe has its lines as text only (C-FO-101). */}
+            {recipe.ingredients.length === 0
+              ? recipe.copiedLines?.map((text, index) => <ListRow key={index} title={text} />)
+              : null}
+            {recipe.ingredients.map((line, index) => (
+              <ListRow
+                key={index}
+                title={loaded.names.get(line.foodId) ?? t('food.entry.unnamed')}
+                subtitle={[decimalText(line.grams), t('food.measure.g')].join(' ')}
+              />
+            ))}
+          </Card>
           {recipe.ingredients.length > 0 && recipe.copiedLines?.length ? (
-            <>
-              <AppText accessibilityRole="header">{tRecipe('food.recipe.copiedLines')}</AppText>
+            <Card title={tRecipe('food.recipe.copiedLines')}>
               {recipe.copiedLines.map((text, index) => (
                 <ListRow key={index} title={text} />
               ))}
-            </>
+            </Card>
           ) : null}
           {FEATURE_F_127 ? (
-            <Button
-              variant="secondary"
-              label={tPrep('food.kitchen.open')}
-              onPress={() => foodRoutes.kitchen(recipe.id)}
-            />
+            <TextButton label={tPrep('food.kitchen.open')} onPress={() => foodRoutes.kitchen(recipe.id)} />
           ) : null}
           {FEATURE_F_114 ? (
-            <Button
-              variant="secondary"
-              label={tPrep('food.steps.title')}
-              onPress={() => foodRoutes.recipeSteps(recipe.id)}
-            />
+            <TextButton label={tPrep('food.steps.title')} onPress={() => foodRoutes.recipeSteps(recipe.id)} />
           ) : null}
           {totals ? dayTotalLines(totals).map((line) => <AppText key={line}>{line}</AppText>) : null}
           {portion ? (
@@ -200,19 +203,11 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
               {recipe.sourceUrl === null ? null : (
                 <SourceLinkButton url={recipe.sourceUrl} label={tRunA('food.recipe.openSource')} />
               )}
-              <Button
-                variant="secondary"
-                label={tRunA('food.recipe.link.title')}
-                onPress={() => foodRoutes.recipeLink(recipe.id)}
-              />
+              <TextButton label={tRunA('food.recipe.link.title')} onPress={() => foodRoutes.recipeLink(recipe.id)} />
             </>
           ) : null}
           {FEATURE_F_099 ? (
-            <Button
-              variant="secondary"
-              label={tRecipe('food.recipe.edit')}
-              onPress={() => foodRoutes.recipeBuilder(recipe.id)}
-            />
+            <TextButton label={tRecipe('food.recipe.edit')} onPress={() => foodRoutes.recipeBuilder(recipe.id)} />
           ) : null}
           {per100g ? (
             <LogAmount

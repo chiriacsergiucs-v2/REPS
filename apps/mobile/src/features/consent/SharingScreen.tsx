@@ -152,31 +152,41 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       <AppText variant="caption" color="muted">
         {t('sharing.confirmedLabel')}
       </AppText>
-      {CATEGORIES.map((category) => {
-        const confirmed = c.grants[category].state;
-        const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-        const row = rows[category];
-        const state = typeof row === 'string' ? row : 'unconfirmed';
-        return (
-          <Card key={category}>
-            <View accessible style={{ gap: theme.spacing.space2 }}>
-              <AppText>{categoryName(category)}</AppText>
-              <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
+      <Card>
+        {CATEGORIES.map((category, index) => {
+          const confirmed = c.grants[category].state;
+          const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
+          const row = rows[category];
+          const state = typeof row === 'string' ? row : 'unconfirmed';
+          return (
+            <View
+              key={category}
+              style={{
+                gap: theme.spacing.space2,
+                paddingVertical: theme.spacing.space2,
+                borderTopWidth: index > 0 ? 1 : 0,
+                borderTopColor: theme.colors.cardBorder,
+              }}
+            >
+              <View accessible style={{ gap: theme.spacing.space2 }}>
+                <AppText>{categoryName(category)}</AppText>
+                <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
+              </View>
+              {/* Kept while the change is requested, so screen-reader focus is not lost. */}
+              <Button
+                label={actionLabel(to)}
+                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
+                variant={to === 'shared' ? 'secondary' : 'danger'}
+                disabled={state === 'requested'}
+                onPress={() => setConfirming({ category, to })}
+              />
+              {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
+              {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
+              {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
             </View>
-            {/* Kept while the change is requested, so screen-reader focus is not lost. */}
-            <Button
-              label={actionLabel(to)}
-              accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
-              variant={to === 'shared' ? 'secondary' : 'danger'}
-              disabled={state === 'requested'}
-              onPress={() => setConfirming({ category, to })}
-            />
-            {state === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
-            {state === 'failed' ? <StatusBanner tone="error" message={t('sharing.failed')} /> : null}
-            {state === 'offline' ? <StatusBanner tone="error" message={t('error.offlineWrite')} /> : null}
-          </Card>
-        );
-      })}
+          );
+        })}
+      </Card>
       <AppText variant="caption" color="muted">
         {t('sharing.endHint')}
       </AppText>

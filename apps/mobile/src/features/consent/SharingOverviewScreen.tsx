@@ -3,9 +3,10 @@
 import { CATEGORIES, sharingOverviewData, type RecipientGrant } from '@reps/domain-consent';
 import { formatDateTime, t } from '@reps/i18n';
 import { tS5 } from '@reps/i18n/screens-s5';
-import { AppText, BackControl, Button, Card, HeroImage, Screen } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, HeroImage, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
+import { View } from 'react-native';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -29,6 +30,7 @@ function windowText(grant: RecipientGrant): string {
 export function SharingOverviewScreen() {
   const guard = useAccountGuard();
   const router = useRouter();
+  const theme = useTheme();
   const [grants, reload] = useLoad(useCallback(() => sharingOverviewData.listSharingByRecipient(), []));
   if ('redirect' in guard) return guard.redirect;
   const byTrainer = new Map<string, RecipientGrant[]>();
@@ -51,8 +53,16 @@ export function SharingOverviewScreen() {
         return (
           <Card key={relationshipId}>
             <AppText accessibilityRole="header">{trainer}</AppText>
-            {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g) => (
-              <Card key={g.category}>
+            {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g, index) => (
+              <View
+                key={g.category}
+                style={{
+                  gap: theme.spacing.space2,
+                  paddingVertical: theme.spacing.space2,
+                  borderTopWidth: index > 0 ? 1 : 0,
+                  borderTopColor: theme.colors.cardBorder,
+                }}
+              >
                 <AppText>{categoryName(g.category)}</AppText>
                 <AppText>{stateName(g.state)}</AppText>
                 {g.state === 'shared' ? (
@@ -63,7 +73,7 @@ export function SharingOverviewScreen() {
                 <AppText variant="caption" color="muted">
                   {tS5('overview.changedAt', { datetime: formatDateTime(g.changedAt) })}
                 </AppText>
-              </Card>
+              </View>
             ))}
             <Button
               variant="secondary"

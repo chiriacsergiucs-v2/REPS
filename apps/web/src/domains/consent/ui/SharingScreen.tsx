@@ -153,7 +153,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         </p>
       ) : null}
       <p className="consent__label">{t('sharing.confirmedLabel')}</p>
-      <div className="consent__grants">
+      <div className="card consent__grants">
         {CATEGORIES.map((category) => {
           const confirmed = grantOf(category).state;
           const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';

@@ -1,7 +1,7 @@
 // SCR-082 Weekly meal plan (Task 172, F-109): a save the server applied but never confirmed. The focus reload then reads
 // the added meal back; the screen must show it once, take no more meals, and resend the same input under the same id.
 // Question 859: locked meals are not sent with a save, and SCR-086 unlocks one.
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { MealPlan, MealPlanInput } from '@reps/domain-food';
 import { t } from '@reps/i18n';
@@ -29,6 +29,7 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
     },
     foodPersonalFoods: { listPersonalFoods: answer([]) },
     foodRecipes: {
+      listSummaries: async () => ({ ok: true, value: [] }),
       listRecipes: answer([
         {
           id: 'cccccccc-1111-4000-8000-000000000001',
@@ -53,6 +54,9 @@ const applied = (input: MealPlanInput): MealPlan =>
     items: input.items.map((item, i) => ({ ...item, id: `item-${i}`, locked: false, foodId: null })),
   }) as unknown as MealPlan;
 
+// The week list alone: the generator form under it also names each recipe.
+const inWeek = () => within(screen.getByRole('list', { name: tPlan('food.plan.days') }));
+
 beforeEach(() => {
   hold.plans = [];
   hold.savePlan.mockReset().mockImplementationOnce(async (input: MealPlanInput) => {
@@ -76,15 +80,15 @@ describe('SCR-082 an unconfirmed save', () => {
     const save = screen.getByRole('button', { name: tPlan('food.plan.save') });
     await user.click(save);
     window.dispatchEvent(new Event('focus'));
-    await waitFor(() => expect(screen.getAllByText(/Terci/)).toHaveLength(1));
-    expect(screen.queryByText('Terci · Terci')).toBeNull();
+    await waitFor(() => expect(inWeek().getAllByText(/Terci/)).toHaveLength(1));
+    expect(inWeek().queryByText('Terci · Terci')).toBeNull();
     expect(add().getAttribute('aria-disabled')).toBe('true');
     await user.click(save);
     await waitFor(() => expect(hold.savePlan).toHaveBeenCalledTimes(2));
     expect(hold.savePlan.mock.calls[1]?.[0]).toEqual(hold.savePlan.mock.calls[0]?.[0]);
     expect(hold.savePlan.mock.calls[1]?.[1]).toEqual(hold.savePlan.mock.calls[0]?.[1]);
     await waitFor(() => expect(add().getAttribute('aria-disabled')).not.toBe('true'));
-    expect(screen.getByText('Terci')).toBeTruthy();
+    expect(inWeek().getByText('Terci')).toBeTruthy();
   });
 });
 
@@ -123,7 +127,7 @@ describe('Question 859 locked meals', () => {
     const sent = hold.savePlan.mock.calls[0]?.[0] as MealPlanInput;
     expect(sent.items.map((item) => item.weekday)).toEqual([3, 1]);
     // While the save is unconfirmed the locked meals stay on screen.
-    expect(screen.getAllByText('Terci')).toHaveLength(4);
+    expect(inWeek().getAllByText('Terci')).toHaveLength(4);
   });
 
   test('SCR-086 a locked meal is unlocked and its lock button takes the focus', async () => {

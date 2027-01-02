@@ -50,6 +50,7 @@ export const roWidgets = {
   'widgets.calendar.none': '{day}: fără antrenament',
   'widgets.calendar.future': '{day}: urmează',
   'widgets.calendar.open': 'Deschide calendarul',
+  'widgets.calendar.today': 'Azi',
   'widgets.records.title': 'Recorduri personale',
   'widgets.records.empty': 'Niciun record încă.',
   'widgets.progress.title': 'Progres pe exercițiu',

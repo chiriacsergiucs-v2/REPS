@@ -13,8 +13,20 @@ import {
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import { civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
-import { AppText, BottomSheet, Button, Card, HeroImage, StatusBanner, TextField } from '@reps/ui-native';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  Card,
+  HeroImage,
+  Icon,
+  StatusBanner,
+  TextButton,
+  TextField,
+  useTheme,
+} from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { nowInstant } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -113,6 +125,7 @@ function DueCard({
   onDone(): void;
   onStale(): void;
 }) {
+  const theme = useTheme();
   const { questionnaire, dueDate, trainer } = item;
   const relationshipId = questionnaire.relationshipId;
   const [open, setOpen] = useState(false);
@@ -172,23 +185,45 @@ function DueCard({
       <BottomSheet
         open={open}
         title={t('coaching.questionnaire.heading')}
+        media={
+          <View style={{ borderRadius: theme.radius.pill, overflow: 'hidden' }}>
+            <HeroImage art="chestionar-saptamanal" variant="thumb" />
+          </View>
+        }
         closeOnBackdrop={answers.every((a) => a === '')}
         onClose={() => setOpen(false)}
         footer={
           <>
             <Button label={t('coaching.questionnaire.send')} disabled={sending} onPress={send} />
             <Button variant="secondary" label={t('action.cancel')} onPress={() => setOpen(false)} />
+            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+              <TextButton tone="ink" label={t('coaching.questionnaire.skip')} disabled={sending} onPress={skip} />
+            </View>
           </>
         }
       >
-        <HeroImage art="chestionar-saptamanal" variant="banner" />
-        <AppText color="muted">{t('coaching.questionnaire.blankHint')}</AppText>
+        <AppText align="center">{t('coaching.questionnaire.due', { trainer })}</AppText>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: theme.spacing.space2,
+            padding: theme.spacing.space4,
+            borderRadius: theme.radius.md,
+            backgroundColor: `${theme.colors.muted}14`,
+          }}
+        >
+          <Icon name="info" color={theme.colors.focus} />
+          <View style={{ flex: 1 }}>
+            <AppText color="muted">{t('coaching.questionnaire.blankHint')}</AppText>
+          </View>
+        </View>
         {questionnaire.questions.map((question, i) => (
           <TextField
             key={i}
             label={question}
             value={answers[i] ?? ''}
             multiline
+            placeholder={t('coaching.questionnaire.placeholder')}
             editable={!sending}
             onChangeText={(text) => {
               setAnswers((all) => all.map((old, j) => (j === i ? text : old)));

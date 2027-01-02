@@ -24,12 +24,15 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
   return (
     <section className="card export__food" aria-labelledby="export-journal-title">
       <h2 id="export-journal-title" className="export__title">
-        <Icon name="notebook" />
+        <span className="import__badge import__badge--accent">
+          <Icon name="file" />
+        </span>
         {tJournal('exportJournal.title')}
       </h2>
       <p>{tJournal('exportJournal.scope')}</p>
       <Button
-        variant="secondary"
+        variant="primary"
+        icon="download"
         busy={state === 'preparing'}
         onPress={() => void download()}
         {...(ctx.online ? {} : { blockedReason: t('export.needsOnline') })}

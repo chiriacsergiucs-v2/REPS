@@ -49,6 +49,7 @@ import {
   MenuButton,
   Screen,
   StatusBanner,
+  Surface,
   TextButton,
   TextField,
   useTheme,
@@ -622,6 +623,9 @@ export function ActiveWorkoutScreen() {
             />
           )}
         </View>
+        {FEATURE_F_057 && !readOnly && current?.id === exerciseId ? (
+          <PreviousSetLabel exerciseId={current.id} routine={active.routine} today={civilDateAt(now(), zone)} />
+        ) : null}
         {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
         {reminder ? (
           <AppText variant="caption" color="muted">
@@ -631,7 +635,13 @@ export function ActiveWorkoutScreen() {
         {FEATURE_F_057 ? (
           <PreviousSetsRead exerciseId={exerciseId} routineId={active.routine?.id ?? null} onFound={keepPrevious} />
         ) : null}
-        <View style={{ gap: theme.spacing.space2 }}>
+        <Surface
+          style={{
+            gap: theme.spacing.space2,
+            padding: theme.spacing.space4,
+            display: saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? 'flex' : 'none',
+          }}
+        >
           {saved(exerciseId) > 0 || (planned?.sets ?? 0) > 0 ? <SetHeader previous={previous !== null} /> : null}
           {active.sets
             .filter((s) => s.exerciseId === exerciseId)
@@ -640,7 +650,8 @@ export function ActiveWorkoutScreen() {
                 key={s.id}
                 number={index + 1}
                 previous={previousCell(previous, index)}
-                title={setSummary(s)}
+                load={t('active.table.loadValue', { load: formatDecimal(s.loadValue), unit: s.loadUnit })}
+                reps={String(s.reps)}
                 {...(FEATURE_F_050 ? { note: effortText(s) } : {})}
                 state="saved"
                 menu={
@@ -689,12 +700,14 @@ export function ActiveWorkoutScreen() {
                 key={'planned-' + index}
                 number={index + 1}
                 previous={previousCell(previous, index)}
-                title={t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', { n: String(index + 1), reps })}
+                load={t('active.table.none')}
+                reps={planned?.hold ? t('active.table.holdValue', { reps }) : reps}
+                label={t(planned?.hold ? 'active.plannedHold' : 'active.plannedSet', { n: String(index + 1), reps })}
                 state={chosen === exerciseId && i === 0 ? 'current' : 'planned'}
               />
             );
           })}
-        </View>
+        </Surface>
         {readOnly ? null : (
           <View style={{ gap: theme.spacing.space2 }}>
             {current?.id !== exerciseId ? (
@@ -714,18 +727,20 @@ export function ActiveWorkoutScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <View style={{ alignItems: 'center' }}>
-        <AppText variant="title" align="center">
-          {active.routine?.name ?? t('active.title')}
-        </AppText>
-        {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <AppText variant="title" align="center">
+            {active.routine?.name ?? t('active.title')}
+          </AppText>
+          {frozen ? null : <Elapsed startedAt={active.startedAt} now={now} />}
+        </View>
+        <Button
+          variant="secondary"
+          label={frozen ? t('action.retry') : t('active.finish')}
+          disabled={busy || active.sets.length === 0}
+          onPress={() => void finish()}
+        />
       </View>
-      <Button
-        variant={!readOnly && current ? 'secondary' : 'primary'}
-        label={frozen ? t('action.retry') : t('active.finish')}
-        disabled={busy || active.sets.length === 0}
-        onPress={() => void finish()}
-      />
       {active.sets.length === 0 ? <AppText color="muted">{t('active.finishNeedsSet')}</AppText> : null}
       {finishProblem ? <StatusBanner tone="error" message={finishProblem} /> : null}
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
@@ -778,13 +793,15 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && current ? (
-        <View style={{ gap: theme.spacing.space2 }}>
-          <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
+        <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+          <AppText
+            variant="caption"
+            color="muted"
+            accessibilityRole="header"
+            accessibilityLabel={t('active.setForm', { exercise: current.name })}
+          >
             {current.name}
           </AppText>
-          {FEATURE_F_057 ? (
-            <PreviousSetLabel exerciseId={current.id} routine={active.routine} today={civilDateAt(now(), zone)} />
-          ) : null}
           <SetFields
             values={form}
             problems={problems}
@@ -799,7 +816,7 @@ export function ActiveWorkoutScreen() {
           />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
-        </View>
+        </Surface>
       ) : null}
 
       {run ? (
@@ -975,7 +992,7 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {message ? <StatusBanner tone="error" message={message} /> : null}
-      {readOnly ? null : <Button variant="danger" label={t('active.discard')} onPress={confirmDiscard} />}
+      {readOnly ? null : <Button variant="dangerSoft" label={t('active.discard')} onPress={confirmDiscard} />}
     </Screen>
   );
 }

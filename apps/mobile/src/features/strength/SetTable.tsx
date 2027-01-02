@@ -7,7 +7,8 @@ import { View } from 'react-native';
 
 const NUMBER = 44;
 const PREVIOUS = 88;
-const STATE = 24;
+const STATE = 32;
+const REPS = 40;
 const PLANNED_MARK = '○';
 
 const MARKS = { saved: CHECK_MARK, current: DOT_MARK, planned: PLANNED_MARK } as const;
@@ -27,7 +28,8 @@ export function SetHeader({ previous }: { previous: boolean }) {
     <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
       {cell(t('active.table.set'), { width: NUMBER })}
       {previous ? cell(t('active.table.previous'), { width: PREVIOUS }) : null}
-      {cell(t('active.table.loadReps', { load: t('active.table.load'), reps: t('active.table.reps') }), { flex: 1 })}
+      {cell(t('active.table.load'), { flex: 1 })}
+      {cell(t('active.table.reps'), { width: REPS })}
       {cell(t('active.table.state'), {})}
     </View>
   );
@@ -37,16 +39,27 @@ export function SetLine(props: {
   number: number;
   /** The value of that set last time, with the words a screen reader hears; `null` hides the column (F-057 off). */
   previous: { value: string; label: string } | null;
-  title: string;
+  load: string;
+  reps: string;
+  /** What a screen reader hears for a planned set. */
+  label?: string;
   note?: string;
   state: SetState;
   menu?: ReactNode;
 }) {
   const theme = useTheme();
-  const { number, previous, title, note, state, menu } = props;
+  const { number, previous, load, reps, label, note, state, menu } = props;
   const planned = state === 'planned';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.space2,
+        borderRadius: theme.radius.md,
+        backgroundColor: state === 'current' ? `${theme.colors.brand}1f` : 'transparent',
+      }}
+    >
       <View style={{ width: NUMBER }}>
         <AppText weight="700">{String(number)}</AppText>
       </View>
@@ -58,12 +71,21 @@ export function SetLine(props: {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <AppText color={planned ? 'muted' : 'ink'}>{title}</AppText>
+        <AppText
+          color={planned ? 'muted' : 'ink'}
+          weight={planned ? '400' : '700'}
+          {...(label ? { accessibilityLabel: label } : {})}
+        >
+          {load}
+        </AppText>
         {note ? (
           <AppText variant="caption" color="muted">
             {note}
           </AppText>
         ) : null}
+      </View>
+      <View style={{ width: REPS }}>
+        <AppText color={planned ? 'muted' : 'ink'}>{reps}</AppText>
       </View>
       <View style={{ width: STATE, alignItems: 'center' }}>
         <AppText color={planned ? 'muted' : 'brand'} accessibilityLabel={t(`active.state.${state}`)}>

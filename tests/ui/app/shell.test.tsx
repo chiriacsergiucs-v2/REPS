@@ -56,7 +56,11 @@ describe('CMP-001 AppShell', () => {
   test('signed in, the shell shows the navigation and the account link', () => {
     at('/x');
     withApp(<AppShell>{null}</AppShell>, ACCOUNT);
-    expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(5);
+    // Four tabs; Conexiuni is opened from the account screen, not from the bar.
+    const tabs = within(screen.getByRole('navigation')).getAllByRole('link');
+    expect(tabs.map((link) => link.textContent)).toEqual(
+      (['nav.journal', 'nav.food', 'nav.workouts', 'nav.progress'] as const).map((key) => t(key)),
+    );
     expect(screen.getByRole('link', { name: t('nav.account') })).toBeTruthy();
   });
 
@@ -188,7 +192,7 @@ describe('G-092 lazyRoute', () => {
 });
 
 describe('CMP-002 TopBar', () => {
-  test('the wordmark links to the journal, named "reps. — Jurnal"; "Cont" only when signed in', () => {
+  test('the wordmark links to the journal, named "Reps — Astăzi"; "Cont" only when signed in', () => {
     at('/');
     const { rerender } = withApp(<TopBar signedIn={false} />);
     const home = screen.getByRole('link', { name: t('shell.homeLink') });
@@ -205,18 +209,17 @@ describe('CMP-002 TopBar', () => {
 });
 
 describe('CMP-003 PrimaryNav', () => {
-  test('five links by name; the current one by path prefix has aria-current="page"', () => {
+  test('four links by name; the current one by path prefix has aria-current="page"', () => {
     at('/');
-    withApp(<PrimaryNav items={NAV_ITEMS} path="/conexiuni/client/abc" />);
+    withApp(<PrimaryNav items={NAV_ITEMS} path="/antrenamente/abc" />);
     const links = within(screen.getByRole('navigation')).getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
       t('nav.journal'),
       t('nav.food'),
       t('nav.workouts'),
       t('nav.progress'),
-      t('nav.connections'),
     ]);
-    expect(screen.getByRole('link', { name: t('nav.connections') }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: t('nav.workouts') }).getAttribute('aria-current')).toBe('page');
     expect(links.filter((l) => l.getAttribute('aria-current'))).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-// The signed-in routes (Task 707): the five tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
+// The signed-in routes (Task 707): the tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
 // consent gate (D-494).
 import { t } from '@reps/i18n';
 import { BackBarContext, useReduceMotion, useTheme } from '@reps/ui-native';

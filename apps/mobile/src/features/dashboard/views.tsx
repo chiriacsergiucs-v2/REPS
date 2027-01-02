@@ -4,7 +4,7 @@ import { exercisesText } from '@reps/app-core/strength';
 // `views-more.tsx` and `views-trainer.tsx`. Each loads, empties and fails on its own (AC-F098-06). Texts are the web's keys.
 import { energyLeft } from '@reps/app-core/food-energy-left';
 import { consentData } from '@reps/domain-consent';
-import { foodData } from '@reps/domain-food';
+import { foodData, resolveGoal } from '@reps/domain-food';
 import { strengthData, planProgress } from '@reps/domain-strength';
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
@@ -61,6 +61,7 @@ function FoodToday() {
     day.status === 'ready' && goals.status === 'ready'
       ? energyLeft({ goals: goals.value, date: today, totals: day.value.totals })
       : null;
+  const targets = goals.status === 'ready' ? resolveGoal({ goals: goals.value, date: today, setBy: 'client' }) : null;
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       {day.status === 'loading' ? <LoadingLine quiet /> : null}
@@ -70,23 +71,42 @@ function FoodToday() {
       {left ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space4 }}>
           <View style={{ flex: 1, minWidth: 140 }}>
-            <AppText variant="display">{left.amount}</AppText>
-            <AppText>
+            <AppText color="brand" weight="700">
               {t(left.over ? 'food.hero.over' : 'food.hero.left', { unit: t(`food.unit.${left.unit}`) })}
             </AppText>
-          </View>
-          <View style={{ alignItems: 'center', gap: theme.spacing.space1 }}>
-            <ProgressRing size={96} fraction={left.fraction} tone="brand" />
-            <AppText variant="caption" color="muted">
-              {t('food.hero.used', { percent: formatPercent(Math.round(left.fraction * 100)) })}
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.space1 }}>
+              <AppText variant="display">{left.amount}</AppText>
+              <AppText color="muted">{t(`food.unit.${left.unit}`)}</AppText>
+            </View>
+            <AppText color="muted">
+              {t('food.hero.of', { logged: left.logged, goal: left.goal, unit: t(`food.unit.${left.unit}`) })}
             </AppText>
+          </View>
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <ProgressRing size={96} fraction={left.fraction} tone="brand" />
+            <View style={{ position: 'absolute' }}>
+              <AppText
+                weight="700"
+                accessibilityLabel={t('food.hero.used', {
+                  percent: formatPercent(Math.round(left.fraction * 100)),
+                })}
+              >
+                {formatPercent(Math.round(left.fraction * 100))}
+              </AppText>
+            </View>
           </View>
         </View>
       ) : null}
-      {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
       {day.status === 'ready' && day.value.entries.length > 0 && accountId ? (
-        <MacroTotals date={today} accountId={accountId} reloadKey={0} totals={day.value.totals} />
+        <MacroTotals
+          date={today}
+          accountId={accountId}
+          reloadKey={0}
+          totals={day.value.totals}
+          {...(targets ? { targets } : {})}
+        />
       ) : null}
+      {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
       <Button
         icon="plus"
         variant={editing ? 'secondary' : 'primary'}
@@ -114,8 +134,24 @@ function WorkoutStart() {
       <Button variant="secondary" label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
       <View style={{ gap: theme.spacing.space2 }}>
-        <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
-        <AppText color="brand">{t('workouts.inProgress')}</AppText>
+        <View>
+          <HeroImage art={design === 'femeie' ? 'original-f-work' : 'original-b-work'} variant="banner" />
+          <View
+            style={{
+              position: 'absolute',
+              top: theme.spacing.space2,
+              right: theme.spacing.space2,
+              paddingVertical: theme.spacing.space1,
+              paddingHorizontal: theme.spacing.space2,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.surface200,
+            }}
+          >
+            <AppText variant="caption" color="brand">
+              {t('workouts.inProgress')}
+            </AppText>
+          </View>
+        </View>
         <AppText variant="caption" color="muted">
           {t('workouts.todaySession')}
         </AppText>

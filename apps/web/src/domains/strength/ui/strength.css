@@ -612,3 +612,27 @@ section.strength__superset {
 .strength__header-lead {
   justify-content: flex-start;
 }
+
+/* The Astăzi session card (ADR-062): the state sits on the painting, the name and the figures share a line. */
+.strength__start-art {
+  position: relative;
+}
+.strength__start-art > :not(.hero) {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  background: var(--surface-200);
+}
+.strength__start-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+.strength__start-name > h3 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.strength__resume .btn__label::after {
+  content: ' →' / '';
+}

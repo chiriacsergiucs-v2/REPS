@@ -87,6 +87,8 @@ describe('failed food reads show the error and Retry', () => {
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
     expect(screen.queryByText(t('food.serving.empty'))).toBeNull();
     await retry();
+    // The servings sit under the food's row.
+    await fireEvent.press(await screen.findByRole('button', { name: /^Fulgi, / }));
     expect(await screen.findByText(t('food.serving.empty'))).toBeTruthy();
   });
   it('entry detail: never "missing"', async () => {

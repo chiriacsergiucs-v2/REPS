@@ -1,0 +1,138 @@
+/* Screen styles of batch B11 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Workouts (antrenamente). */
+.workouts__hero {
+  align-items: center;
+  text-align: center;
+}
+.workouts__hero > .btn-wrap,
+.workouts__hero > .btn-wrap > .btn,
+.workouts__hero > a.btn {
+  align-self: stretch;
+  width: 100%;
+}
+.workouts__history,
+.workouts__sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.workouts__sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workouts__session {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+:where(:root[data-mode='light']:not([data-surface='outline'])) .workouts__session {
+  border-color: transparent;
+  background: var(--card-fill);
+}
+.workouts__session-head {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.workouts__pill {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--brand-tint);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+.workouts__pill--fresh {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+}
+.workouts__pill--accent {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.workouts__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+.workouts__counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.workouts__counts > span:first-child .icon {
+  color: var(--brand);
+}
+.workouts__counts > span:last-child .icon {
+  color: var(--fresh);
+}
+
+/* Finished workout (antrenament-incheiat). */
+.session .screen-header .hero {
+  border-radius: var(--radius-pill);
+}
+.session .strength__set .btn--icon.btn--danger {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+.session > .btn-wrap > .btn--danger {
+  width: 100%;
+  border-color: transparent;
+  background: none;
+}
+.session .coaching__item {
+  padding: var(--space-2);
+  border-top: 0;
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+}
+.session [aria-labelledby='coaching-notes'] .coaching__item {
+  background: color-mix(in srgb, var(--fresh) 12%, transparent);
+}
+.session .coaching__section > .btn-wrap > .btn--secondary {
+  width: 100%;
+}
+
+/* One white card per exercise, each set on one line with its edit and delete beside it. */
+.session .strength__block:not(.strength__superset) {
+  gap: var(--space-2);
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.session .strength__set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  row-gap: 0;
+}
+.session .strength__set > * {
+  grid-column: 1;
+}
+.session .strength__set > .strength__set-actions {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+.session .strength__set > span:not(:first-child, .strength__set-actions) {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}

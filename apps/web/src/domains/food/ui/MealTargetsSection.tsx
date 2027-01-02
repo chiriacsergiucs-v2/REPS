@@ -183,33 +183,33 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
               );
             })}
           </ul>
-          <details className="food__disclosure">
-            <summary>{tMealTargets('food.mealTargets.open')}</summary>
-            <form
-              ref={formBox}
-              className="food"
-              aria-labelledby="food-meal-targets-title"
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                void submit();
-              }}
-            >
-              <fieldset disabled={busy} style={{ display: 'contents' }}>
-                <ChoiceGroup
-                  legend={tSlot('food.meals.slot')}
-                  value={draft.mealSlotId}
-                  options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
-                  onChange={(mealSlotId) => update({ mealSlotId })}
-                  {...errorOf('mealSlotId')}
-                />
-                <NumberField
-                  id="meal-target-energy"
-                  label={tMealTargets('food.mealTargets.energy')}
-                  value={draft.energy}
-                  onChange={(energy) => update({ energy })}
-                  {...errorOf('energy')}
-                />
+          <form
+            ref={formBox}
+            className="food"
+            aria-labelledby="food-meal-targets-title"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <fieldset disabled={busy} style={{ display: 'contents' }}>
+              <ChoiceGroup
+                appearance="chips"
+                legend={tSlot('food.meals.slot')}
+                value={draft.mealSlotId}
+                options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
+                onChange={(mealSlotId) => update({ mealSlotId })}
+                {...errorOf('mealSlotId')}
+              />
+              <NumberField
+                id="meal-target-energy"
+                label={tMealTargets('food.mealTargets.energy')}
+                value={draft.energy}
+                onChange={(energy) => update({ energy })}
+                {...errorOf('energy')}
+              />
+              <div className="b6-grid3">
                 <NumberField
                   id="meal-target-protein"
                   label={t('food.goals.protein')}
@@ -231,26 +231,26 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
                   onChange={(fatG) => update({ fatG })}
                   {...errorOf('fatG')}
                 />
-                <TextField
-                  label={t('food.goals.from')}
-                  type="date"
-                  value={draft.effectiveFrom}
-                  onChange={(effectiveFrom) => update({ effectiveFrom })}
-                  {...errorOf('effectiveFrom')}
-                />
-              </fieldset>
-              {message ? (
-                <p role="alert" className="field__error">
-                  {message}
-                </p>
-              ) : null}
-              {/* Stays mounted so the message is announced. */}
-              <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
-              <Button variant="secondary" type="submit" busy={busy}>
-                {tMealTargets('food.mealTargets.save')}
-              </Button>
-            </form>
-          </details>
+              </div>
+              <TextField
+                label={t('food.goals.from')}
+                type="date"
+                value={draft.effectiveFrom}
+                onChange={(effectiveFrom) => update({ effectiveFrom })}
+                {...errorOf('effectiveFrom')}
+              />
+            </fieldset>
+            {message ? (
+              <p role="alert" className="field__error">
+                {message}
+              </p>
+            ) : null}
+            {/* Stays mounted so the message is announced. */}
+            <p role="status">{saved ? tMealTargets('food.mealTargets.saved') : ''}</p>
+            <Button variant="secondary" type="submit" busy={busy}>
+              {tMealTargets('food.mealTargets.save')}
+            </Button>
+          </form>
           {discard}
         </>
       ) : null}

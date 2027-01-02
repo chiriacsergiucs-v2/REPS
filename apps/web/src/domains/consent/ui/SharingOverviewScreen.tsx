@@ -7,7 +7,7 @@ import type { RecipientGrant, SharingOverviewData } from '@reps/domain-consent';
 import { CATEGORIES } from '@reps/domain-consent/model';
 import { EmptyState, HeroImage, Icon, LoadingState, ScreenTitle, useLoad } from '../../../ui-kit/index.ts';
 import { categoryName, formatDateTime, stateName } from './format.ts';
-import { RetryBlock } from './parts.tsx';
+import { Avatar, RetryBlock } from './parts.tsx';
 import './consent.css';
 
 export interface SharingOverviewScreenProps {
@@ -30,15 +30,6 @@ function windowText(grant: RecipientGrant): string {
   return bounds.length > 0 ? bounds.join(' · ') : tS5('overview.wholeHistory');
 }
 
-/** The first letters of the first two words of a shown name; null without one. */
-const initials = (name: string | null): string | null =>
-  name
-    ?.split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => [...word][0]?.toLocaleUpperCase('ro-RO'))
-    .join('') || null;
-
 export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScreenProps): ReactElement {
   const [grants, reload] = useLoad(useCallback(() => data.listSharingByRecipient(), [data]));
   const byTrainer = new Map<string, RecipientGrant[]>();
@@ -51,15 +42,23 @@ export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScre
       <div className="screen-header">
         <div className="screen-header__text">
           <ScreenTitle>{tS5('overview.title')}</ScreenTitle>
+          <p className="consent__hint">{tS5('overview.intro')}</p>
         </div>
         <HeroImage art="ce-partajezi" variant="thumb" />
       </div>
-      <p className="consent__hint">{tS5('overview.intro')}</p>
       {grants.status === 'loading' ? <LoadingState rows={3} /> : null}
       {grants.status === 'error' ? <RetryBlock onRetry={reload} error={grants.error} /> : null}
       {grants.status === 'ready' && byTrainer.size === 0 ? <EmptyState text={tS5('overview.empty')} /> : null}
-      {[...byTrainer].map(([relationshipId, rows]) => {
+      {[...byTrainer].map(([relationshipId, rows], index) => {
         const trainer = rows[0]?.trainerName ?? tS5('overview.unnamed');
+        const ordered = CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category));
+        // One line for the card when both categories changed at the same instant, otherwise one under each.
+        const oneChange = new Set(ordered.map((g) => g.changedAt)).size === 1;
+        const changed = (datetime: string) => (
+          <p className="b15-changed">
+            <Icon name="clock" /> {tS5('overview.changedAt', { datetime: formatDateTime(datetime) })}
+          </p>
+        );
         return (
           <section
             key={relationshipId}
@@ -67,28 +66,48 @@ export function SharingOverviewScreen({ data, sharingHref }: SharingOverviewScre
             aria-labelledby={'overview-' + relationshipId}
           >
             <div className="consent__person">
-              <span className="consent__initials" aria-hidden="true">
-                {initials(rows[0]?.trainerName ?? null) ?? <Icon name="person" />}
-              </span>
-              <h2 id={'overview-' + relationshipId}>{trainer}</h2>
+              <Avatar name={rows[0]?.trainerName ?? null} />
+              <div>
+                <h2 id={'overview-' + relationshipId}>{trainer}</h2>
+                <span className="b15-pill b15-pill--on">{tS5('overview.connected')}</span>
+              </div>
             </div>
-            <dl className="consent__grants">
-              {CATEGORIES.flatMap((category) => rows.filter((g) => g.category === category)).map((g) => (
-                <div key={g.category} className="consent__grant">
-                  <dt className="consent__grant-name">
-                    <Icon name={g.category === 'workouts' ? 'dumbbell' : 'utensils'} /> {categoryName(g.category)}
-                  </dt>
-                  <dd>
-                    <span className="consent__grant-state">{stateName(g.state)}</span>
-                    {g.state === 'shared' ? <p className="consent__meta">{windowText(g)}</p> : null}
-                    <p className="consent__meta">
-                      {tS5('overview.changedAt', { datetime: formatDateTime(g.changedAt) })}
-                    </p>
-                  </dd>
-                </div>
-              ))}
+            <dl className="b15-rows">
+              {ordered.map((g) => {
+                const shared = g.state === 'shared';
+                // The start of access, when the grant has one, is the pill; the other bounds stay in the line below.
+                const from = shared ? g.accessFrom : null;
+                const window = from === null ? windowText(g) : windowText({ ...g, accessFrom: null });
+                return (
+                  <div key={g.category} className="b15-grant">
+                    <span className={g.category === 'workouts' ? 'row__icon' : 'row__icon row__icon--fresh'}>
+                      <Icon name={g.category === 'workouts' ? 'dumbbell' : 'utensils'} />
+                    </span>
+                    <div className="b15-grant__body">
+                      <dt className="b15-grant__head">
+                        <span className="consent__grant-name">{categoryName(g.category)}</span>
+                        <span className="b15-pill">
+                          {from === null
+                            ? stateName(g.state)
+                            : tS5('overview.accessFrom', { datetime: formatDateTime(from) })}
+                        </span>
+                      </dt>
+                      <dd>
+                        {shared && (from === null || window !== tS5('overview.wholeHistory')) ? (
+                          <p className="consent__meta">{window}</p>
+                        ) : null}
+                        {oneChange ? null : changed(g.changedAt)}
+                      </dd>
+                    </div>
+                  </div>
+                );
+              })}
             </dl>
-            <a className="btn btn--secondary consent__link-button" href={sharingHref(relationshipId)}>
+            {oneChange && ordered[0] ? changed(ordered[0].changedAt) : null}
+            <a
+              className={['btn', index === 0 ? 'btn--primary' : 'btn--secondary', 'consent__link-button'].join(' ')}
+              href={sharingHref(relationshipId)}
+            >
               <span className="btn__label">{tS5('overview.change', { trainer })}</span>
             </a>
           </section>

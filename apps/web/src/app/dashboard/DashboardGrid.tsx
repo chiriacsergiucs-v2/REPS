@@ -35,6 +35,7 @@ export function DashboardGrid({
           <WidgetFrame
             key={placement.id}
             title={view.title()}
+            type={placement.type}
             size={placement.size}
             toolbar={toolbar?.(placement, index)}
           >

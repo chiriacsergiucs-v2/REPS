@@ -9,6 +9,7 @@
 import { identityData } from '@reps/domain-identity';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
+import { FOOD_TODAY } from '@reps/shared/dashboard-specs';
 import {
   addWidget,
   configureWidget,
@@ -226,7 +227,15 @@ export function DashboardHost({
         }}
       >
         <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+          <View
+            style={
+              // The calorie card heads itself; the widget title stays for a screen reader.
+              placement.type === FOOD_TODAY.type && !dashboard.editing
+                ? // Not opacity 0: VoiceOver skips a fully transparent view.
+                  { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0.02 }
+                : { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }
+            }
+          >
             <View style={{ flex: 1 }}>
               <AppText accessibilityRole="header">{title}</AppText>
             </View>
@@ -312,13 +321,20 @@ export function DashboardHost({
     );
   });
 
-  return (
-    <View style={{ gap: theme.spacing.space4 }}>
-      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+  // The client home starts with its cards (the Astăzi drawing); the trainer home keeps the button on top.
+  const customize = (
+    <>
       {dashboard.editing ? null : (
         <TextButton label={t('dashboard.edit')} disabled={!online} onPress={dashboard.edit} />
       )}
       {!online && !dashboard.editing ? <AppText color="muted">{t('dashboard.offline')}</AppText> : null}
+    </>
+  );
+
+  return (
+    <View style={{ gap: theme.spacing.space4 }}>
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      {surface === 'client_home' ? null : customize}
       {dashboard.message ? (
         <AppText accessibilityLiveRegion="polite" accessibilityRole="alert">
           {dashboard.message}
@@ -345,6 +361,7 @@ export function DashboardHost({
           </Sortable.Flex>
         </LeaveScope>
       </View>
+      {surface === 'client_home' ? customize : null}
       {dashboard.editing ? (
         <View style={{ gap: theme.spacing.space2 }}>
           <Button

@@ -22,6 +22,12 @@
 .card--compact {
   padding: var(--space-4);
 }
+/* As drawn: a white card and its halo, no hairline (light themes; "Contur" keeps its line). */
+:where(:root[data-mode='light']:not([data-surface='outline']))
+  :is(.card, .weekly__section, .history > section, .client__section, .list, .stat) {
+  border-color: transparent;
+  background: var(--card-fill);
+}
 /* A list inside a card lies on the card's own surface: dividers only. */
 :is(.card, .widget, .weekly__section, .history > section, .client__section) .list {
   padding: 0;
@@ -40,6 +46,7 @@
 }
 .card__title {
   margin: 0;
+  letter-spacing: -0.01em;
   font-family: var(--font-display);
   font-size: var(--text-heading-size);
   line-height: var(--text-heading-line);

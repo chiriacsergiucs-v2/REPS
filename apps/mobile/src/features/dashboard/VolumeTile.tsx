@@ -6,6 +6,7 @@ import { formatDecimal } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { addDays, mondayOf } from '@reps/shared/time';
 import { StatTile } from '@reps/ui-native';
+import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { useLoad } from '../useLoad.ts';
 
@@ -27,11 +28,13 @@ export function VolumeTile({ accountId }: { accountId: string }) {
   const { current, previous, unit } = load.value;
   if (current === '0' && previous === '0') return null;
   return (
-    <StatTile
-      label={tS1('today.volume')}
-      value={formatDecimal(current)}
-      unit={unit}
-      trend={volumeTileTrend(current, previous, unit)}
-    />
+    <View style={{ flexGrow: 1, flexBasis: 140 }}>
+      <StatTile
+        label={tS1('today.volume')}
+        value={formatDecimal(current)}
+        unit={unit}
+        trend={volumeTileTrend(current, previous, unit)}
+      />
+    </View>
   );
 }

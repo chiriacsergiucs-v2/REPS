@@ -94,7 +94,7 @@ export function BudgetSection({ accountId, onDirty }: { accountId: AccountId; on
         }}
         {...(message ? { errorText: message } : {})}
       />
-      <Button variant="secondary" label={t('food.budget.save')} disabled={busy} onPress={() => once(save)} />
+      <Button label={t('food.budget.save')} disabled={busy} onPress={() => once(save)} />
       {saved ? <StatusBanner message={t('food.budget.saved')} /> : null}
     </Section>
   );

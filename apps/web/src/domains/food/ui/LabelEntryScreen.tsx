@@ -4,7 +4,7 @@
 // to "not stated on label" (D-305). The four modes share one form: new, edit (C-FO-02), copy (C-FO-12, D-340) and
 // replace an energy-only entry (C-FO-05, BR-013).
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
-import { portionMacros } from '@reps/app-core/food-picked';
+import { portionMacros, stepPortion } from '@reps/app-core/food-picked';
 import { t, type MessageKey } from '@reps/i18n';
 import {
   afterDialogClosed,
@@ -13,6 +13,7 @@ import {
   Checkbox,
   ChoiceGroup,
   ConflictPanel,
+  Icon,
   LoadingState,
   NumberField,
   readFailureText,
@@ -98,7 +99,7 @@ export interface LabelEntryScreenProps extends FoodContext {
   /** The search and recent tabs of a new entry (Task 263, F-102); passed only when enabled (ADR-015). */
   SearchTab?: ComponentType<{ onPick(product: CatalogProduct): void }> | undefined;
   /** `date` and `meal` are those of this screen, so the copy keeps them. */
-  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null; quick?: boolean }> | undefined;
+  RecentTab?: ComponentType<{ date: CivilDate | null; meal: Uuid | null }> | undefined;
   /** The favourite and own-food tabs of a new entry (F-008, F-099); passed only when enabled. */
   FavoriteTab?: ComponentType<MyTabProps> | undefined;
   OwnTab?: ComponentType<MyTabProps> | undefined;
@@ -337,6 +338,12 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       : null;
 
   const locked = cycle.locked || source.kind === 'loading';
+  const editing = mode.kind === 'edit';
+  const step = (direction: 1 | -1) => () =>
+    update({ portionQuantity: stepPortion(draft.portionQuantity, draft.basis, direction) });
+  // Edit draws the fields in cards (as drawn); the other modes keep the plain column.
+  const group = editing ? 'card food__card' : 'food__plain';
+  const chips = editing ? ({ appearance: 'chips' } as const) : {};
 
   // A catalog product chosen in a tab fills the form, which the person then checks and saves.
   const pick = (picked: CatalogProduct) => {
@@ -350,6 +357,14 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     // The picked result is gone: the heading takes the focus.
     headingRef.current?.focus();
   };
+  // The search bar on top opens the search and puts the cursor in it.
+  const searchRef = useRef<HTMLDivElement>(null);
+  const toSearch = useRef(false);
+  useEffect(() => {
+    if (tab !== 'search' || !toSearch.current) return;
+    toSearch.current = false;
+    searchRef.current?.querySelector('input')?.focus();
+  }, [tab]);
   const chosenDay = ((d) => (d.ok ? d.value : null))(parseCivilDate(draft.journalDate));
 
   const onSave = () => {
@@ -438,47 +453,77 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       />
     ) : null;
 
+  const nutrientsSlot = props.NutrientsSlot ? (
+    <props.NutrientsSlot
+      value={draft.nutrients ?? {}}
+      onChange={(nutrients) => update({ nutrients })}
+      errors={Object.fromEntries(NUTRIENT_KEYS.flatMap((key) => (problems[key] ? [[key, problems[key]]] : [])))}
+      readOnly={locked}
+    />
+  ) : null;
+
   if (mode.kind === 'edit' && source.kind === 'ready' && source.entry.route === 'energy_only') {
     // An energy-only entry is edited in its own form (F-033; the label form has no whole-portion route).
     return <EnergyOnlyScreen {...props} date={null} entry={source.entry} />;
   }
 
   return (
-    <div className="screen food food--form">
+    <div className={editing ? 'screen food food--form food--edit' : 'screen food food--form'}>
       <BackControl label={t('action.back')} onPress={back} />
-      <h1 ref={headingRef} tabIndex={-1} className="screen__title">
-        {t(TITLE[mode.kind])}
-      </h1>
-      {mode.kind === 'new' && mealLabel ? <span className="badge">{mealLabel}</span> : null}
+      <div className="food__add-head">
+        <h1 ref={headingRef} tabIndex={-1} className="screen__title">
+          {t(TITLE[mode.kind])}
+        </h1>
+        {mode.kind === 'new' && mealLabel ? <span className="badge">{mealLabel}</span> : null}
+      </div>
       {mode.kind === 'replace' && source.kind === 'ready' ? (
         <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
-      {/* The meal follows the food in the form; the other tabs keep it here, since they use the chosen meal. */}
-      {tab === 'manual' ? null : detailsSlot}
-      {tabs.length > 0 ? (
-        <ChoiceGroup
-          legend={tFoodMarks('food.add.legend')}
-          value={tab}
-          options={tabs.map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
-          onChange={(next) => !locked && setTab(next)}
-        />
+      {tabs.length > 0 && props.SearchTab && tab !== 'search' ? (
+        <button
+          type="button"
+          className="food__searchbar"
+          aria-disabled={locked || undefined}
+          onClick={() => {
+            if (locked) return;
+            toSearch.current = true;
+            setTab('search');
+          }}
+        >
+          <Icon name="search" />
+          {tFoodMarks('food.add.searchBar')}
+        </button>
       ) : null}
       {tab === 'search' && props.SearchTab ? (
-        <>
+        <div ref={searchRef} className="food">
           <props.SearchTab onPick={pick} />
-          {props.RecentTab ? (
-            <section className="card" aria-labelledby="add-quick">
-              <h2 id="add-quick">{tFoodMarks('food.add.quick')}</h2>
-              <props.RecentTab date={chosenDay} meal={details.mealSlotId} quick />
-            </section>
-          ) : null}
-        </>
+        </div>
       ) : null}
-      {tab === 'recent' && props.RecentTab ? <props.RecentTab date={chosenDay} meal={details.mealSlotId} /> : null}
+      {tabs.length > 0 ? (
+        <div className="food__add-tabs">
+          <ChoiceGroup
+            legend={tFoodMarks('food.add.legend')}
+            value={tab === 'search' ? null : tab}
+            // The search is the bar above, not one of the tabs.
+            options={tabs
+              .filter((value) => value !== 'search')
+              .map((value) => ({ value, label: tFoodMarks(`food.add.${value}`) }))}
+            onChange={(next) => !locked && setTab(next)}
+          />
+        </div>
+      ) : null}
+      {tab === 'recent' && props.RecentTab ? (
+        <section className="food__quick" aria-labelledby="add-quick">
+          <h2 id="add-quick">{tFoodMarks('food.add.quick')}</h2>
+          <props.RecentTab date={chosenDay} meal={details.mealSlotId} />
+        </section>
+      ) : null}
       {tab === 'favorite' && props.FavoriteTab ? (
         <props.FavoriteTab date={chosenDay} meal={details.mealSlotId} onPick={pick} />
       ) : null}
       {tab === 'own' && props.OwnTab ? <props.OwnTab date={chosenDay} meal={details.mealSlotId} onPick={pick} /> : null}
+      {/* The meal follows the food in the form; the other tabs keep it under their content, which uses the chosen meal. */}
+      {tab === 'manual' ? null : detailsSlot}
       {product && tab === 'manual' ? (
         <p className="food__notice">{[t('food.catalog.check'), t('food.catalog.attribution')].join(' ')}</p>
       ) : null}
@@ -557,12 +602,13 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           />
         </div>
       ) : null}
-      {!sourceMissing && tab === 'manual' && (product || portionMacros(draft).length > 0) ? (
+      {!editing && !sourceMissing && tab === 'manual' && (product || portionMacros(draft).length > 0) ? (
         <PickedFood
           draft={draft}
           measure={measure}
           energy={preview}
           locked={locked}
+          meal={mode.kind === 'new' ? mealLabel : null}
           onPortion={(portionQuantity) => update({ portionQuantity })}
         />
       ) : null}
@@ -574,116 +620,149 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             event.preventDefault();
           }}
         >
-          <TextField
-            label={t('food.form.name')}
-            value={draft.foodName}
-            readOnly={locked}
-            onChange={(foodName) => update({ foodName })}
-          />
-          <div className="food__row">
-            <div
-              ref={(el) => {
-                fieldRefs.current.labelEnergyValue = el;
-              }}
-            >
-              <NumberField
-                id="food-value"
-                label={t('food.form.value')}
-                value={draft.labelEnergyValue}
-                onChange={(labelEnergyValue) => !locked && update({ labelEnergyValue })}
-                onBlur={() => touch('labelEnergyValue')}
-                {...(shown('labelEnergyValue') ? { error: shown('labelEnergyValue') as string } : {})}
-              />
+          <div className={group}>
+            <TextField
+              label={t('food.form.name')}
+              value={draft.foodName}
+              readOnly={locked}
+              onChange={(foodName) => update({ foodName })}
+            />
+            <div className="food__row">
+              <div
+                ref={(el) => {
+                  fieldRefs.current.labelEnergyValue = el;
+                }}
+              >
+                <NumberField
+                  id="food-value"
+                  label={t('food.form.value')}
+                  value={draft.labelEnergyValue}
+                  onChange={(labelEnergyValue) => !locked && update({ labelEnergyValue })}
+                  onBlur={() => touch('labelEnergyValue')}
+                  {...(shown('labelEnergyValue') ? { error: shown('labelEnergyValue') as string } : {})}
+                />
+              </div>
+              <div
+                ref={(el) => {
+                  fieldRefs.current.energyUnit = el;
+                }}
+              >
+                <ChoiceGroup
+                  legend={t('food.form.unit')}
+                  value={draft.energyUnit}
+                  options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
+                  onChange={(energyUnit) => !locked && update({ energyUnit })}
+                  {...(shown('energyUnit') ? { error: shown('energyUnit') as string } : {})}
+                />
+              </div>
             </div>
             <div
               ref={(el) => {
-                fieldRefs.current.energyUnit = el;
+                fieldRefs.current.basis = el;
               }}
             >
               <ChoiceGroup
-                legend={t('food.form.unit')}
-                value={draft.energyUnit}
-                options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-                onChange={(energyUnit) => !locked && update({ energyUnit })}
-                {...(shown('energyUnit') ? { error: shown('energyUnit') as string } : {})}
+                {...chips}
+                legend={t('food.form.basis')}
+                value={draft.basis}
+                options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
+                onChange={(basis) => {
+                  if (locked) return;
+                  // The hidden macros belong to the basis of the product or of the entry the form started from.
+                  const origin = product
+                    ? catalogDraft(product, initialDate, zone)
+                    : source.kind === 'ready'
+                      ? draftFromEntry(source.entry)
+                      : null;
+                  update({
+                    basis,
+                    ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}),
+                    ...(origin && product ? { nutrients: nutrientsOnBasis(origin, basis, draft.nutrients) } : {}),
+                  });
+                }}
+                {...(shown('basis') ? { error: shown('basis') as string } : {})}
               />
             </div>
-          </div>
-          <div
-            ref={(el) => {
-              fieldRefs.current.basis = el;
-            }}
-          >
-            <ChoiceGroup
-              legend={t('food.form.basis')}
-              value={draft.basis}
-              options={BASES.map((b) => ({ value: b, label: t(BASIS_KEY[b]) }))}
-              onChange={(basis) => {
-                if (locked) return;
-                // The hidden macros belong to the basis of the product or of the entry the form started from.
-                const origin = product
-                  ? catalogDraft(product, initialDate, zone)
-                  : source.kind === 'ready'
-                    ? draftFromEntry(source.entry)
-                    : null;
-                update({
-                  basis,
-                  ...(origin ? { macros: macrosOnBasis(origin, basis) } : {}),
-                  ...(origin && product ? { nutrients: nutrientsOnBasis(origin, basis, draft.nutrients) } : {}),
-                });
+            <div
+              ref={(el) => {
+                fieldRefs.current.preparationState = el;
               }}
-              {...(shown('basis') ? { error: shown('basis') as string } : {})}
-            />
+            >
+              <ChoiceGroup
+                {...chips}
+                legend={t('food.form.prep')}
+                value={draft.preparationState}
+                options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
+                onChange={(preparationState) =>
+                  !locked &&
+                  update({ preparationState, weighedPrepared: preparationState === 'as_sold' && draft.weighedPrepared })
+                }
+              />
+              {copiedMarker}
+            </div>
           </div>
-          <div
-            ref={(el) => {
-              fieldRefs.current.preparationState = el;
-            }}
-          >
-            <ChoiceGroup
-              legend={t('food.form.prep')}
-              value={draft.preparationState}
-              options={PREPS.map((p) => ({ value: p, label: t(PREP_KEY[p]) }))}
-              onChange={(preparationState) =>
-                !locked &&
-                update({ preparationState, weighedPrepared: preparationState === 'as_sold' && draft.weighedPrepared })
-              }
-            />
+          <div className={group}>
+            <div
+              className="food__row"
+              ref={(el) => {
+                fieldRefs.current.portionQuantity = el;
+              }}
+            >
+              <NumberField
+                id="food-portion"
+                label={t('food.form.portion')}
+                value={draft.portionQuantity}
+                hint={t('food.form.sameState')}
+                onChange={(portionQuantity) => !locked && update({ portionQuantity })}
+                onBlur={() => touch('portionQuantity')}
+                {...(shown('portionQuantity') ? { error: shown('portionQuantity') as string } : {})}
+              />
+              <ChoiceGroup
+                legend={t('food.form.measure')}
+                value={measure}
+                options={MEASURES.map((m) => ({ value: m, label: t(MEASURE_KEY[m]) }))}
+                onChange={(portionMeasure) => !locked && update({ portionMeasure })}
+              />
+            </div>
             {copiedMarker}
+            {draft.preparationState === 'as_sold' ? (
+              <Checkbox
+                label={t('food.form.weighedPrepared')}
+                checked={draft.weighedPrepared}
+                onChange={(weighedPrepared) => !locked && update({ weighedPrepared })}
+                {...(problems.preparationState ? { error: t(problems.preparationState) } : {})}
+              />
+            ) : null}
+            {editing ? (
+              <>
+                <div className="food__stepper">
+                  <Button
+                    variant="secondary"
+                    locked={locked}
+                    accessibleName={t('food.portion.less')}
+                    onPress={step(-1)}
+                  >
+                    <Icon name="minus" />
+                  </Button>
+                  <Button variant="secondary" locked={locked} accessibleName={t('food.portion.more')} onPress={step(1)}>
+                    <Icon name="plus" />
+                  </Button>
+                </div>
+                {portionMacros(draft).length > 0 ? (
+                  <ul className="food__pills">
+                    {portionMacros(draft).map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {nutrientsSlot}
+              </>
+            ) : null}
           </div>
-          <div
-            className="food__row"
-            ref={(el) => {
-              fieldRefs.current.portionQuantity = el;
-            }}
-          >
-            <NumberField
-              id="food-portion"
-              label={t('food.form.portion')}
-              value={draft.portionQuantity}
-              hint={t('food.form.sameState')}
-              onChange={(portionQuantity) => !locked && update({ portionQuantity })}
-              onBlur={() => touch('portionQuantity')}
-              {...(shown('portionQuantity') ? { error: shown('portionQuantity') as string } : {})}
-            />
-            <ChoiceGroup
-              legend={t('food.form.measure')}
-              value={measure}
-              options={MEASURES.map((m) => ({ value: m, label: t(MEASURE_KEY[m]) }))}
-              onChange={(portionMeasure) => !locked && update({ portionMeasure })}
-            />
-          </div>
-          {copiedMarker}
-          {draft.preparationState === 'as_sold' ? (
-            <Checkbox
-              label={t('food.form.weighedPrepared')}
-              checked={draft.weighedPrepared}
-              onChange={(weighedPrepared) => !locked && update({ weighedPrepared })}
-              {...(problems.preparationState ? { error: t(problems.preparationState) } : {})}
-            />
-          ) : null}
           <div className="food__preview">
+            {editing ? <Icon name="flame" size={24} /> : null}
             <span id="food-preview-label">{t('food.form.preview')}</span>
+            {editing ? <span className="food__preview-note">{tFoodMarks('food.form.auto')}</span> : null}
             <output
               htmlFor="food-value food-portion"
               aria-labelledby="food-preview-label"
@@ -693,28 +772,24 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               {preview ?? t('food.form.previewEmpty')}
             </output>
           </div>
-          {detailsSlot}
-          {props.NutrientsSlot ? (
-            <props.NutrientsSlot
-              value={draft.nutrients ?? {}}
-              onChange={(nutrients) => update({ nutrients })}
-              errors={Object.fromEntries(NUTRIENT_KEYS.flatMap((key) => (problems[key] ? [[key, problems[key]]] : [])))}
-              readOnly={locked}
-            />
-          ) : null}
-          <div
-            ref={(el) => {
-              fieldRefs.current.journalDate = el;
-            }}
-          >
-            <TextField
-              label={t('food.form.date')}
-              type="date"
-              value={draft.journalDate}
-              readOnly={locked}
-              onChange={(journalDate) => update({ journalDate })}
-              {...(shown('journalDate') ? { error: shown('journalDate') as string } : {})}
-            />
+          <div className={editing ? 'card food__card food__when' : 'food__plain'}>
+            {detailsSlot}
+            {editing ? null : nutrientsSlot}
+            <div
+              className="food__date"
+              ref={(el) => {
+                fieldRefs.current.journalDate = el;
+              }}
+            >
+              <TextField
+                label={t('food.form.date')}
+                type="date"
+                value={draft.journalDate}
+                readOnly={locked}
+                onChange={(journalDate) => update({ journalDate })}
+                {...(shown('journalDate') ? { error: shown('journalDate') as string } : {})}
+              />
+            </div>
           </div>
           <SaveStatus state={cycle.state} />
           {/* A blocked press announces the problem (AC-F014-02); the field shows it, so this copy is not drawn twice. */}

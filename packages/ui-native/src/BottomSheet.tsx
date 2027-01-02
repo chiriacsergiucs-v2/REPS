@@ -11,6 +11,8 @@ import { SCRIM, useTheme } from './theme.tsx';
 export type BottomSheetProps = {
   open: boolean;
   title: string;
+  /** Decoration above the title; with it the sheet shows its handle and centres the title. */
+  media?: ReactNode;
   onClose: () => void;
   children?: ReactNode;
   footer?: ReactNode;
@@ -31,6 +33,7 @@ export type BottomSheetProps = {
 export function BottomSheet({
   open,
   title,
+  media,
   onClose,
   children,
   footer,
@@ -92,7 +95,25 @@ export function BottomSheet({
               // The sheet is lifted as a whole; the native inset would count the keyboard a second time.
               automaticallyAdjustKeyboardInsets={false}
             >
-              <AppText ref={titleRef} accessibilityRole="header" variant="body">
+              {media ? (
+                <View style={{ alignItems: 'center', gap: theme.spacing.space4 }}>
+                  <View
+                    style={{
+                      width: 48,
+                      height: 5,
+                      borderRadius: theme.radius.pill,
+                      backgroundColor: theme.colors.cardBorder,
+                    }}
+                  />
+                  {media}
+                </View>
+              ) : null}
+              <AppText
+                ref={titleRef}
+                accessibilityRole="header"
+                variant={media ? 'title' : 'body'}
+                {...(media ? { align: 'center' as const } : {})}
+              >
                 {title}
               </AppText>
               <View

@@ -29,6 +29,7 @@ import {
   ChoiceGroup,
   ConfirmDialog,
   ErrorCaption,
+  Icon,
   Screen,
   Stepper,
   Surface,
@@ -169,59 +170,126 @@ export function ScheduleScreen() {
         {t('schedule.title')}
       </AppText>
       <AppText>{t('schedule.intro')}</AppText>
-      <Stepper
-        header
-        value={weekText}
-        previousLabel={t('schedule.weekPrev')}
-        nextLabel={t('schedule.weekNext')}
-        onPrevious={() => setWeekStart(addDays(weekStart, -7))}
-        onNext={() => setWeekStart(addDays(weekStart, 7))}
-      />
-      {weekStart === weekStartOfDate(today) ? (
-        <AppText color="brand" weight="700" align="center">
-          {t('schedule.weekThis')}
-        </AppText>
-      ) : (
-        <TextButton label={t('schedule.weekNow')} onPress={() => setWeekStart(weekStartOfDate(today))} />
-      )}
+      <Surface
+        style={{
+          gap: theme.spacing.space2,
+          padding: theme.spacing.space2 + theme.spacing.space1,
+          alignItems: 'stretch',
+        }}
+      >
+        <Stepper
+          header
+          value={weekText}
+          previousLabel={t('schedule.weekPrev')}
+          nextLabel={t('schedule.weekNext')}
+          onPrevious={() => setWeekStart(addDays(weekStart, -7))}
+          onNext={() => setWeekStart(addDays(weekStart, 7))}
+        />
+        {weekStart === weekStartOfDate(today) ? (
+          <View
+            style={{
+              alignSelf: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: theme.spacing.space2,
+              borderRadius: theme.radius.pill,
+              backgroundColor: `${theme.colors.brand}1a`,
+              paddingHorizontal: theme.spacing.space4,
+              paddingVertical: theme.spacing.space1,
+            }}
+          >
+            <Icon name="calendar" color={theme.colors.focus} />
+            <AppText color="focus" weight="700">
+              {t('schedule.weekThis')}
+            </AppText>
+          </View>
+        ) : (
+          <View style={{ alignSelf: 'center' }}>
+            <TextButton
+              icon="calendar"
+              label={t('schedule.weekNow')}
+              onPress={() => setWeekStart(weekStartOfDate(today))}
+            />
+          </View>
+        )}
+      </Surface>
       <Section>
-        {problem ? <ErrorCaption text={problem} /> : null}
-        <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
+        {sheetDay ? null : problem ? <ErrorCaption text={problem} /> : null}
+        {sheetDay ? null : <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>}
         {schedule.status === 'loading' ? <LoadingLine /> : null}
         {schedule.status === 'error' ? <RetryBlock text={t('schedule.loadFailed')} onRetry={reload} /> : null}
         {view?.map((entry) => {
           const dayName = t(weekdayKey(entry.weekday));
           const dateText = formatCivilDate(entry.date, 'dayMonth');
+          const dayType = entry.day?.dayType ?? 'unset';
+          const tone = dayType === 'hard' ? 'focus' : dayType === 'easy' ? 'fresh' : 'muted';
           return (
-            <Surface key={entry.date} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-              <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
+            <Surface
+              key={entry.date}
+              style={{ gap: theme.spacing.space2 + theme.spacing.space1, padding: theme.spacing.space4 }}
+            >
               <View
                 style={{
-                  alignSelf: 'flex-start',
-                  borderRadius: theme.radius.pill,
-                  backgroundColor: theme.colors.surface200,
-                  paddingHorizontal: theme.spacing.space2,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: theme.spacing.space2,
                 }}
               >
-                <AppText variant="caption" color={entry.day?.dayType === 'hard' ? 'brand' : 'muted'} weight="700">
-                  {[DOT_MARK, t(`schedule.dayType.${entry.day?.dayType ?? 'unset'}`)].join(' ')}
-                </AppText>
+                <View style={{ gap: theme.spacing.space2, flexShrink: 1 }}>
+                  <AppText accessibilityRole="header">{[dayName, dateText].join(' ')}</AppText>
+                  <View
+                    style={{
+                      alignSelf: 'flex-start',
+                      borderRadius: theme.radius.pill,
+                      backgroundColor: `${theme.colors[tone]}1f`,
+                      paddingHorizontal: theme.spacing.space2 + theme.spacing.space1,
+                      paddingVertical: theme.spacing.space1,
+                    }}
+                  >
+                    <AppText variant="caption" color={tone} weight="700">
+                      {[DOT_MARK, t(`schedule.dayType.${dayType}`)].join(' ')}
+                    </AppText>
+                  </View>
+                </View>
+                <Button
+                  variant="secondary"
+                  label={t('schedule.changeShort')}
+                  accessibilityLabel={t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
+                  onPress={() => {
+                    setSheetProblem(null);
+                    setProblem(null);
+                    setStatus('');
+                    setSheet({ date: entry.date, action: null });
+                  }}
+                />
               </View>
-              <ChoiceGroup<DayType>
-                legend={t('schedule.dayType.legend', { day: inSentence(dayName) })}
-                value={entry.day?.dayType ?? null}
-                options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
-                disabled={saving}
-                onChange={(type) => void saveDay(entry, type)}
-              />
               {entry.overrides.map((o) => (
-                <View key={o.action} style={{ gap: theme.spacing.space1 }}>
-                  <AppText>
-                    {t('schedule.override.on', { day: dayName, status: inSentence(t(`schedule.status.${o.action}`)) })}
-                  </AppText>
+                <View
+                  key={o.action}
+                  style={{
+                    gap: theme.spacing.space2,
+                    borderTopWidth: 1,
+                    borderTopColor: theme.colors.cardBorder,
+                    paddingTop: theme.spacing.space2 + theme.spacing.space1,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+                    <Icon name="info" color={theme.colors.focus} />
+                    <AppText variant="caption" color="focus">
+                      {t('schedule.override.on', {
+                        day: dayName,
+                        status: inSentence(t(`schedule.status.${o.action}`)),
+                      })}
+                    </AppText>
+                  </View>
                   <Button
-                    variant="danger"
-                    label={tScheduleRemove('schedule.override.remove', {
+                    variant="dangerSoft"
+                    icon="close"
+                    label={t('schedule.override.drop')}
+                    accessibilityLabel={tScheduleRemove('schedule.override.remove', {
                       action: t(`schedule.action.${o.action}`),
                       day: inSentence(dayName),
                     })}
@@ -230,14 +298,6 @@ export function ScheduleScreen() {
                   />
                 </View>
               ))}
-              <Button
-                variant="secondary"
-                label={t('schedule.changeDay', { day: inSentence(dayName), date: dateText })}
-                onPress={() => {
-                  setSheetProblem(null);
-                  setSheet({ date: entry.date, action: null });
-                }}
-              />
             </Surface>
           );
         })}
@@ -285,6 +345,18 @@ export function ScheduleScreen() {
           </View>
         }
       >
+        {sheetDay ? (
+          <ChoiceGroup<DayType>
+            legend={t('schedule.dayType.legend', { day: inSentence(t(weekdayKey(sheetDay.weekday))) })}
+            layout="stack"
+            value={sheetDay.day?.dayType ?? null}
+            options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
+            disabled={saving}
+            onChange={(type) => void saveDay(sheetDay, type)}
+          />
+        ) : null}
+        {sheetDay && problem ? <ErrorCaption text={problem} /> : null}
+        {sheetDay ? <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText> : null}
         <AppText>{t('schedule.sheet.note')}</AppText>
         {sheetDay && sheetDay.overrides.length > 0 ? (
           <>

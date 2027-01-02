@@ -136,6 +136,37 @@ button.row__main {
   flex: none;
   margin-inline-end: calc(var(--space-4) * -1);
 }
+/* A confirmation, as drawn: a centred card on a phone too, centred text, one button per row. */
+.dialog[role='alertdialog'] {
+  width: min(360px, calc(100% - var(--space-6) * 2));
+  margin: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--card-fill, var(--raised));
+  text-align: center;
+  animation-name: dialog-in;
+}
+.dialog[role='alertdialog'] .dialog__head {
+  justify-content: center;
+}
+.dialog[role='alertdialog'] .dialog__title {
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+}
+.dialog[role='alertdialog'] .dialog__body {
+  color: var(--muted);
+}
+.dialog[role='alertdialog'] .dialog__footer {
+  flex-direction: column;
+}
+.dialog[role='alertdialog'] .dialog__footer > * {
+  flex: none;
+}
+.dialog[role='alertdialog'] .dialog__footer .btn--danger {
+  background: var(--error);
+  color: var(--surface-100);
+}
 /* The negative margin gives the focus ring of a control at the edge its room inside the scrolling box. */
 .dialog__body {
   display: flex;

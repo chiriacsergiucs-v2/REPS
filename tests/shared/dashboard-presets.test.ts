@@ -24,8 +24,8 @@ describe.each(PRESET_IDS)('%s', (id) => {
 test('Daily is ordered as the Astăzi drawing (ADR-062)', () => {
   expect(PRESETS.daily.map(([type]) => type)).toEqual([
     'food_today',
-    'add_food',
     'workout_start',
+    'add_food',
     'exercise_progress',
     'trainer_note',
     'water_today',

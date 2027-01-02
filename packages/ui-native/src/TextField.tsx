@@ -28,6 +28,8 @@ export type TextFieldProps = Pick<
   errorText?: string;
   /** Already translated help; shown under the field and read with it. */
   hint?: string;
+  /** Already translated unit shown inside the field's end; read with the field. */
+  suffix?: string;
   /** The input itself, for moving screen-reader focus to it. */
   ref?: ComponentProps<typeof TextInput>['ref'];
 };
@@ -41,37 +43,56 @@ export function TextField({
   placeholder,
   errorText,
   hint,
+  suffix,
   ref,
   ...input
 }: TextFieldProps) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText>{label}</AppText>
-      <TextInput
-        {...input}
-        {...(ref ? { ref } : {})}
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={[errorText, hint].filter(Boolean).join(' ') || undefined}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={theme.colors.muted}
-        style={{
-          minHeight: MIN_TARGET,
-          color: theme.colors.ink,
-          fontFamily: 'Inter',
-          fontSize: theme.text.body.fontSize,
-          lineHeight: theme.text.body.lineHeight,
-          paddingVertical: theme.spacing.space2,
-          ...(input.multiline ? { textAlignVertical: 'top' as const } : {}),
-          paddingHorizontal: theme.spacing.space4,
-          borderRadius: theme.radius.md,
-          borderWidth: 1,
-          borderColor: errorText ? theme.colors.error : theme.colors.controlBorder,
-          backgroundColor: theme.colors.surface200,
-        }}
-      />
+      <AppText variant="caption" color="muted" weight="600">
+        {label}
+      </AppText>
+      <View>
+        <TextInput
+          {...input}
+          {...(ref ? { ref } : {})}
+          accessibilityLabel={accessibilityLabel}
+          accessibilityHint={[suffix, errorText, hint].filter(Boolean).join(' ') || undefined}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={theme.colors.muted}
+          style={{
+            minHeight: MIN_TARGET,
+            color: theme.colors.ink,
+            fontFamily: 'Inter',
+            fontSize: theme.text.body.fontSize,
+            lineHeight: theme.text.body.lineHeight,
+            paddingVertical: theme.spacing.space2,
+            ...(input.multiline ? { textAlignVertical: 'top' as const } : {}),
+            paddingHorizontal: theme.spacing.space4,
+            ...(suffix ? { paddingRight: theme.spacing.space6 * 2.5 } : {}),
+            borderRadius: 12,
+            borderWidth: 1,
+            // control-border keeps 3:1 (WCAG 1.4.11), which wins over the drawn pale edge.
+            borderColor: errorText ? theme.colors.error : theme.colors.controlBorder,
+            backgroundColor: theme.scheme === 'light' ? '#ffffff' : theme.colors.surface200,
+          }}
+        />
+        {suffix ? (
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ position: 'absolute', top: 0, bottom: 0, right: theme.spacing.space4, justifyContent: 'center' }}
+          >
+            <AppText variant="caption" color="muted" weight="600">
+              {suffix}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
       {hint ? <AppText color="muted">{hint}</AppText> : null}
       {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>

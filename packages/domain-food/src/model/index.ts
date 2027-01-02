@@ -94,6 +94,8 @@ export { analyseNutrients, type AnalysisError, type NutrientTotal } from './anal
 export {
   composeNutritionReport,
   dailyMacroAverages,
+  dailyEnergyAverages,
+  macroPeriodTotals,
   type NutritionReport,
   type NutritionReportResult,
   type ReportDay,

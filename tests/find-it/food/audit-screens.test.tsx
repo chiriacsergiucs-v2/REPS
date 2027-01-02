@@ -44,7 +44,10 @@ vi.mock('../../../apps/web/src/domains/food/index.ts', async (original) => {
       listSwapCandidates: async () => ({ ok: true, value: hold.candidates }),
     },
     foodPersonalFoods: { listPersonalFoods: answer([]) },
-    foodRecipes: { listRecipes: answer([recipe('r1', 'Terci'), recipe('r2', 'Orez')]) },
+    foodRecipes: {
+      listSummaries: async () => ({ ok: true, value: [] }),
+      listRecipes: answer([recipe('r1', 'Terci'), recipe('r2', 'Orez')]),
+    },
     foodMealSlots: { listMealSlots: answer([slot]) },
     foodGrocery: {
       readList: async () => ({ ok: true, value: hold.list }),

@@ -89,8 +89,8 @@ beforeEach(() => {
 describe('ActivityScreen', () => {
   it('lists the days activities with their duration', async () => {
     await open(<ActivityScreen />);
-    expect(await screen.findByText('Alergare')).toBeTruthy();
-    expect(screen.getByText(tActivity('activity.summary.minutes', { value: '30' }))).toBeTruthy();
+    const title = ['Alergare', tActivity('activity.summary.minutes', { value: '30' })].join(' · ');
+    expect(await screen.findByText(title)).toBeTruthy();
   });
   it('says there is no activity on a day', async () => {
     mockActivity.listActivities = jest.fn(async () => ok([]));
@@ -104,7 +104,7 @@ describe('ActivityScreen', () => {
       .mockResolvedValue(ok([entry()]));
     await open(<ActivityScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByText('Alergare')).toBeTruthy();
+    expect(await screen.findByText(/^Alergare ·/)).toBeTruthy();
   });
   it('refuses a form with no kind or no measure and sends nothing', async () => {
     mockActivity.logActivity = jest.fn();

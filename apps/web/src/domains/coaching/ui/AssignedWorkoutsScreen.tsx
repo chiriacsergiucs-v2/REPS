@@ -17,6 +17,7 @@ import {
   useLoad,
 } from '../../../ui-kit/index.ts';
 import './coaching.css';
+import '../../../ui-kit/screens/b12.css';
 
 const exerciseText = (e: PlanExercise): string => {
   const params = {
@@ -48,9 +49,13 @@ export function AssignedWorkoutsScreen({
     }
   }
   return (
-    <div className="screen coaching">
+    <div className="screen coaching assigned">
       <div className="screen-header">
         <div className="screen-header__text">
+          <p className="assigned__chip">
+            <Icon name="people" />
+            {tS4('assigned.fromTrainer')}
+          </p>
           <ScreenTitle>{tS4('assigned.title')}</ScreenTitle>
         </div>
         <HeroImage art="antrenamente-primite" variant="thumb" />
@@ -71,22 +76,27 @@ export function AssignedWorkoutsScreen({
       ) : null}
       {[...weeks].map(([week, workouts]) => (
         <section key={week} className="coaching__composer" aria-labelledby={'week-' + week}>
-          <h2 id={'week-' + week}>{tS4('assigned.week', { date: formatCivilDate(week, 'long') })}</h2>
+          <div className="assigned__week">
+            <h2 id={'week-' + week}>{tS4('assigned.week', { date: formatCivilDate(week, 'long') })}</h2>
+            <span className="coaching__meta">
+              {pluralText(tS4('assigned.count', { n: String(workouts.length) }), workouts.length)}
+            </span>
+          </div>
           {[...workouts]
             .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
             .map((w) => (
               <article key={w.id} className="card coaching__composer">
-                <h3 className="clients__name">{w.name}</h3>
-                <p className="coaching__meta">
+                <p className="assigned__chip">
                   <Icon name="calendar" />
                   {tS4('assigned.due', { date: formatCivilDate(w.dueDate) })}
                 </p>
                 {w.dueDate !== w.originalDueDate ? (
-                  <p className="coaching__meta">
+                  <p className="assigned__chip assigned__chip--fresh">
                     <Icon name="clock" />
                     {tS4('assigned.moved', { date: formatCivilDate(w.originalDueDate) })}
                   </p>
                 ) : null}
+                <h3 className="clients__name">{w.name}</h3>
                 <ul className="coaching__exercises">
                   {w.content.exercises.map((e, index) => (
                     <li key={index} className="clients__name">

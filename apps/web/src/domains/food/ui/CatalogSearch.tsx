@@ -21,6 +21,7 @@ import {
   Checkbox,
   EmptyState,
   focusFirstInvalid,
+  Icon,
   LoadingState,
   readFailureText,
   recallSearch,
@@ -43,6 +44,8 @@ export interface CatalogSearchProps {
   reads: Pick<CatalogReads, 'searchCatalog'>;
   onPick(product: CatalogProduct): void;
   marks?: CatalogFavourites | undefined;
+  /** Lists the favourite products under the form until a search is asked (the search screen). */
+  showFavourites?: boolean;
   /** Keeps the last search in memory under this key, and shows it again on return. */
   memoryKey?: string;
 }
@@ -69,7 +72,8 @@ export function NutriScoreBadge({ product }: { product: CatalogProduct }): React
   );
 }
 
-export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearchProps): ReactElement {
+export function CatalogSearch(props: CatalogSearchProps): ReactElement {
+  const { reads, onPick, marks, memoryKey, showFavourites } = props;
   const [kept] = useState(() => (memoryKey ? recallSearch<Kept>(memoryKey) : undefined));
   const [query, setQuery] = useState(kept?.query ?? '');
   // A new object on every refusal, so the same problem twice moves the focus again.
@@ -128,7 +132,7 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
     (p) => isOn(p.id) && (!onlyVerified || p.verification === 'verified'),
   );
   const results = (products: ReadonlyArray<CatalogProduct>, label: string) => (
-    <ul className="food__list" aria-label={label}>
+    <ul className="food__results card" aria-label={label}>
       {products.map((product) => (
         <li key={product.id}>
           <Button variant="text" onPress={() => onPick(product)}>
@@ -160,7 +164,10 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
               .join(' · ')}
           </span>
           {__FEATURE_F_105__ && product.verification === 'verified' ? (
-            <span className="food__badge">{t('food.catalog.verified')}</span>
+            <span className="food__badge food__badge--verified">
+              <Icon name="shield" />
+              {t('food.catalog.verified')}
+            </span>
           ) : null}
           {__FEATURE_F_100__ ? <NutriScoreBadge product={product} /> : null}
         </li>
@@ -168,60 +175,71 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
     </ul>
   );
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
-    products.length > 0 ? <p className="food__meta">{t('food.catalog.attribution')}</p> : null;
+    products.length > 0 ? <p className="food__meta food__attribution">{t('food.catalog.attribution')}</p> : null;
+  const favouriteSection =
+    shownFavourites.length > 0 ? (
+      <>
+        <h2>{tFoodMarks('food.favourite.list')}</h2>
+        {results(shownFavourites, tFoodMarks('food.favourite.list'))}
+        {attribution(shownFavourites)}
+      </>
+    ) : null;
   return (
     <>
-      {/* The field comes first; the filters narrow it. */}
-      {onlyFavourites ? null : (
-        <form
-          ref={form}
-          className="food"
-          role="search"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            search();
-          }}
-        >
+      {/* One card: the field comes first, the filters narrow it. */}
+      <form
+        ref={form}
+        className="card food__search"
+        role="search"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!onlyFavourites) search();
+        }}
+      >
+        {onlyFavourites ? null : (
           <TextField
             label={t('food.catalog.search.label')}
             value={query}
             onChange={setQuery}
             maxLength={CATALOG_QUERY_MAX_LENGTH}
             search
+            placeholder={t('food.catalog.search.placeholder')}
             {...(problem
               ? { error: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords') }
-              : {})}
+              : { hint: t('food.catalog.search.short') })}
           />
+        )}
+        {marks ? (
+          <div ref={filterRef}>
+            <Checkbox
+              label={tFoodMarks('food.favourite.only')}
+              checked={onlyFavourites}
+              onChange={(next) => {
+                setOnlyFavourites(next);
+                // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+                if (next) reloadMarks();
+              }}
+            />
+          </div>
+        ) : null}
+        {__FEATURE_F_105__ ? (
+          <Checkbox
+            label={t('food.catalog.verifiedOnly')}
+            checked={onlyVerified}
+            onChange={(next) => {
+              setOnlyVerified(next);
+              // A shown or pending answer is asked again with the new filter.
+              if (load.kind !== 'idle') search(next);
+            }}
+          />
+        ) : null}
+        {onlyFavourites ? null : (
           <Button variant="primary" type="submit" busy={load.kind === 'loading'}>
             {t('food.catalog.search.submit')}
           </Button>
-        </form>
-      )}
-      {marks ? (
-        <div ref={filterRef}>
-          <Checkbox
-            label={tFoodMarks('food.favourite.only')}
-            checked={onlyFavourites}
-            onChange={(next) => {
-              setOnlyFavourites(next);
-              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
-              if (next) reloadMarks();
-            }}
-          />
-        </div>
-      ) : null}
-      {__FEATURE_F_105__ ? (
-        <Checkbox
-          label={t('food.catalog.verifiedOnly')}
-          checked={onlyVerified}
-          onChange={(next) => {
-            setOnlyVerified(next);
-            // A shown or pending answer is asked again with the new filter.
-            if (load.kind !== 'idle') search(next);
-          }}
-        />
-      ) : null}
+        )}
+      </form>
       {marks && marked.status === 'error' ? (
         <ReadError text={readFailureText(marked.error)} onRetry={reloadMarks} />
       ) : null}
@@ -231,8 +249,7 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
           {marked.status === 'ready' && shownFavourites.length === 0 ? (
             <EmptyState announced text={tFoodMarks('food.favourite.none')} />
           ) : null}
-          {shownFavourites.length > 0 ? results(shownFavourites, tFoodMarks('food.favourite.list')) : null}
-          {attribution(shownFavourites)}
+          {favouriteSection}
         </>
       ) : (
         <>
@@ -245,8 +262,10 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
           {load.kind === 'ready' && load.products.length === 0 ? (
             <EmptyState announced text={t('food.catalog.search.none')} />
           ) : null}
+          {showFavourites && load.kind === 'idle' ? favouriteSection : null}
           {load.kind === 'ready' && load.products.length > 0 ? (
             <>
+              <h2>{t('food.catalog.search.results')}</h2>
               {results(load.products, t('food.catalog.search.results'))}
               {load.products.length === CATALOG_PAGE ? (
                 <p role="status">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</p>

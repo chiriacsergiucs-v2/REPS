@@ -69,8 +69,29 @@ const DAY_TYPES: ReadonlyArray<DayType> = ['hard', 'easy', 'rest'];
 
 export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
   const { variant } = props;
-  const { accountId, today } = useJournalContext();
+  const { accountId } = useJournalContext();
   const weeks = usePlanWeeks(accountId);
+  if (accountId === null) return null;
+
+  return (
+    <Screen scroll>
+      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
+      <AppText variant="title" accessibilityRole="header">
+        {tPlan(PLAN_TITLE_KEY[variant])}
+      </AppText>
+      {variant === 'slots' ? <AppText>{tPlan('food.plan.slots.intro')}</AppText> : null}
+      {variant === 'training' ? <AppText>{tPlan('food.plan.training.intro')}</AppText> : null}
+      <PlanBuilderForm {...props} weeks={weeks} />
+    </Screen>
+  );
+}
+
+/** The generator form with its reads. The plan screen draws it inside "Plan nou" (`inline`) over its own weeks. */
+export function PlanBuilderForm(
+  props: PlanBuilderScreenProps & { weeks: ReturnType<typeof usePlanWeeks>; inline?: boolean },
+) {
+  const { weeks } = props;
+  const { accountId, today } = useJournalContext();
   const readGoals = useCallback(() => foodData.getGoals(), []);
   const [goals, reloadGoals] = useLoad(readGoals, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
   const readSummaries = useCallback(
@@ -85,13 +106,7 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
   const loaded = weeks.load.status === 'ready' ? weeks.load.value : null;
 
   return (
-    <Screen scroll>
-      <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {tPlan(PLAN_TITLE_KEY[variant])}
-      </AppText>
-      {variant === 'slots' ? <AppText>{tPlan('food.plan.slots.intro')}</AppText> : null}
-      {variant === 'training' ? <AppText>{tPlan('food.plan.training.intro')}</AppText> : null}
+    <>
       {weeks.load.status === 'loading' || goals.status === 'loading' || summaries.status === 'loading' ? (
         <LoadingLine />
       ) : null}
@@ -117,7 +132,7 @@ export function PlanBuilderScreen(props: PlanBuilderScreenProps) {
           }
         />
       ) : null}
-    </Screen>
+    </>
   );
 }
 
@@ -126,6 +141,7 @@ type Preview = { draft: DraftPlan; input: MealPlanInput; shown: number };
 
 function Builder(
   props: PlanBuilderScreenProps & {
+    inline?: boolean;
     accountId: AccountId;
     loaded: PlanData;
     summaries: ReadonlyMap<RecipeSummary['recipeId'], RecipeSummary>;
@@ -262,6 +278,7 @@ function Builder(
       <ChoiceGroup
         legend={tPlan('food.plan.generate.week')}
         value={week}
+        layout="segmented"
         disabled={held}
         options={[
           { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
@@ -279,7 +296,7 @@ function Builder(
         }
       />
 
-      <Section title={tPlan('food.plan.generate.targets')}>
+      <Section {...(props.inline && variant !== 'goal' ? {} : { title: tPlan('food.plan.generate.targets') })}>
         {variant === 'goal' ? (
           goal ? (
             <AppText>
@@ -394,7 +411,11 @@ function Builder(
       ))}
       <AppText>{tB3('food.plan.generate.scaled')}</AppText>
 
-      {error || exists ? <StatusBanner tone="error" message={error ?? tPlan('food.plan.generate.exists')} /> : null}
+      {error || (exists && !props.inline) ? (
+        <StatusBanner tone="error" message={error ?? tPlan('food.plan.generate.exists')} />
+      ) : null}
+      {/* On the plan screen a stored plan is the usual case, so it is told without an alert. */}
+      {exists && props.inline && !error ? <AppText color="muted">{tPlan('food.plan.generate.exists')}</AppText> : null}
       <Button label={tPlan('food.plan.generate.submit')} disabled={exists || held} onPress={generate} />
 
       {preview ? (
@@ -440,7 +461,7 @@ function Builder(
       {state === 'saved' ? (
         <>
           <StatusBanner message={tPlan('food.plan.generate.saved')} />
-          <TextButton label={tPlan('food.plan.generate.open')} onPress={foodRoutes.plan} />
+          {props.inline ? null : <TextButton label={tPlan('food.plan.generate.open')} onPress={foodRoutes.plan} />}
         </>
       ) : null}
     </>

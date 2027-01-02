@@ -31,7 +31,6 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   min-height: calc(var(--topbar-height) + var(--safe-top));
   margin: calc(var(--safe-top) * -1) calc(var(--safe-right) * -1) 0 calc(var(--safe-left) * -1);
@@ -50,6 +49,9 @@
   text-decoration: none;
 }
 .topbar__wordmark {
+  margin-inline-end: auto;
+  color: var(--focus);
+  font-family: var(--font-display);
   font-size: var(--wordmark-size);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -73,7 +75,8 @@
   margin-inline: auto;
   border: 1px solid var(--card-border);
   border-radius: calc(var(--nav-height) / 2);
-  background: var(--raised);
+  background: var(--card-fill, var(--raised));
+  box-shadow: var(--card-shadow);
 }
 .nav__list {
   display: flex;
@@ -107,9 +110,8 @@
   background: var(--brand-tint);
 }
 .nav__link--current {
-  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
   background: var(--brand-tint);
-  color: var(--ink);
+  color: var(--focus);
   font-weight: 700;
 }
 .nav__icon {
@@ -121,7 +123,7 @@
   overflow-wrap: break-word;
 }
 
-/* On phones the longest label gets the width the short ones leave, so it stays on one line (five items, ADR-053). */
+/* On phones the longest label gets the width the short ones leave, so it stays on one line. */
 @media (max-width: 479px) {
   .nav__item {
     flex: 1 1 auto;
@@ -140,9 +142,13 @@
     background: var(--raised-glass);
   }
 }
+/* The drawn bar is white on the light themes. */
+:root[data-mode='light'] .nav {
+  background: var(--card-fill, var(--raised));
+}
 /* Over blurred glass muted caption text falls under 4.5:1: the labels take ink; the current item keeps its border, wash
    and weight. */
-[data-surface='glass'] .nav__link {
+[data-surface='glass'] .nav__link:not(.nav__link--current) {
   color: var(--ink);
 }
 
@@ -337,7 +343,10 @@ main.screen {
 
 /* The Watercolor header: a mark before the wordmark and a round account button; the rail keeps the "Cont" word. */
 .topbar__wordmark .icon {
-  color: var(--brand);
+  color: var(--focus);
+}
+.topbar .back {
+  color: var(--ink);
 }
 @media (max-width: 1023px) {
   .topbar__account {
@@ -346,6 +355,7 @@ main.screen {
     height: var(--target);
     border-radius: var(--radius-pill);
     background: var(--brand-tint);
+    color: var(--focus);
   }
   .topbar__account span {
     position: absolute;
@@ -424,6 +434,14 @@ main.screen {
   border-radius: var(--radius-pill);
   background: var(--brand-tint);
   color: var(--brand);
+}
+.row__icon--fresh {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+  color: var(--fresh);
+}
+.row__icon--accent {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
 }
 
 /* A small count or state pill. */

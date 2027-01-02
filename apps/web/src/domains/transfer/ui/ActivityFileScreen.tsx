@@ -3,7 +3,7 @@
 // C-TR-13 `transfer_import_activities` (online-first, one operation id per import so a retry imports once, BR-019).
 // A repeated import adds nothing: records already held are marked in the preview and left out of the batch, and the
 // server skips any repeated source reference as well. The CSV wizard is untouched (Task 276 AC 3). Text through t().
-import { useId, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { newOperationId } from '@reps/backend';
 import { t } from '@reps/i18n';
 import {
@@ -19,7 +19,7 @@ import type { OperationId } from '@reps/shared/ids';
 import { Button, LoadingState, useDocumentTitle, useFocusWhenLost } from '../../../ui-kit/index.ts';
 import type { ActivityContext } from './activity-context.ts';
 import { ActivityPreviewTable } from './ActivityPreviewScreen.tsx';
-import { readFileBytes } from './shared.tsx';
+import { FilePicker, readFileBytes } from './shared.tsx';
 import './transfer.css';
 
 type Phase =
@@ -47,7 +47,6 @@ function problemText(problem: FitError | 'held'): string {
 }
 
 export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElement {
-  const inputId = useId();
   const [phase, setPhase] = useState<Phase>({ step: 'pick', problem: null });
   // The input is remounted on "Alt fișier" so the same file can be chosen again.
   const [inputKey, setInputKey] = useState(0);
@@ -151,16 +150,11 @@ export function ActivityFileScreen({ ctx }: { ctx: ActivityContext }): ReactElem
         </>
       ) : (
         <>
-          <div className="import__file">
-            <label htmlFor={inputId} className="field__label">
-              {t('activitySource.import.chooseFile')}
-            </label>
-            <input
+          <div className="card import__file">
+            <FilePicker
               key={inputKey}
-              ref={input}
-              id={inputId}
-              className="import__file-input"
-              type="file"
+              inputRef={input}
+              title={t('activitySource.import.chooseFile')}
               accept=".fit,application/octet-stream"
               disabled={busy || phase.step === 'unconfirmed'}
               onChange={(event) => void choose(event)}

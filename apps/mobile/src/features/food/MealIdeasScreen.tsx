@@ -19,12 +19,16 @@ import {
   BackControl,
   Button,
   ChoiceGroup,
+  Card,
   HeroImage,
-  List,
+  Icon,
   ListRow,
   Screen,
   StatusBanner,
+  Surface,
+  TextButton,
   TextField,
+  useTheme,
 } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { useJournalContext } from '../journal-context.ts';
@@ -62,6 +66,7 @@ async function readIdeas(date: CivilDate, filters: Filters): Promise<Result<Idea
 
 export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   const { accountId, today } = useJournalContext();
+  const theme = useTheme();
   const day = date ?? today;
   const [minutes, setMinutes] = useState('');
   const [cost, setCost] = useState<CostLevel | 'any'>('any');
@@ -88,13 +93,15 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('food.ideas.title')}
-      </AppText>
-      <HeroImage art="idei-de-mese" variant="banner" />
-      <AppText>{t('food.ideas.intro')}</AppText>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <HeroImage art="idei-de-mese" variant="banner" />
+        <AppText variant="title" accessibilityRole="header">
+          {t('food.ideas.title')}
+        </AppText>
+        <AppText>{t('food.ideas.intro')}</AppText>
+      </Surface>
       {ideas?.kind === 'noGoal' ? null : (
-        <>
+        <Card>
           <TextField
             label={t('food.ideas.filter.cookMinutes')}
             value={minutes}
@@ -111,8 +118,8 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
             ]}
             onChange={setCost}
           />
-          <Button variant="secondary" label={t('food.ideas.filter.apply')} onPress={apply} />
-        </>
+          <Button label={t('food.ideas.filter.apply')} onPress={apply} />
+        </Card>
       )}
       {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
@@ -135,39 +142,46 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
 }
 
 function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolean }) {
+  const theme = useTheme();
   return (
     <>
-      <AppText accessibilityRole="header">{t('food.ideas.remainingTitle')}</AppText>
-      <AppText>{t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}</AppText>
+      <Card title={t('food.ideas.remainingTitle')}>
+        <Icon name="flame" size={24} color={theme.colors.focus} />
+        <AppText variant="title" color="focus">
+          {t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}
+        </AppText>
+        <TextButton label={t('food.goals.link')} onPress={foodRoutes.goals} />
+      </Card>
       {result.kind === 'none' ? (
         <AppText color="muted">{t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)}</AppText>
       ) : null}
       {result.kind === 'ideas' ? (
         <>
-          <AppText accessibilityRole="header">{t('food.ideas.listLabel')}</AppText>
-          <List>
-            {result.ideas.map((idea) => (
-              <ListRow
-                key={idea.id}
-                title={idea.title}
-                subtitle={[
-                  pluralText(
-                    t('food.ideas.portions', {
-                      energy: energyText(idea.energyPerPortion, idea.energyUnit),
-                      n: String(idea.portions),
-                    }),
-                    idea.portions,
-                  ),
-                  idea.cookMinutes === null ? null : t('food.ideas.minutes', { n: String(idea.cookMinutes) }),
-                  idea.costLevel === null
-                    ? null
-                    : t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              />
-            ))}
-          </List>
+          <AppText accessibilityRole="header" size={18}>
+            {t('food.ideas.listLabel')}
+          </AppText>
+          {result.ideas.map((idea) => (
+            <ListRow
+              key={idea.id}
+              icon="utensils"
+              title={idea.title}
+              subtitle={[
+                pluralText(
+                  t('food.ideas.portions', {
+                    energy: energyText(idea.energyPerPortion, idea.energyUnit),
+                    n: String(idea.portions),
+                  }),
+                  idea.portions,
+                ),
+                idea.cookMinutes === null ? null : t('food.ideas.minutes', { n: String(idea.cookMinutes) }),
+                idea.costLevel === null
+                  ? null
+                  : t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          ))}
         </>
       ) : null}
       {result.otherUnitRecipes > 0 ? (

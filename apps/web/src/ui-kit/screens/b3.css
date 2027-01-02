@@ -1,0 +1,213 @@
+/* Screen styles of batch B3 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Detalii intrare */
+.food--entry .screen-header {
+  justify-content: flex-start;
+}
+.food--entry .screen-header p {
+  margin: 0;
+}
+.food--entry .screen-header .hero {
+  width: 4rem;
+  border-radius: 50%;
+}
+.food--entry .food__entry-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.food__entry-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--card-border);
+  overflow-wrap: anywhere;
+}
+.food__entry-top p {
+  margin: 0;
+}
+.food__entry-name {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+/* "186 kcal" in one text node, drawn as the number over its unit. */
+.food__entry-kcal {
+  flex: none;
+  width: min-content;
+  overflow-wrap: normal;
+  color: var(--focus);
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.food__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.food__tiles li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+.food__tile-label {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+.food__tile-value {
+  font-size: var(--text-heading-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.food__rows {
+  margin: 0;
+}
+.food__rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--card-border);
+  overflow-wrap: anywhere;
+}
+.food__rows > div:last-child {
+  border-block-end: 0;
+}
+.food__rows dt {
+  color: var(--muted);
+}
+.food__rows dd {
+  margin: 0;
+  margin-inline-start: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.food__entry-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.food--entry .food__servings li {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+.food--entry .food__servings form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.food--entry .food__servings form .btn-wrap,
+.food--entry .food__servings form .btn {
+  width: 100%;
+}
+.food--entry .food__servings form .btn {
+  background: var(--gradient-primary) border-box;
+  color: var(--brand-ink);
+}
+
+/* Editează intrarea; the other modes keep their plain column. */
+.food__plain {
+  display: contents;
+}
+.food__verify {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted);
+}
+.food--edit .food__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* The form is no card of its own here: its groups are. */
+.food--edit > form {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The label spans the card; the input and its unit segment share the row under it. */
+.food--edit .food__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.food--edit .food__row > :first-child,
+.food--edit .food__row > :first-child > .field {
+  display: contents;
+}
+.food--edit .food__row :is(.field__label, .field__hint, .field__error) {
+  grid-column: 1 / -1;
+}
+.food--edit .food__row .field__row {
+  grid-column: 1;
+  min-width: 0;
+}
+.food--edit .food__row > :last-child {
+  grid-column: 2;
+  grid-row: 2;
+}
+.food--edit .food__row .choice > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.food--edit .food__preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  background: var(--brand-tint);
+}
+.food--edit .food__preview > .icon {
+  grid-row: span 2;
+  color: var(--focus);
+}
+.food__preview-note {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+.food--edit .food__preview output {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: var(--focus);
+  font-size: var(--text-title-size);
+}
+.food--edit .food__when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.food--edit .food__when > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.food--edit .food__when > .food__time {
+  grid-column: 1;
+}
+.food--edit .food__when > .food__time + .food__date {
+  grid-column: 2;
+}

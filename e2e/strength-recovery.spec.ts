@@ -73,7 +73,7 @@ test('T-022 a finish answer lost after commit is retried automatically after a r
     { times: 1 },
   );
   const first = page.waitForRequest(FINISH);
-  await page.getByRole('button', { name: 'Încheie antrenamentul' }).click();
+  await page.getByRole('button', { name: 'Finalizează' }).click();
   const sentId = operationOf((await first).postDataJSON());
   await expect(page.getByText('Antrenamentul nu este confirmat încă. Este păstrat pe acest dispozitiv.')).toBeVisible();
   expect(committed).toBe(200);

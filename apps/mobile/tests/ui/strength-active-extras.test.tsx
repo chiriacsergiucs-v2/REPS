@@ -2,7 +2,7 @@
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
 import { t } from '@reps/i18n';
 import { AppState } from 'react-native';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { OP_ID, fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -130,7 +130,9 @@ describe('rest timer countdown', () => {
   it('shows the remaining pause while it runs', async () => {
     mockStrength.loadDraft = jest.fn(async () => ok(draft({ restTimerRun: run(10, 90) })));
     await open(<ActiveWorkoutScreen />);
-    expect(await screen.findByText(/^Pauză \d+:\d\d$/)).toBeTruthy();
+    // The label and the time are two lines of one block (80 seconds are left).
+    const pause = await screen.findByText(t('exercise.pause'));
+    expect(within(pause.parent as never).getByText(/^01:(1\d|20)$/)).toBeTruthy();
   });
   it('says the pause ended when the time is up', async () => {
     mockStrength.loadDraft = jest.fn(async () => ok(draft({ restTimerRun: run(120, 90) })));

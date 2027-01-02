@@ -5,6 +5,7 @@ export const roFoodCatalog = {
   'food.catalog.search.title': 'Caută un produs',
   'food.catalog.search.label': 'Numele produsului',
   'food.catalog.search.submit': 'Caută',
+  'food.catalog.search.placeholder': 'Denumirea produsului sau marca',
   'food.catalog.search.open': 'Caută un produs după nume',
   'food.catalog.search.forMeal': 'Caută un produs pentru {slot}',
   'food.catalog.search.results': 'Rezultate',

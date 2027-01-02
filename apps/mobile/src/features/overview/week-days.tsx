@@ -5,7 +5,7 @@ import { formatDayTotals, type FoodSeriesReads } from '@reps/domain-food';
 import { strengthData, type StrengthSeriesReads } from '@reps/domain-strength';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, useTheme } from '@reps/ui-native';
+import { AppText, Icon, useTheme } from '@reps/ui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { readFailureText } from '../read-failure.ts';
@@ -23,7 +23,15 @@ function Rows({ rows }: { rows: ReadonlyArray<{ date: CivilDate; text: string }>
     <View
       key={date}
       accessible
-      style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: theme.spacing.space2 }}
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        gap: theme.spacing.space2,
+        paddingVertical: theme.spacing.space2,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.cardBorder,
+      }}
     >
       <AppText>{weekDayName(date)}</AppText>
       <AppText color="muted">{text}</AppText>
@@ -91,11 +99,25 @@ export function StrengthSessions({
   return [...load.value]
     .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
     .map((s) => (
-      <View key={s.id} accessible style={{ gap: theme.spacing.space1 }}>
-        <AppText>{weekSessionTitle(s.sessionDate, s.routineName)}</AppText>
-        <AppText variant="caption" color="muted">
-          {weekSessionStats(s)}
-        </AppText>
+      <View
+        key={s.id}
+        accessible
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.space2,
+          paddingVertical: theme.spacing.space2,
+          borderTopWidth: 1,
+          borderTopColor: theme.colors.cardBorder,
+        }}
+      >
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText weight="700">{weekSessionTitle(s.sessionDate, s.routineName)}</AppText>
+          <AppText variant="caption" color="muted">
+            {weekSessionStats(s)}
+          </AppText>
+        </View>
+        <Icon name="check" color={theme.colors.focus} />
       </View>
     ));
 }

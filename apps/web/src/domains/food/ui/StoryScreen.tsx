@@ -13,19 +13,27 @@ import {
   useSyncExternalStore,
   type ComponentType,
   type ReactElement,
+  type ReactNode,
 } from 'react';
 import { t } from '@reps/i18n';
 import { tStory } from '@reps/i18n/w2food';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { dayStory, mealStory, STORY_FIELDS, type StoryContent, type StoryField } from '@reps/domain-food/model';
-import { createStoryController, type FoodStorySettings, type StorySettings } from '@reps/domain-food';
+import {
+  createStoryController,
+  type FoodMealSlots,
+  type FoodStorySettings,
+  type MealSlot,
+  type StorySettings,
+} from '@reps/domain-food';
 import { canShareFile, downloadFile, pictureFile, shareFile } from '../../../platform/share-picture.ts';
 import {
   Button,
   Checkbox,
   ChoiceGroup,
+  DateStepper,
   EmptyState,
   LoadingState,
   readFailureText,
@@ -38,7 +46,11 @@ import './food.css';
 
 export interface StoryScreenProps extends FoodContext {
   storySettings: FoodStorySettings;
+  /** Names the meal of each food line; without it the lines have no meal. */
+  mealSlots?: FoodMealSlots;
   date: CivilDate;
+  /** Opens the picture of another day; without it the day is not changed here. */
+  onDate?: (date: CivilDate) => void;
   /** The share link of the chosen fields (F-026, Task 1025); absent while that feature is off. */
   LinkSlot?: ComponentType<{ excluded: ReadonlyArray<string> }>;
 }
@@ -50,23 +62,25 @@ const FIELDS: Record<StoryContent['kind'], ReadonlyArray<StoryField>> = {
 };
 
 export function StoryScreen(props: StoryScreenProps): ReactElement {
-  const { data, storySettings, accountId, date } = props;
+  const { data, storySettings, mealSlots, accountId, date } = props;
 
   useEffect(() => {
     document.title = `${tStory('food.story.screenTitle')} · ${t('shell.wordmark')}`;
   }, []);
 
   const read = useCallback(async () => {
-    const [day, macros, settings] = await Promise.all([
+    const [day, macros, settings, slots] = await Promise.all([
       data.getFoodDay({ date, accountId }),
       data.getDayMacros({ date, accountId }),
       storySettings.getStorySettings({ accountId }),
+      mealSlots ? mealSlots.listMealSlots({ accountId }) : Promise.resolve(ok<MealSlot[]>([])),
     ]);
     if (!day.ok) return day;
     if (!macros.ok) return macros;
     if (!settings.ok) return settings;
-    return ok({ day: day.value, macros: macros.value, settings: settings.value });
-  }, [data, storySettings, accountId, date]);
+    if (!slots.ok) return slots;
+    return ok({ day: day.value, macros: macros.value, settings: settings.value, slots: slots.value });
+  }, [data, storySettings, mealSlots, accountId, date]);
   const [load, reload] = useLoad(read);
 
   return (
@@ -77,7 +91,10 @@ export function StoryScreen(props: StoryScreenProps): ReactElement {
       {load.status === 'loading' ? <LoadingState rows={3} /> : null}
       {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
       {load.status === 'ready' && load.value.day.entries.length === 0 ? (
-        <EmptyState text={t('food.day.empty')} />
+        <>
+          <DayCard {...props} heading={tStory('food.story.entry')} />
+          <EmptyState text={t('food.day.empty')} />
+        </>
       ) : null}
       {load.status === 'ready' && load.value.day.entries.length > 0 ? (
         <Story {...props} {...load.value} initial={load.value.settings} />
@@ -86,17 +103,53 @@ export function StoryScreen(props: StoryScreenProps): ReactElement {
   );
 }
 
+/** The card of the shared day, with the step to another one and, below it, the choice of the shared entry. */
+function DayCard({
+  date,
+  today,
+  onDate,
+  heading,
+  energy,
+  children,
+}: Pick<StoryScreenProps, 'date' | 'today' | 'onDate'> & {
+  heading?: string;
+  energy?: string;
+  children?: ReactNode;
+}): ReactElement {
+  return (
+    <div className="card">
+      {heading ? <h2>{heading}</h2> : null}
+      {onDate ? (
+        <DateStepper
+          mode="day"
+          value={date}
+          today={today}
+          onChange={onDate}
+          onPick={(raw) => {
+            const picked = parseCivilDate(raw);
+            if (picked.ok) onDate(picked.value);
+          }}
+        />
+      ) : null}
+      {energy ? <p className="story__energy">{energy}</p> : null}
+      {children}
+    </div>
+  );
+}
+
 type StoryProps = StoryScreenProps & {
   day: Parameters<typeof dayStory>[0];
   macros: Parameters<typeof dayStory>[1];
   initial: StorySettings | null;
+  slots: ReadonlyArray<MealSlot>;
 };
 
 /** The words of why the choice is not saved. */
 const problemText = (problem: { kind: string }): string =>
   [t(baseCommandMessage(problem) ?? 'error.generic'), tStory('food.story.notSaved')].join(' ');
 
-function Story({ day, macros, initial, storySettings, accountId, online, LinkSlot }: StoryProps): ReactElement {
+function Story(props: StoryProps): ReactElement {
+  const { day, macros, slots, initial, storySettings, accountId, online, LinkSlot } = props;
   const [kind, setKind] = useState<StoryContent['kind']>('day');
   const [entryId, setEntryId] = useState<Uuid | null>(null);
   const [controller] = useState(() => createStoryController({ accountId, storySettings }, initial));
@@ -107,45 +160,58 @@ function Story({ day, macros, initial, storySettings, accountId, online, LinkSlo
 
   const entry = day.entries.find((e) => e.id === entryId) ?? day.entries[0];
   const content = useMemo(
-    () => (kind === 'meal' && entry ? mealStory(entry, excluded) : dayStory(day, macros, excluded)),
-    [kind, entry, day, macros, excluded],
+    () => (kind === 'meal' && entry ? mealStory(entry, excluded, slots) : dayStory(day, macros, excluded, slots)),
+    [kind, entry, day, macros, excluded, slots],
   );
 
   return (
     <>
-      <ChoiceGroup
-        legend={tStory('food.story.kind')}
-        value={kind}
-        options={[
-          { value: 'day', label: tStory('food.story.kind.day') },
-          { value: 'meal', label: tStory('food.story.kind.meal') },
-        ]}
-        onChange={setKind}
-      />
-      {kind === 'meal' && entry ? (
+      <div className="card">
         <ChoiceGroup
-          appearance="radios"
-          legend={tStory('food.story.entry')}
-          value={entry.id}
-          options={day.entries.map((e) => ({
-            value: e.id,
-            label: `${entryName(e)} · ${energyText(e.energyValue, e.energyUnit)}`,
-          }))}
-          onChange={setEntryId}
+          legend={tStory('food.story.kind')}
+          value={kind}
+          options={[
+            { value: 'day', label: tStory('food.story.kind.day') },
+            { value: 'meal', label: tStory('food.story.kind.meal') },
+          ]}
+          onChange={setKind}
         />
-      ) : null}
-      <Picture content={content} />
-      <fieldset className="food__fields">
-        <legend className="field__label">{tStory('food.story.fields')}</legend>
-        {FIELDS[kind].map((field) => (
-          <Checkbox
-            key={field}
-            label={tStory(`food.story.field.${field}`)}
-            checked={!excluded.includes(field)}
-            onChange={(shown) => controller.toggle(field, shown, online)}
+      </div>
+      <DayCard
+        {...props}
+        {...(kind === 'day' ? { heading: tStory('food.story.entry') } : {})}
+        energy={day.totals.lines
+          .filter((line) => line.entryCount > 0)
+          .map((line) => energyText(line.totalUnrounded, line.unit))
+          .join(' · ')}
+      >
+        {kind === 'meal' && entry ? (
+          <ChoiceGroup
+            appearance="radios"
+            legend={tStory('food.story.entry')}
+            value={entry.id}
+            options={day.entries.map((e) => ({
+              value: e.id,
+              label: `${entryName(e)} · ${energyText(e.energyValue, e.energyUnit)}`,
+            }))}
+            onChange={setEntryId}
           />
-        ))}
-      </fieldset>
+        ) : null}
+      </DayCard>
+      <div className="card">
+        <fieldset className="food__fields story__fields">
+          <legend className="field__label">{tStory('food.story.fields')}</legend>
+          {FIELDS[kind].map((field) => (
+            <Checkbox
+              key={field}
+              label={tStory(`food.story.field.${field}`)}
+              checked={!excluded.includes(field)}
+              onChange={(shown) => controller.toggle(field, shown, online)}
+            />
+          ))}
+        </fieldset>
+      </div>
+      <Picture content={content} />
       {problem ? (
         <p role="alert" className="field__error">
           {problemText(problem)}
@@ -205,16 +271,19 @@ function Picture({ content }: { content: StoryContent }): ReactElement {
 
   return (
     <>
-      {drawn?.text === text && drawn.hd ? <p className="food__meta">{tStory('food.story.format')}</p> : null}
+      <div className="story__preview-head">
+        <h2>{tStory('food.story.previewTitle')}</h2>
+        {drawn?.text === text && drawn.hd ? <p className="food__meta">{tStory('food.story.format')}</p> : null}
+      </div>
       <div ref={holder} role="img" aria-label={tStory('food.story.preview', { content: text })} />
       {failed ? <p role="alert">{tStory('food.story.unavailable')}</p> : null}
       {file && canShareFile(file) ? (
-        <Button variant="primary" onPress={() => void share(file)}>
+        <Button variant="primary" icon="share" onPress={() => void share(file)}>
           {tStory('food.story.share')}
         </Button>
       ) : null}
       {file ? (
-        <Button variant="secondary" onPress={() => download(file)}>
+        <Button variant="secondary" icon="download" onPress={() => download(file)}>
           {tStory('food.story.download')}
         </Button>
       ) : null}

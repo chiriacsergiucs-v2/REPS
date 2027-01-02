@@ -22,16 +22,19 @@ export function GoalsScreen(props: GoalsScreenProps): ReactElement {
   }, []);
   return (
     <div className="screen food">
-      <div className="screen-header">
-        <h1 tabIndex={-1} className="screen__title">
-          {t('food.goals.title')}
-        </h1>
+      <div className="screen-header b6-header">
         <HeroImage art="obiective" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 tabIndex={-1} className="screen__title">
+            {t('food.goals.title')}
+          </h1>
+          <p>{t('food.goals.intro')}</p>
+        </div>
       </div>
       {props.GoalSlot ? <props.GoalSlot {...props} /> : null}
-      {props.MealTargetsSlot ? <props.MealTargetsSlot {...props} /> : null}
       {props.TargetsSlot ? <props.TargetsSlot {...props} /> : null}
       {props.BudgetSlot ? <props.BudgetSlot {...props} /> : null}
+      {props.MealTargetsSlot ? <props.MealTargetsSlot {...props} /> : null}
     </div>
   );
 }

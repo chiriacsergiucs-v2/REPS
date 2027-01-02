@@ -139,7 +139,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
   };
 
   return (
-    <div className="screen consent">
+    <div className="screen consent b15-sharing">
       <div className="screen-header screen-header--stacked">
         <HeroImage art="partajare-cu-antrenorul" variant="thumb" />
         <div className="screen-header__text">
@@ -152,7 +152,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
           {t('sharing.stale')}
         </p>
       ) : null}
-      <p className="consent__label">{t('sharing.confirmedLabel')}</p>
+      <h2 className="b15-heading">{t('sharing.confirmedLabel')}</h2>
       <div className="consent__grants">
         {CATEGORIES.map((category) => {
           const confirmed = grantOf(category).state;
@@ -168,17 +168,27 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
               role="group"
               aria-label={categoryName(category)}
               tabIndex={-1}
-              className="consent__grant"
+              className="card"
             >
-              <span className="consent__grant-name">
-                <Icon name={category === 'workouts' ? 'dumbbell' : 'utensils'} /> {categoryName(category)}
-              </span>
-              <span className="consent__grant-state">
-                {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
-              </span>
+              <div className="b15-grant">
+                <span className={category === 'workouts' ? 'row__icon' : 'row__icon row__icon--fresh'}>
+                  <Icon name={category === 'workouts' ? 'dumbbell' : 'utensils'} />
+                </span>
+                <div className="b15-grant__body">
+                  <div className="b15-grant__head">
+                    <span className="consent__grant-name">{categoryName(category)}</span>
+                    <span className="b15-pill">
+                      {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
+                    </span>
+                  </div>
+                  {state === 'requested' ? null : (
+                    <p className="consent__meta">{t(CONFIRM[category][confirmed], { trainer })}</p>
+                  )}
+                </div>
+              </div>
               {state === 'requested' ? null : (
                 <Button
-                  variant={to === 'shared' ? 'secondary' : 'danger'}
+                  variant={to === 'shared' ? 'primary' : 'secondary'}
                   onPress={() => setConfirming({ category, to })}
                 >
                   {actionLabel(to)}
@@ -191,25 +201,34 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
           );
         })}
       </div>
-      <p className="consent__hint">{t('sharing.endHint')}</p>
-      <section className="card" aria-labelledby="sharing-history">
-        <h2 id="sharing-history">{t('sharing.history')}</h2>
-        {history.status === 'loading' ? <LoadingState rows={2} /> : null}
-        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
-        {history.status === 'ready' && history.value.length === 0 ? <p>{t('sharing.noHistory')}</p> : null}
-        {history.status === 'ready' && history.value.length > 0 ? (
-          <ul className="consent__history">
-            {history.value.map((v) => (
-              <li key={v.id}>
-                {t('sharing.historyRow', {
-                  datetime: formatDateTime(v.changedAt),
-                  category: categoryName(v.category),
-                  state: stateName(v.state),
-                })}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+      <p className="consent__hint b15-center">{t('sharing.endHint')}</p>
+      <section className="b15-block" aria-labelledby="sharing-history">
+        <h2 id="sharing-history" className="b15-heading">
+          {t('sharing.history')}
+        </h2>
+        <div className="card">
+          {history.status === 'loading' ? <LoadingState rows={2} /> : null}
+          {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
+          {history.status === 'ready' && history.value.length === 0 ? <p>{t('sharing.noHistory')}</p> : null}
+          {history.status === 'ready' && history.value.length > 0 ? (
+            <ul className="consent__history">
+              {history.value.map((v) => (
+                <li key={v.id} className="b15-grant">
+                  <span className={v.state === 'shared' ? 'row__icon' : 'row__icon b15-icon--off'}>
+                    <Icon name="history" />
+                  </span>
+                  <span className="b15-grant__body">
+                    {t('sharing.historyRow', {
+                      datetime: formatDateTime(v.changedAt),
+                      category: categoryName(v.category),
+                      state: stateName(v.state),
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </section>
       <p className="visually-hidden" aria-live="polite">
         {announce}

@@ -1,0 +1,167 @@
+/* Screen styles of batch B17 (goals/screens-match-drawings-2027-01-01.md). */
+
+.import__intro,
+.export__head {
+  align-items: center;
+  text-align: center;
+}
+.import__intro .import__steps {
+  align-self: stretch;
+}
+.import__intro .hero--thumb,
+.export__head .hero--thumb {
+  width: min(100%, 11rem);
+}
+
+.import__badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--focus) 14%, transparent);
+  color: var(--focus);
+}
+.import__badge--fresh {
+  background: color-mix(in srgb, var(--fresh) 18%, transparent);
+  color: var(--fresh);
+}
+.import__badge--accent {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+/* The file picker is the drawn drop area: the unseen input covers it. */
+.import__pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed color-mix(in srgb, var(--focus) 40%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--focus) 4%, transparent);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.import__pick p {
+  margin: 0;
+}
+.import__pick-title {
+  color: var(--focus);
+  font-size: var(--text-heading-size);
+  font-weight: 600;
+}
+.import__file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.import__pick:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.import__pick:has(:disabled) {
+  opacity: 0.55;
+}
+.import__file-name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.import__note {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+}
+.import__note .icon {
+  color: var(--focus);
+}
+.import__note--draft .icon {
+  color: var(--fresh);
+}
+
+.import__fields legend.field__label {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+}
+.import .choice--chips .choice__option--on {
+  border-color: var(--focus);
+  background: var(--brand-tint);
+  color: var(--focus);
+}
+
+/* "Continuă" and its neighbours: full width, the reason above the button. */
+.import__actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+.import__actions .btn-wrap,
+.export .card .btn-wrap {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  text-align: center;
+}
+.import__actions > .link {
+  justify-content: center;
+}
+
+.import__past-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.import__past-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.import__past-list > li + li {
+  border-top: 1px solid var(--card-border);
+}
+.import__past-label {
+  flex: 1 1 8rem;
+}
+/* The undo card lies on the list's own card; with its preview it takes the whole row. */
+.import__past .import__undo {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.import__past .import__undo > p:empty {
+  position: absolute;
+}
+.import__past .import__undo:has(h2, ul, [role='alert']) {
+  flex-basis: 100%;
+}
+
+.export__scope {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.export__scope p {
+  margin: 0 0 var(--space-2);
+}
+.export__leaves {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.export__range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-4);
+}

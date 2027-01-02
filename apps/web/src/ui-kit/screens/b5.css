@@ -1,0 +1,99 @@
+/* Screen styles of batch B5 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Doar energie: time and date side by side, the rest of the form one per row. */
+.b5-energy__when {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.b5-energy__when > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.b5-energy__when:has(input[type='time']) > :is(div:has(input[type='time']), .field:has(input[type='date'])) {
+  grid-column: auto;
+}
+.b5-link {
+  align-self: center;
+}
+
+/* Scan: the camera card, its header and the looking line. */
+.b5-scan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.b5-scan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.b5-scan__head .badge {
+  align-self: center;
+}
+.b5-scan__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+}
+.b5-scan__status:empty {
+  position: absolute;
+}
+.b5-links {
+  text-align: center;
+}
+
+/* Trainer templates: one card per template and equal buttons side by side. */
+.b5-head {
+  justify-content: flex-start;
+}
+.b5-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.b5-template {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.b5-sends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+  border-top: 1px solid var(--card-border);
+}
+.b5-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.b5-pair > .btn-wrap > .btn {
+  width: 100%;
+}
+.b5-pair > .btn-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.b5-head .hero--thumb {
+  width: 3.5rem;
+}
+.b5-head .screen__title {
+  font-size: 1.375rem;
+}

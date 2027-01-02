@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { EmptyState, ListRow, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '@reps/domain-food/data';
+import { resolveGoal, type FoodGoal } from '@reps/domain-food/model';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { EnergyLeft } from './EnergyLeft.tsx';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
@@ -26,6 +27,7 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
   const { data, accountId, nav, today } = props;
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [goals, setGoals] = useState<FoodGoal[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -46,6 +48,8 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
     };
   }, [data, accountId, today, attempt]);
 
+  const targets = resolveGoal({ goals, date: today, setBy: 'client' });
+
   return (
     <>
       {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
@@ -55,11 +59,17 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('journal.food.empty')} /> : null}
       {__FEATURE_F_093__ && load.kind === 'ready' ? (
-        <EnergyLeft {...props} date={today} totals={load.day.totals} />
+        <EnergyLeft {...props} date={today} totals={load.day.totals} onGoals={setGoals} />
       ) : null}
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? (
-        <MacroTotals {...props} date={today} reloadKey={attempt} totals={load.day.totals} />
+        <MacroTotals
+          {...props}
+          date={today}
+          reloadKey={attempt}
+          totals={load.day.totals}
+          {...(targets ? { targets } : {})}
+        />
       ) : null}
       <AddFoodMenu {...props} date={today} items={props.addItems} variant={props.addVariant} />
       <ul className="list">

@@ -1,0 +1,200 @@
+/* Screen styles of batch B10 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Antrenament în desfășurare: centred title with the finish pill, table card, logger card, rest card. */
+.strength__head {
+  flex-wrap: wrap;
+}
+.strength__head > .b10-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.b10-title > .screen__title {
+  margin: 0;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+}
+.b10-title > .strength__elapsed {
+  color: var(--focus);
+  font-weight: 700;
+}
+.strength__head > .field__error {
+  flex: 1 1 100%;
+  text-align: center;
+}
+.strength__head .btn {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fresh) 18%, var(--surface-100));
+  color: var(--ink);
+  font-weight: 700;
+}
+.b10-table,
+.strength__block > .strength__form {
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+/* The exercise is a column of cards on the page, not a card itself. */
+.strength__block:not(.strength__superset) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  gap: var(--space-4);
+}
+.b10-table .strength__cols > :last-child {
+  text-align: end;
+}
+.b10-table .strength__set {
+  padding-inline: var(--space-2);
+}
+.b10-table .strength__set.is-current {
+  border-radius: var(--radius-md);
+  background: var(--brand-tint);
+}
+.b10-table .strength__state,
+.b10-table .strength__state--saved {
+  margin-inline-start: auto;
+}
+.b10-table .strength__state--saved {
+  align-items: center;
+  height: var(--space-6);
+  border: 2px solid var(--fresh);
+  border-radius: var(--radius-pill);
+  color: var(--fresh);
+}
+.b10-table .strength__state--current::after,
+.b10-table .strength__state--planned::after {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+.b10-extras {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.b10-extras:empty {
+  display: none;
+}
+
+/* Two compact steppers side by side, the unit below them. */
+.strength__form .strength__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-2);
+}
+.strength__form .strength__row > .strength__step {
+  gap: var(--space-1);
+}
+.strength__form .strength__row > fieldset {
+  grid-column: 1 / -1;
+  order: 1;
+}
+.strength__form .strength__step > .btn-wrap .btn {
+  width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--card-shadow);
+}
+.strength__form .strength__step input {
+  padding-inline: var(--space-1);
+  text-align: center;
+  font-weight: 700;
+}
+@media (max-width: 359px) {
+  .strength__form .strength__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.strength__bar:empty {
+  display: none;
+}
+:root .strength__bar:has(.strength__timer) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Over the domain sheet's own outline. */
+:root .strength__timer {
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--fresh) 10%, var(--surface-100));
+  box-shadow: var(--card-shadow);
+}
+.b10-rest {
+  display: flex;
+  flex-direction: column;
+}
+.b10-rest__label {
+  color: var(--fresh);
+  font-size: var(--text-caption-size);
+}
+.b10-rest__time {
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+}
+:root:has(.strength__timer) {
+  scroll-padding-bottom: calc(var(--nav-height) + var(--nav-gap) + var(--target) * 3 + var(--safe-bottom));
+}
+.strength__others {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.strength__others > summary {
+  min-height: var(--target);
+  align-content: center;
+}
+
+/* Resume or discard, as drawn: a centred card, the painting in a circle, one button per row. */
+.dialog:has(.b10-resume) {
+  position: fixed;
+  width: min(360px, calc(100% - var(--space-6) * 2));
+  margin: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.dialog:has(.b10-resume) .hero--thumb {
+  align-self: center;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.dialog:has(.b10-resume) .dialog__head {
+  justify-content: center;
+}
+.dialog:has(.b10-resume) .dialog__close {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-6);
+}
+.dialog:has(.b10-resume) .dialog__close .btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dialog:has(.b10-resume) .dialog__footer {
+  flex-direction: column;
+}
+.dialog:has(.b10-resume) .dialog__footer > * {
+  flex: none;
+}
+
+/* The running title stays on two short lines beside the finish pill. */
+.strength__head .screen__title {
+  font-size: var(--text-body-size, 1rem);
+}

@@ -1,6 +1,6 @@
 // The shell of the signed-in app (navigation.md §1; Task 707; UI-004): the top bar with the wordmark and "Cont", and the
-// navigation Jurnal, Mâncare, Antrenamente (Task 708), Progres (ADR-053) and Conexiuni, as on the web. "Cont" is a tab route opened
-// from the top bar, so it keeps its place in the tab history without an item in the bar.
+// navigation Astăzi, Alimentație, Antrenament and Progres, as on the web. "Cont" is a tab route opened from the top bar,
+// and Conexiuni one opened from the account screen, so both keep their place in the tab history without an item in the bar.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t, type MessageKey } from '@reps/i18n';
@@ -11,11 +11,10 @@ import type { ScrollView } from 'react-native';
 import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 const NAV: ReadonlyArray<{ name: string; label: MessageKey; icon: IconName }> = [
-  { name: 'journal', label: 'nav.journal', icon: 'notebook' },
-  { name: 'food', label: 'nav.food', icon: 'bowl' },
+  { name: 'journal', label: 'nav.journal', icon: 'home' },
+  { name: 'food', label: 'nav.food', icon: 'utensils' },
   { name: 'strength', label: 'nav.workouts', icon: 'dumbbell' },
   { name: 'progress', label: 'nav.progress', icon: 'chart' },
-  { name: 'connections', label: 'nav.connections', icon: 'people' },
 ];
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -63,7 +62,7 @@ export default function TabsLayout() {
             <TopBar
               wordmark={t('shell.wordmark')}
               accountLabel={t('nav.account')}
-              accountCurrent={route.name === 'account'}
+              accountCurrent={route.name === 'account' || route.name === 'connections'}
               onAccount={() => navigation.navigate('account')}
             />
           ),

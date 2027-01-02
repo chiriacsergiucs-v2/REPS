@@ -29,6 +29,8 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
   const radiusValue = theme.radius[radius];
   // A solid card has the soft halo of the drawings, in the design's own brand colour (ADR-062).
   const halo = useSurfaceKind() === 'solid';
+  // A light card is drawn white on its halo, without a hairline; "Contur" and a caller's own border keep theirs.
+  const plain = theme.scheme === 'light' && !theme.id.endsWith('outline');
   // Android's blur view draws a flat tint, which would hide the colour behind the card: the translucent fill is the glass there.
   const drawBlur = theme.glass && Blur !== null && Platform.OS === 'ios';
   return (
@@ -37,8 +39,8 @@ export function Surface({ children, style, radius = 'lg', borderColor }: Surface
         {
           borderRadius: radiusValue,
           borderWidth: 1,
-          borderColor: borderColor ?? theme.colors.cardBorder,
-          backgroundColor: theme.colors.surface200,
+          borderColor: borderColor ?? (plain ? 'transparent' : theme.colors.cardBorder),
+          backgroundColor: plain ? '#ffffff' : theme.colors.surface200,
         },
         // Android ignores the iOS shadow props; boxShadow takes the same token, its blur the CSS one again.
         edge?.shadow && Platform.OS === 'android'

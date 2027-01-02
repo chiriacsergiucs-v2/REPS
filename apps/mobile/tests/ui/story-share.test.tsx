@@ -74,6 +74,7 @@ beforeEach(() => {
   sharing.shareAsync.mockResolvedValue(undefined);
   ports.foodData.getFoodDay = jest.fn(async () => ok(foodDay()));
   ports.foodData.getDayMacros = jest.fn(async () => ok({ journalDate: DAY, lines: [] }));
+  ports.foodMealSlots.listMealSlots = jest.fn(async () => ok([]));
   mockSettings.getStorySettings.mockReset().mockResolvedValue(ok(null));
   mockSettings.saveStorySettings.mockReset().mockResolvedValue(ok({ revision: 1 }));
 });

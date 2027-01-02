@@ -81,6 +81,35 @@ export function composeNutritionReport(input: ReportInput): Result<NutritionRepo
   return ok({ kind: 'report', from, to, days, nutrients: nutrients.ok ? nutrients.value : [] });
 }
 
+/** The mean energy of a day in each unit, over the days that have entries in that unit; kcal and kJ stay apart. */
+export function dailyEnergyAverages(days: readonly ReportDay[]): { unit: EnergyUnit; average: Decimal }[] {
+  const sums = new Map<EnergyUnit, Decimal[]>();
+  for (const line of days.flatMap((day) => day.energy))
+    sums.set(line.unit, [...(sums.get(line.unit) ?? []), line.totalUnrounded]);
+  return [...sums].map(([unit, values]) => ({
+    unit,
+    average: divideRounded(values.reduce(addDecimals), String(values.length) as Decimal, 0),
+  }));
+}
+
+/** The sum of each macro's known values over the range; null where no day has one, `incomplete` where a day lacks some. */
+export function macroPeriodTotals(
+  days: readonly ReportDay[],
+): Record<MacroKey, { total: Decimal; incomplete: boolean } | null> {
+  const out = {} as Record<MacroKey, { total: Decimal; incomplete: boolean } | null>;
+  for (const macro of MACRO_KEYS) {
+    const lines = days.map((day) => day.macros.find((m) => m.macro === macro));
+    const values = lines.flatMap((line) => line?.total ?? []);
+    out[macro] = values.length
+      ? {
+          total: values.reduce(addDecimals),
+          incomplete: lines.some((line) => !line || line.total === null || line.entriesWithout > 0),
+        }
+      : null;
+  }
+  return out;
+}
+
 /** The mean of each macro over the days that have a value for it (1 decimal); null where no day has one. */
 export function dailyMacroAverages(days: readonly ReportDay[]): Record<MacroKey, Decimal | null> {
   const out = {} as Record<MacroKey, Decimal | null>;

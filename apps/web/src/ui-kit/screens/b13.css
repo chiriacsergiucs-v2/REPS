@@ -1,0 +1,34 @@
+/* Screen styles of batch B13 (goals/screens-match-drawings-2027-01-01.md). */
+
+/* Calendar: the chosen day (today until one is chosen) is a filled circle; a day with sessions shows its dot alone. */
+.b13-calendar .strength__day--marked:not(.strength__day--today, [aria-pressed='true']) {
+  border-color: transparent;
+  background: none;
+}
+.b13-calendar .strength__day[aria-pressed='true'],
+.b13-calendar .strength__calendar:not(:has([aria-pressed='true'])) .strength__day--today {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.b13-calendar .strength__day[aria-pressed='true'] .strength__dot,
+.b13-calendar .strength__calendar:not(:has([aria-pressed='true'])) .strength__day--today .strength__dot {
+  background: currentColor;
+}
+.b13-calendar .strength__dot {
+  height: var(--space-2);
+}
+
+/* Activity form: short fields and the two buttons sit side by side; the hint keeps its icon beside the text. */
+.b13-activity__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+.b13-activity__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--muted);
+}

@@ -18,7 +18,18 @@ export type BackBarValue = {
 
 export const BackBarContext = createContext<BackBarValue | null>(null);
 
-function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function RoundButton({
+  icon,
+  label,
+  onPress,
+  tinted = false,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  /** The account button: a blue tint with a blue glyph; the back arrow is dark and bare. */
+  tinted?: boolean;
+}) {
   const theme = useTheme();
   return (
     <Pressable
@@ -34,13 +45,11 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: MIN_TARGET / 2,
-        borderWidth: 1,
-        borderColor: theme.colors.cardBorder,
-        backgroundColor: theme.colors.surface200,
+        backgroundColor: tinted ? `${theme.colors.brand}24` : 'transparent',
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <Icon name={icon} size={24} color={theme.colors.ink} />
+      <Icon name={icon} size={24} color={tinted ? theme.colors.focus : theme.colors.ink} />
     </Pressable>
   );
 }
@@ -51,15 +60,15 @@ export function BackControl({ label, onPress }: { label: string; onPress: () => 
   const bar = useContext(BackBarContext);
   if (!bar) return <TextButton label={label} icon="chevron-left" tone="ink" onPress={onPress} />;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
       <RoundButton icon="chevron-left" label={label} onPress={onPress} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
         <Icon name="dumbbell" size={24} color={theme.colors.brand} />
-        <AppText size={22} weight="800" maxFontSizeMultiplier={1.3}>
+        <AppText size={22} weight="800" color="brand" maxFontSizeMultiplier={1.3}>
           {bar.wordmark}
         </AppText>
       </View>
-      <RoundButton icon="person" label={bar.accountLabel} onPress={bar.onAccount} />
+      <RoundButton icon="person" label={bar.accountLabel} onPress={bar.onAccount} tinted />
     </View>
   );
 }

@@ -39,19 +39,18 @@ describe.each(WIDTHS)('SCR-040 at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('UIAC-SCR040-02 with a display name, "Numele tău, așa cum îl vede clientul" is absent; without one it is asked', async () => {
+  test('UIAC-SCR040-02 with a display name, "Numele tău, așa cum îl vede clientul" is prefilled; without one it is empty', async () => {
     const first = renderApp({
       route: '/conexiuni/invita',
       width,
       account: CLIENT,
       data: { identity: identityWithName('Alex') },
     });
-    await screen.findByLabelText(t('invite.label'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(screen.queryByLabelText(t('invite.displayName'))).toBeNull();
+    const named = (await screen.findByLabelText(t('invite.displayName'))) as HTMLInputElement;
+    await waitFor(() => expect(named.value).toBe('Alex'));
     first.unmount();
     renderApp({ route: '/conexiuni/invita', width, account: CLIENT, data: { identity: identityWithName(null) } });
-    expect(await screen.findByLabelText(t('invite.displayName'))).toBeTruthy();
+    expect(((await screen.findByLabelText(t('invite.displayName'))) as HTMLInputElement).value).toBe('');
   });
 
   test('UIAC-SCR040-03 T-225 a created invitation shows the fragment link and the code; the link wraps inside its field', async () => {

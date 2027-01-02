@@ -21,10 +21,18 @@
   --gutter: 20px;
   --section-gap: 32px;
   --card-padding: var(--space-6);
-  --card-shadow: 0 16px 38px -14px var(--wash-1), 0 8px 24px -10px var(--wash-2);
+  --card-shadow: 0 14px 34px -16px var(--wash-1), 0 6px 20px -10px var(--wash-2);
   --text-heading-size: 1.125rem;
   --text-heading-line: 1.625rem;
   --button-height: calc(var(--target) + var(--space-1));
+
+  /* The drawings' type is smaller than the token scale; fields keep 16px (no zoom on focus, controls.css). */
+  --text-body-size: 0.9375rem;
+  --text-body-line: 1.375rem;
+  /* Field edge: control-border, 3:1 on every theme and design (WCAG 1.4.11 wins over the drawn pale edge). */
+  --field-border: var(--control-border);
+  /* The primary action: navy, blue, teal. White (dark themes: black) text keeps 4.5:1 on each stop. */
+  --gradient-primary: linear-gradient(100deg, var(--focus), var(--brand) 55%, var(--fresh));
 
   /* The room fixed bars take at the edges: the safe area under a notch or a home indicator, and the floating nav. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -42,6 +50,20 @@
   --raised-glass:
     linear-gradient(var(--surface-200), var(--surface-200)), color-mix(in srgb, var(--surface-100) 60%, transparent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Femeie, as drawn: deep rose to purple. */
+:root[data-theme='femeie'] {
+  --gradient-primary: linear-gradient(100deg, var(--focus), var(--brand) 55%, var(--accent));
+}
+
+/* Light themes, as drawn: white cards with a soft halo and neutral dividers, no blue hairline. */
+:root[data-mode='light'][data-surface] {
+  --card-border: rgb(30 27 70 / 9%);
+}
+:root[data-mode='light']:not([data-surface='outline']) {
+  --card-fill: #fff;
+  --glass-edge: var(--card-shadow);
 }
 
 /* The chosen accent (Task 228, F-124): the brand colour takes another design-system token; the tints above follow it. */

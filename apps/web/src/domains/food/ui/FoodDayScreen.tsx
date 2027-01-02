@@ -475,6 +475,7 @@ function DayBody(props: FoodDayScreenProps & { heading: RefObject<HTMLHeadingEle
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}
+        {...(confirm ? { body: `${entryName(confirm)} · ${energyText(confirm.energyValue, confirm.energyUnit)}` } : {})}
         confirmLabel={t('action.delete')}
         cancelLabel={t('action.cancel')}
         tone="danger"

@@ -98,9 +98,9 @@ describe('NavBar', () => {
 });
 
 describe('the shell tab bar', () => {
-  it('has the five tabs and no account tab, with the current one selected', async () => {
+  it('has the four tabs and no account tab, with the current one selected', async () => {
     await themed(<TabsLayout />);
-    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
     expect(screen.getByRole('tab', { name: t('nav.journal') })).toBeSelected();
     expect(screen.queryByRole('tab', { name: t('nav.account') })).toBeNull();
   });

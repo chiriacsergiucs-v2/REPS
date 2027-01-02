@@ -314,7 +314,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       {loaded === 'failed' ? <ReadError text={t('error.generic')} onRetry={() => setAttempt((x) => x + 1)} /> : null}
       {rejected ? <p role="alert">{t(rejected === 'consent' ? 'consent.required' : 'import.rejected')}</p> : null}
       {counts ? (
-        <p>
+        <p className="card">
           {t('import.counts', {
             ready: String(counts.ready),
             confirm: String(counts.needs_confirmation),
@@ -327,6 +327,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
         <>
           <ChoiceGroup<RowStatus | 'all'>
             legend={t('import.filter')}
+            appearance="chips"
             value={filter}
             options={[
               { value: 'all', label: t('import.filter.all') },

@@ -7,19 +7,20 @@
 // says why (D-302), an incomplete day says the shares cover only the entries with values. No bar: the text is the
 // breakdown.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatPercent, t, type MessageKey } from '@reps/i18n';
+import { formatDecimal, formatPercent, t, type MessageKey } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import {
   macroBreakdown,
   macroSummary,
   type DayMacros,
   type DayTotals,
+  type FoodGoal,
   type MacroBreakdown,
 } from '@reps/domain-food/model';
 import { macroText } from '@reps/app-core/food';
 import { withoutText } from '@reps/i18n/food-keys';
 import type { FoodContext } from './shared.ts';
-import { readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { drawnFraction, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import './food.css';
 
 /** The breakdown's note under the lines: why no share is shown, or that the shares cover only entries with values. */
@@ -30,9 +31,15 @@ function breakdownNote(breakdown: MacroBreakdown): MessageKey | null {
 }
 
 export function MacroTotals(
-  props: FoodContext & { date: CivilDate; reloadKey: number; totals?: DayTotals },
+  props: FoodContext & {
+    date: CivilDate;
+    reloadKey: number;
+    totals?: DayTotals;
+    /** The own goal of the day (the journal widget): each macro with a target draws its bar. */
+    targets?: Pick<FoodGoal, 'proteinG' | 'fatG' | 'carbohydrateG'>;
+  },
 ): ReactElement | null {
-  const { data, accountId, date, reloadKey, totals } = props;
+  const { data, accountId, date, reloadKey, totals, targets } = props;
   const [day, setDay] = useState<DayMacros | null>(null);
   const [error, setError] = useState<{ readonly kind: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -63,9 +70,25 @@ export function MacroTotals(
       <ul className="food__list food__macros" aria-label={t('food.day.macros.section')}>
         {lines.map((line) => {
           const share = shares.find((s) => s.macro === line.macro);
+          const target =
+            line.macro === 'protein'
+              ? targets?.proteinG
+              : line.macro === 'fat'
+                ? targets?.fatG
+                : targets?.carbohydrateG;
           return (
-            <li key={line.macro} className="food__entry">
+            <li key={line.macro} className={['food__entry', `food__macro--${line.macro}`].join(' ')}>
               <span className="food__entry-text">{macroText(line)}</span>
+              {target ? (
+                <>
+                  <span className="food__meta">{t('food.macro.target', { target: formatDecimal(target) })}</span>
+                  {line.total === null ? null : (
+                    <span className="food__macro-track" aria-hidden="true">
+                      <span style={{ inlineSize: `${drawnFraction(Number(line.total) / Number(target)) * 100}%` }} />
+                    </span>
+                  )}
+                </>
+              ) : null}
               {share ? (
                 <span className="food__meta">
                   {t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}

@@ -27,15 +27,15 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
       initialFocus={cancelRef}
       footer={
         <>
-          <button ref={cancelRef} type="button" className="btn btn--secondary" onClick={props.onCancel}>
-            <span className="btn__label">{props.cancelLabel}</span>
-          </button>
           <button
             type="button"
             className={props.tone === 'danger' ? 'btn btn--danger' : 'btn btn--primary'}
             onClick={props.onConfirm}
           >
             <span className="btn__label">{props.confirmLabel}</span>
+          </button>
+          <button ref={cancelRef} type="button" className="btn btn--secondary" onClick={props.onCancel}>
+            <span className="btn__label">{props.cancelLabel}</span>
           </button>
         </>
       }

@@ -2,7 +2,7 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
-import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
@@ -14,6 +14,7 @@ import {
   StatusTag,
   useFocusWhenLost,
   HeroImage,
+  Icon,
 } from '../../../ui-kit/index.ts';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import type { Decimal } from '@reps/shared/decimal';
@@ -45,7 +46,11 @@ export interface FoodEntryScreenProps extends FoodContext {
   canRepeat?: boolean;
   canReplace: boolean;
   /** The meal picker of the entry (F-103, Task 231), passed only when the feature is enabled. */
-  MealSlot?: ComponentType<FoodContext & { entry: FoodEntry; onEntry(entry: FoodEntry): void }> | undefined;
+  MealSlot?:
+    | ComponentType<
+        FoodContext & { entry: FoodEntry; onEntry(entry: FoodEntry): void; onMealLabel?(label: string | null): void }
+      >
+    | undefined;
   /** The favourite star (Task 259, F-008) and the rating (Task 268, F-104) of a logged catalog food. */
   FavouriteSlot?: ComponentType<FoodContext & { reference: FoodReference; name: string }> | undefined;
   RatingSlot?: ComponentType<FoodContext & { reference: FoodReference }> | undefined;
@@ -53,26 +58,20 @@ export interface FoodEntryScreenProps extends FoodContext {
   ServingsSlot?: ComponentType<FoodContext & { foodId: Uuid }> | undefined;
 }
 
-/** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
-export function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; carbs: Decimal | null }) {
-  const rows: ReadonlyArray<[MessageKey, Decimal | null]> = [
-    ['nutrient.protein', props.protein],
-    ['nutrient.fat', props.fat],
-    ['nutrient.carbs', props.carbs],
-  ];
-  return (
-    <dl className="food__macros">
-      {rows.map(([key, value]) => (
-        <div key={key} className="card">
-          <dt>{t(key)}</dt>
-          <dd>{value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+type Macros = ReadonlyArray<readonly [MessageKey, string]>;
 
-/** CMP-106 FoodEntryDetails. */
+/** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
+const macrosOfEntry = (entry: FoodEntry): Macros => {
+  const text = (value: Decimal | null) =>
+    value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`;
+  return [
+    ['nutrient.protein', text(entry.proteinPerBasis)],
+    ['nutrient.fat', text(entry.fatPerBasis)],
+    ['nutrient.carbs', text(entry.carbohydratePerBasis)],
+  ];
+};
+
+/** CMP-106 FoodEntryDetails: the drawn table, one stored input a row. */
 function FoodEntryDetails({
   entry,
   copiedFrom,
@@ -87,39 +86,37 @@ function FoodEntryDetails({
       ? `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])}`
       : `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])} ${t(BASIS_KEY[entry.basis])}`;
   const portion = portionText(entry);
-  return (
-    <dl className="food__details">
-      <dt>{t('food.detail.labelValue')}</dt>
-      <dd>{label}</dd>
-      {entry.preparationState ? (
-        <>
-          <dt>{t('food.detail.state')}</dt>
-          <dd>{t(PREP_KEY[entry.preparationState])}</dd>
-        </>
-      ) : null}
-      {portion ? (
-        <>
-          <dt>{t('food.detail.portion')}</dt>
-          <dd>{portion}</dd>
-        </>
-      ) : null}
-      <dt>{t('food.form.date')}</dt>
-      <dd>{formatCivilDate(entry.journalDate, 'short')}</dd>
-      <dt>{t('food.detail.savedAt')}</dt>
-      <dd>{instantText(entry.recordedAt, entry.entryZone)}</dd>
-      <dt>{t('food.detail.route')}</dt>
-      <dd>{t(ROUTE_KEY[entry.route])}</dd>
-      {copiedFrom ? (
-        <>
-          <dt>{t('food.detail.copiedFrom')}</dt>
-          <dd>
-            <a className="link" href={ctx.nav.href(ctx.nav.entry(copiedFrom.id))}>
+  const rows: Array<readonly [MessageKey, ReactNode]> = [
+    ...macrosOfEntry(entry),
+    ['food.detail.labelValue', label],
+    ...(entry.preparationState ? [['food.detail.state', t(PREP_KEY[entry.preparationState])] as const] : []),
+    ...(portion ? [['food.detail.portion', portion] as const] : []),
+    ['food.form.date', formatCivilDate(entry.journalDate, 'short')],
+    ['food.detail.savedAt', instantText(entry.recordedAt, entry.entryZone)],
+    ['food.detail.route', t(ROUTE_KEY[entry.route])],
+    ...(copiedFrom
+      ? [
+          [
+            'food.detail.copiedFrom',
+            <a key="source" className="link" href={ctx.nav.href(ctx.nav.entry(copiedFrom.id))}>
               {shortDate(copiedFrom.journalDate, ctx.today)}
-            </a>
-          </dd>
-        </>
-      ) : null}
-    </dl>
+            </a>,
+          ] as const,
+        ]
+      : []),
+  ];
+  return (
+    <section className="card" aria-labelledby="food-entry-details">
+      <h2 id="food-entry-details">{tFoodMarks('food.detail.nutrition')}</h2>
+      <dl className="food__rows">
+        {rows.map(([key, value]) => (
+          <div key={key}>
+            <dt>{t(key)}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -138,6 +135,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   const [repeating, setRepeating] = useState(false);
   const [repeated, setRepeated] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [mealLabel, setMealLabel] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -241,22 +239,38 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
 
   const deleted = entry.deletedAt !== null;
   const named = `${title} · ${energyText(entry.energyValue, entry.energyUnit)}`;
+  const subtitle = [portionText(entry), deleted || !entry.mealSlotId ? null : mealLabel].filter(Boolean).join(' · ');
+  const dayText = t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) });
   return (
-    <div ref={screen} className="screen food">
+    <div ref={screen} className="screen food food--entry">
       {backButton}
       <div className="screen-header">
         <HeroImage art="detalii-intrare" variant="thumb" />
         <div className="screen-header__text">
           <span className="badge">{tFoodMarks('food.detail.overline')}</span>
-          <h1 tabIndex={-1} className="screen__title">
-            {title}
-          </h1>
+          <p className="screen__title">{t('food.day.title')}</p>
         </div>
       </div>
-      <p className="card food__summary-head">
-        <span className="food__energy">{energyText(entry.energyValue, entry.energyUnit)}</span>
-        {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
-      </p>
+      <div className="card food__entry-card">
+        <div className="food__entry-top">
+          <div>
+            <h1 tabIndex={-1} className="food__entry-name">
+              {title}
+            </h1>
+            {subtitle ? <p className="food__meta">{subtitle}</p> : null}
+            {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
+          </div>
+          <span className="food__entry-kcal">{energyText(entry.energyValue, entry.energyUnit)}</span>
+        </div>
+        <ul className="food__tiles">
+          {macrosOfEntry(entry).map(([key, value]) => (
+            <li key={key}>
+              <span className="food__tile-label">{t(key)}</span>
+              <span className="food__tile-value">{value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div role="status">
         {deleted ? (
           <>
@@ -266,12 +280,67 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
                 {t('action.undoDelete')}
               </Button>
               <a className="link" href={nav.href(nav.day(entry.journalDate))}>
-                {t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
+                {dayText}
               </a>
             </div>
           </>
         ) : null}
       </div>
+      <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      {message ? (
+        <p role="alert" className="field__error">
+          {t(message)}
+        </p>
+      ) : null}
+      {deleted ? null : (
+        <>
+          <div className="food__actions food__actions--grid">
+            <a className="btn btn--primary" href={nav.href(nav.edit(entry.id))}>
+              <Icon name="pencil" />
+              <span className="btn__label">{t('action.edit')}</span>
+            </a>
+            {props.canCopy ? (
+              <a className="btn btn--secondary" href={nav.href(nav.add({ copy: entry.id }))}>
+                <Icon name="copy" />
+                <span className="btn__label">{t('food.entry.copy')}</span>
+              </a>
+            ) : null}
+            {props.canRepeat ? (
+              <Button
+                variant="secondary"
+                icon="calendar"
+                onPress={() => {
+                  setRepeated(null);
+                  setRepeating(true);
+                }}
+              >
+                {t('food.repeat.action')}
+              </Button>
+            ) : null}
+            <Button
+              variant="danger"
+              icon="trash"
+              onPress={() => (online ? setConfirm(true) : setMessage('error.offlineWrite'))}
+            >
+              {t('action.delete')}
+            </Button>
+          </div>
+          <div className="food__entry-links">
+            {props.canReplace && entry.route === 'energy_only' ? (
+              <a className="link" href={nav.href(nav.add({ replace: entry.id, date: entry.journalDate }))}>
+                {t('food.detail.replace')}
+              </a>
+            ) : null}
+            <a className="link" href={nav.href(nav.day(entry.journalDate))}>
+              <Icon name="calendar" />
+              {dayText}
+            </a>
+          </div>
+        </>
+      )}
+      {props.ServingsSlot && entry.personalFoodId && !deleted ? (
+        <props.ServingsSlot {...props} foodId={entry.personalFoodId} />
+      ) : null}
       {props.FavouriteSlot && entry.catalogProductId && !deleted ? (
         <props.FavouriteSlot
           key={entry.id}
@@ -280,53 +349,17 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           name={title}
         />
       ) : null}
-      <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      {props.MealSlot && !deleted ? (
+        <props.MealSlot
+          {...props}
+          entry={entry}
+          onEntry={(next) => setLoad({ kind: 'ready', entry: next })}
+          onMealLabel={setMealLabel}
+        />
+      ) : null}
       {props.RatingSlot && entry.catalogProductId && !deleted ? (
         <props.RatingSlot key={entry.id} {...props} reference={{ catalogProductId: entry.catalogProductId }} />
       ) : null}
-      {props.MealSlot && !deleted ? (
-        <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
-      ) : null}
-      <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
-      {props.ServingsSlot && entry.personalFoodId && !deleted ? (
-        <props.ServingsSlot {...props} foodId={entry.personalFoodId} />
-      ) : null}
-      {message ? (
-        <p role="alert" className="field__error">
-          {t(message)}
-        </p>
-      ) : null}
-      {deleted ? null : (
-        <div className="food__actions food__actions--grid">
-          <a className="btn btn--secondary" href={nav.href(nav.edit(entry.id))}>
-            <span className="btn__label">{t('action.edit')}</span>
-          </a>
-          {props.canCopy ? (
-            <a className="btn btn--secondary" href={nav.href(nav.add({ copy: entry.id }))}>
-              <span className="btn__label">{t('food.entry.copy')}</span>
-            </a>
-          ) : null}
-          {props.canRepeat ? (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                setRepeated(null);
-                setRepeating(true);
-              }}
-            >
-              {t('food.repeat.action')}
-            </Button>
-          ) : null}
-          <Button variant="danger" onPress={() => (online ? setConfirm(true) : setMessage('error.offlineWrite'))}>
-            {t('action.delete')}
-          </Button>
-          {props.canReplace && entry.route === 'energy_only' ? (
-            <a className="btn btn--secondary" href={nav.href(nav.add({ replace: entry.id, date: entry.journalDate }))}>
-              <span className="btn__label">{t('food.detail.replace')}</span>
-            </a>
-          ) : null}
-        </div>
-      )}
       <p role="status">
         {repeated === null
           ? null

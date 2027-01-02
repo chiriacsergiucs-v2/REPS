@@ -57,12 +57,17 @@ async function pick(user: UserEvent) {
   await user.click(within(dialog).getByRole('button', { name: 'Ramat cu bara' }));
 }
 
+/** The label sits in the exercise's header, before the set fields. */
+const expectAbove = (label: HTMLElement, form: HTMLElement): void => {
+  expect(label.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+};
+
 describe.each(WIDTHS)('previous set label at %i px', (width) => {
   test.each(['light', 'dark'] as const)('%s: the set and its ro-RO date show above the set fields', async (theme) => {
     read.mockResolvedValue(previous());
     const form = await chooseExercise(width, theme);
     const text = tPreviousSet('strength.previousSet.unnamed', { date: '1 dec.', set: '37,5 kg × 8' });
-    expect(await within(form).findByText(text)).toBeTruthy();
+    expectAbove(await screen.findByText(text), form);
     expect(read).toHaveBeenCalledWith(expect.any(String), null);
     expectHeadingOutline();
   });
@@ -71,7 +76,7 @@ describe.each(WIDTHS)('previous set label at %i px', (width) => {
     read.mockResolvedValue(previous(true));
     const form = await chooseExercise(width);
     const text = tPreviousSet('strength.previousSet.otherRoutine', { date: '1 dec.', set: '37,5 kg × 8' });
-    expect(await within(form).findByText(text)).toBeTruthy();
+    expectAbove(await screen.findByText(text), form);
   });
 
   test.each([
@@ -79,8 +84,8 @@ describe.each(WIDTHS)('previous set label at %i px', (width) => {
     ['a failed read', err({ kind: 'offline' })],
   ])('%s shows nothing, never a zero', async (_name, answer) => {
     read.mockResolvedValue(answer);
-    const form = await chooseExercise(width);
+    await chooseExercise(width);
     await vi.waitFor(() => expect(read).toHaveBeenCalled());
-    expect(within(form).queryByText(/Setul anterior/)).toBeNull();
+    expect(screen.queryByText(/Setul anterior/)).toBeNull();
   });
 });

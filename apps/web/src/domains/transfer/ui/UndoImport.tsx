@@ -51,12 +51,17 @@ export function UndoImport({
   undo,
   batchId,
   sessionIds,
+  item,
 }: {
   ctx: TransferContext;
   undo: TransferUndo;
   batchId: Uuid;
   sessionIds: readonly Uuid[];
+  /** Which import, where a list holds several undo actions. */
+  item?: string;
 }): ReactElement {
+  const named = item === undefined ? undefined : t('a11y.itemAction', { action: t('import.undo.action'), item });
+  const regionName = named ?? t('import.undo.action');
   const [state, setState] = useState<State>({ phase: 'idle' });
 
   // Each phase replaces the focused button: the new result, heading or action takes focus.
@@ -94,7 +99,7 @@ export function UndoImport({
 
   if (state.phase === 'done') {
     return (
-      <section ref={box} className="card import__undo" aria-label={t('import.undo.action')}>
+      <section ref={box} className="card import__undo" aria-label={regionName}>
         {status}
         <ul>
           <li>{t('import.undo.removedCount', { n: String(state.result.removedCount) })}</li>
@@ -106,12 +111,13 @@ export function UndoImport({
 
   if (state.phase === 'idle' || state.phase === 'loading') {
     return (
-      <section ref={box} className="card import__undo" aria-label={t('import.undo.action')}>
+      <section ref={box} className="card import__undo" aria-label={regionName}>
         {status}
         {state.phase === 'idle' && state.failed ? <p role="alert">{t(FAILED_TEXT[state.failed])}</p> : null}
         {state.phase === 'loading' ? <LoadingState rows={2} /> : null}
         <Button
           variant="secondary"
+          {...(named === undefined ? {} : { accessibleName: named })}
           onPress={() => void open()}
           busy={state.phase === 'loading'}
           {...(ctx.online ? {} : { blockedReason: t('import.needsOnline') })}
@@ -124,10 +130,11 @@ export function UndoImport({
 
   const { preview } = state;
   const sending = state.phase === 'sending';
+  const headingId = `import-undo-${batchId}`;
   return (
-    <section ref={box} className="card import__undo" aria-labelledby="import-undo-title">
+    <section ref={box} className="card import__undo" aria-labelledby={headingId}>
       {status}
-      <h2 id="import-undo-title" tabIndex={-1}>
+      <h2 id={headingId} tabIndex={-1}>
         {t('import.undo.title')}
       </h2>
       <p>{t('import.undo.intro')}</p>

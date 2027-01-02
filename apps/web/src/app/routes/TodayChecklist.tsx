@@ -2,7 +2,7 @@
 // skipped, plus items added by hand (Question 123). Online only: an offline press is refused with the shared message.
 // The list is reread after every write, so it shows what the database holds.
 import { useCallback, useRef, useState, type ReactElement } from 'react';
-import { formatCivilDate, t, uniqueNames } from '@reps/i18n';
+import { formatCivilDate, LOCALE, t, uniqueNames } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -35,7 +35,6 @@ import { BackButton } from '../BackButton.tsx';
 import { PATHS } from '../routes.ts';
 import { useServices } from '../services.tsx';
 import { useToday } from '../use-today.ts';
-import './today-checklist.css';
 
 function refusal(error: { kind: string; code?: string }): string {
   const shared = baseCommandMessage(error);
@@ -55,10 +54,13 @@ export function TodayChecklist({ data = foodPlanDays }: { data?: FoodPlanDays })
   return (
     <div className="screen today-checklist">
       <BackButton parent={PATHS.journal} />
-      <div className="card">
-        <HeroImage art="lista-de-azi" variant="banner" />
-        <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
-        <p>{formatCivilDate(date, 'long')}</p>
+      <div className="card today-checklist__head">
+        <div>
+          <p className="today-checklist__date">{formatCivilDate(date, 'long')}</p>
+          <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
+          <p className="today-checklist__subtitle">{tS1('plan.today.subtitle')}</p>
+        </div>
+        <HeroImage art="lista-de-azi" variant="thumb" />
       </div>
       <Day key={account.id + '|' + date} data={data} accountId={account.id} date={date} />
     </div>
@@ -176,8 +178,18 @@ function Day({
     const name = names.get(item.id) ?? item.label;
     const action = (key: 'plan.own.edit' | 'plan.own.delete') =>
       tS1('plan.item.action', { action: tS1(key), item: name });
+    const state = item.state === 'planned' ? tS1('plan.item.todo') : tS1(`plan.item.${item.state}`);
+    const kindName = tS1(`plan.item.${item.kind}`);
+    // A planned line says its kind, name and state, as drawn; a hand-added one is just its name.
+    const line =
+      item.planId === null
+        ? item.label
+        : tS1('plan.item.line', {
+            item: item.label === kindName ? kindName : `${kindName} · ${item.label}`,
+            state: state.toLocaleLowerCase(LOCALE),
+          });
     return (
-      <li key={item.id} className="today-checklist__item">
+      <li key={item.id} className="today-checklist__item" data-state={item.state}>
         {editing?.id === item.id ? (
           <form
             noValidate
@@ -203,39 +215,44 @@ function Day({
               </Button>
             </span>
           </form>
-        ) : (
-          <span className="today-checklist__label">{item.label}</span>
-        )}
-        <span className="today-checklist__status" role="status">
-          {tS1('plan.item.status', {
-            kind: tS1(`plan.item.${item.kind}`),
-            state: tS1(`plan.item.${item.state}`),
-          })}
+        ) : null}
+        <label className="today-checklist__check">
+          <input
+            type="checkbox"
+            checked={item.state === 'done'}
+            aria-label={tS1('plan.item.action', { action: tS1('plan.item.done'), item: name })}
+            onChange={() => void mark(item, 'done')}
+          />
+          {editing?.id === item.id ? null : <span className="today-checklist__label">{line}</span>}
+        </label>
+        <span className="visually-hidden" role="status">
+          {tS1('plan.item.status', { kind: kindName, state: tS1(`plan.item.${item.state}`) })}
         </span>
         <span className="today-checklist__actions">
-          {(['done', 'skipped'] as const).map((state) => (
+          <span className="today-checklist__skip">
             <Button
-              key={state}
-              variant={item.state === state ? 'primary' : 'secondary'}
-              pressed={item.state === state}
-              accessibleName={tS1('plan.item.action', { action: tS1(`plan.item.${state}`), item: name })}
-              onPress={() => void mark(item, state)}
+              variant="text"
+              pressed={item.state === 'skipped'}
+              accessibleName={tS1('plan.item.action', { action: tS1('plan.item.skipped'), item: name })}
+              onPress={() => void mark(item, 'skipped')}
             >
-              {tS1(`plan.item.${state}`)}
+              {tS1('plan.item.skipped')}
             </Button>
-          ))}
+          </span>
           {item.planId === null ? (
             <>
               <Button
-                variant="secondary"
+                variant="text"
                 accessibleName={action('plan.own.edit')}
                 onPress={() => setEditing({ id: item.id, label: item.label, error: null })}
               >
                 {tS1('plan.own.edit')}
               </Button>
-              <Button variant="secondary" accessibleName={action('plan.own.delete')} onPress={() => setDeleting(item)}>
-                {tS1('plan.own.delete')}
-              </Button>
+              <span className="today-checklist__delete">
+                <Button variant="text" accessibleName={action('plan.own.delete')} onPress={() => setDeleting(item)}>
+                  {tS1('plan.own.delete')}
+                </Button>
+              </span>
             </>
           ) : null}
         </span>
@@ -255,13 +272,20 @@ function Day({
       {items && items.length === 0 ? <EmptyState text={tS1('plan.today.empty')} /> : null}
       {planned.length > 0 ? (
         <div className="card">
-          <h2>{tS1('plan.today.list')}</h2>
-          <p className="today-checklist__count">
-            {tS1('plan.today.progress', {
-              done: String(planned.filter((i) => i.state === 'done').length),
-              total: String(planned.length),
-            })}
-          </p>
+          <div className="today-checklist__section">
+            <h2>{tS1('plan.today.list')}</h2>
+            <p className="today-checklist__pill">
+              <span aria-hidden="true">
+                {[planned.filter((i) => i.state === 'done').length, planned.length].join(' / ')}
+              </span>
+              <span className="visually-hidden">
+                {tS1('plan.today.progress', {
+                  done: String(planned.filter((i) => i.state === 'done').length),
+                  total: String(planned.length),
+                })}
+              </span>
+            </p>
+          </div>
           <ul className="today-checklist__list" aria-label={tS1('plan.today.list')}>
             {planned.map(row)}
           </ul>
@@ -269,8 +293,10 @@ function Day({
       ) : null}
       {own.length > 0 ? (
         <div className="card">
-          <h2>{tS1('plan.own.title')}</h2>
-          <p className="today-checklist__count">{tS1('plan.own.count', { count: String(own.length) })}</p>
+          <div className="today-checklist__section">
+            <h2>{tS1('plan.own.title')}</h2>
+            <p className="today-checklist__count">{tS1('plan.own.count', { count: String(own.length) })}</p>
+          </div>
           <ul className="today-checklist__list" aria-label={tS1('plan.own.title')}>
             {own.map(row)}
           </ul>
@@ -303,15 +329,17 @@ function Day({
           value={kind}
           options={PLAN_DAY_KINDS.map((k) => ({ value: k, label: tS1(`plan.item.${k}`) }))}
           onChange={setKind}
+          appearance="chips"
         />
         <TextField
           label={tS1('plan.add.label')}
           value={label}
           maxLength={PLAN_DAY_LABEL_MAX}
           onChange={setLabel}
+          placeholder={tS1('plan.add.placeholder')}
           {...(labelError ? { error: labelError } : {})}
         />
-        <Button variant="secondary" type="submit" busy={adding}>
+        <Button variant="primary" type="submit" busy={adding}>
           {tS1('plan.add.save')}
         </Button>
       </form>

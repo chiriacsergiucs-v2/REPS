@@ -32,7 +32,7 @@ export function PresetDashboard({
     <QuietWidgets value={quiet}>
       <DashboardGrid
         layout={{ ...layout, widgets: layout.widgets.filter((w) => !omit.includes(w.type)) }}
-        views={{ ...CLIENT_HOME_VIEWS, ...extra?.presetViews() }}
+        views={{ ...CLIENT_HOME_VIEWS, ...extra?.presetViews(preset) }}
       />
     </QuietWidgets>
   );

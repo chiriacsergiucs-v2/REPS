@@ -486,11 +486,44 @@ p > .food__energy {
   font-variant-numeric: tabular-nums;
 }
 
+.food__hero-label {
+  color: var(--brand);
+  font-weight: 700;
+}
+
 .food__hero-ring {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.food__hero-percent {
+  position: absolute;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.food__macro-track {
+  display: block;
+  align-self: stretch;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-100);
+}
+.food__macro-track > span {
+  display: block;
+  block-size: 100%;
+  background: var(--brand);
+}
+.food__macro--protein .food__macro-track > span {
+  background: var(--brand);
+}
+.food__macro--carbohydrate .food__macro-track > span {
+  background: var(--fresh, var(--brand));
+}
+.food__macro--fat .food__macro-track > span {
+  background: var(--accent, var(--brand));
 }
 
 .widget .food__macros {

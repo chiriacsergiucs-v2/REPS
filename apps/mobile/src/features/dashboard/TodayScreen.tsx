@@ -10,7 +10,7 @@ import {
   type PlanDayItem,
   type PlanDayKind,
 } from '@reps/domain-food';
-import { formatCivilDate, t, uniqueNames } from '@reps/i18n';
+import { formatCivilDate, LOCALE, t, uniqueNames } from '@reps/i18n';
 import { baseCommandMessage } from '@reps/i18n/command-message';
 import { tS1 } from '@reps/i18n/screens-s1';
 import type { AccountId } from '@reps/shared/ids';
@@ -23,19 +23,22 @@ import {
   ChoiceGroup,
   ConfirmDialog,
   HeroImage,
+  Icon,
+  MIN_TARGET,
   Screen,
   StatusBanner,
+  TextButton,
   TextField,
   useTheme,
 } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
-import { LoadingLine, Row } from '../ui.tsx';
+import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 
 function refusal(error: { kind: string; code?: string }): string {
@@ -160,14 +163,37 @@ function Day({ accountId, online, date }: { accountId: AccountId; online: boolea
   const planned = all.filter((item) => item.planId !== null);
   const own = all.filter((item) => item.planId === null);
 
-  const row = (item: PlanDayItem) => {
+  const row = (item: PlanDayItem, index: number) => {
     const name = names.get(item.id) ?? item.label;
     const action = (key: 'plan.item.done' | 'plan.item.skipped' | 'plan.own.edit' | 'plan.own.delete') =>
       tS1('plan.item.action', { action: tS1(key), item: name });
+    const done = item.state === 'done';
+    const skipped = item.state === 'skipped';
+    const state = item.state === 'planned' ? tS1('plan.item.todo') : tS1(`plan.item.${item.state}`);
+    const kindName = tS1(`plan.item.${item.kind}`);
+    // A planned line says its kind, name and state, as drawn; a hand-added one is just its name.
+    const line =
+      item.planId === null
+        ? item.label
+        : tS1('plan.item.line', {
+            item: item.label === kindName ? kindName : `${kindName} · ${item.label}`,
+            state: state.toLocaleLowerCase(LOCALE),
+          });
     return (
-      <View key={item.id} style={{ gap: theme.spacing.space2 }}>
+      <View
+        key={item.id}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: theme.spacing.space2,
+          borderTopWidth: index === 0 ? 0 : 1,
+          borderTopColor: theme.colors.cardBorder,
+        }}
+      >
         {editing?.id === item.id ? (
-          <>
+          <View style={{ width: '100%', gap: theme.spacing.space2 }}>
             <TextField
               label={tS1('plan.add.label')}
               value={editing.label}
@@ -177,84 +203,168 @@ function Day({ accountId, online, date }: { accountId: AccountId; online: boolea
             />
             <Button label={tS1('plan.own.save')} onPress={() => rename(item)} />
             <Button variant="secondary" label={tS1('plan.own.cancel')} onPress={() => setEditing(null)} />
-          </>
-        ) : (
-          <AppText>{item.label}</AppText>
-        )}
-        <AppText variant="caption" color="muted">
-          {tS1('plan.item.status', {
-            kind: tS1(`plan.item.${item.kind}`),
-            state: tS1(`plan.item.${item.state}`),
-          })}
-        </AppText>
-        <Row>
-          {(['done', 'skipped'] as const).map((state) => (
-            <Button
-              key={state}
-              variant={item.state === state ? 'primary' : 'secondary'}
-              selected={item.state === state}
-              label={tS1(`plan.item.${state}`)}
-              accessibilityLabel={action(`plan.item.${state}`)}
-              onPress={() => void mark(item, state)}
+          </View>
+        ) : null}
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={action('plan.item.done')}
+          accessibilityHint={tS1('plan.item.status', { kind: kindName, state: tS1(`plan.item.${item.state}`) })}
+          accessibilityState={{ checked: done }}
+          onPress={() => void mark(item, 'done')}
+          style={{
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: 160,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.space4,
+            minHeight: MIN_TARGET,
+          }}
+        >
+          <View
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: done ? theme.colors.brand : theme.colors.controlBorder,
+              backgroundColor: done ? theme.colors.brand : theme.colors.surface200,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {done ? <Icon name="check" color={theme.colors.brandInk} /> : null}
+          </View>
+          {editing?.id === item.id ? null : (
+            <Text
+              style={{
+                flexShrink: 1,
+                fontFamily: 'Inter',
+                fontSize: theme.text.body.fontSize,
+                lineHeight: theme.text.body.lineHeight,
+                color: done ? theme.colors.muted : theme.colors.ink,
+                textDecorationLine: done ? 'line-through' : 'none',
+              }}
+            >
+              {line}
+            </Text>
+          )}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={action('plan.item.skipped')}
+          accessibilityState={{ selected: skipped }}
+          onPress={() => void mark(item, 'skipped')}
+          style={{
+            minHeight: MIN_TARGET,
+            minWidth: MIN_TARGET,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: theme.spacing.space2,
+            borderRadius: theme.radius.pill,
+            backgroundColor: skipped ? `${theme.colors.brand}2e` : 'transparent',
+          }}
+        >
+          <AppText weight="600" color={skipped ? 'focus' : 'muted'}>
+            {tS1('plan.item.skipped')}
+          </AppText>
+        </Pressable>
+        {item.planId === null ? (
+          <>
+            <TextButton
+              label={tS1('plan.own.edit')}
+              accessibilityLabel={action('plan.own.edit')}
+              onPress={() => setEditing({ id: item.id, label: item.label, error: null })}
             />
-          ))}
-          {item.planId === null ? (
-            <>
-              <Button
-                variant="secondary"
-                label={tS1('plan.own.edit')}
-                accessibilityLabel={action('plan.own.edit')}
-                onPress={() => setEditing({ id: item.id, label: item.label, error: null })}
-              />
-              <Button
-                variant="danger"
-                label={tS1('plan.own.delete')}
-                accessibilityLabel={action('plan.own.delete')}
-                onPress={() => setDeleting(item)}
-              />
-            </>
-          ) : null}
-        </Row>
+            <TextButton
+              tone="danger"
+              label={tS1('plan.own.delete')}
+              accessibilityLabel={action('plan.own.delete')}
+              onPress={() => setDeleting(item)}
+            />
+          </>
+        ) : null}
       </View>
     );
   };
 
+  const section = {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing.space2,
+  } as const;
+  const pill = {
+    alignSelf: 'flex-start',
+    paddingHorizontal: theme.spacing.space4,
+    paddingVertical: theme.spacing.space1,
+    borderRadius: theme.radius.pill,
+    backgroundColor: `${theme.colors.brand}2e`,
+  } as const;
+  const doneCount = String(planned.filter((i) => i.state === 'done').length);
+
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="lista-de-azi" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {tS1('plan.today.title')}
-      </AppText>
-      <AppText color="muted">{formatCivilDate(date, 'long')}</AppText>
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+          <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+            <View style={pill}>
+              <AppText variant="caption" color="focus" weight="600">
+                {formatCivilDate(date, 'long')}
+              </AppText>
+            </View>
+            <AppText accessibilityRole="header" variant="title">
+              {tS1('plan.today.title')}
+            </AppText>
+            <AppText color="muted">{tS1('plan.today.subtitle')}</AppText>
+          </View>
+          <HeroImage art="lista-de-azi" variant="thumb" />
+        </View>
+      </Card>
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {load.status === 'loading' && items === null ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {items && items.length === 0 ? <AppText color="muted">{tS1('plan.today.empty')}</AppText> : null}
       {planned.length > 0 ? (
         <Card>
-          <AppText accessibilityRole="header">{tS1('plan.today.list')}</AppText>
-          <AppText variant="caption" color="muted">
-            {tS1('plan.today.progress', {
-              done: String(planned.filter((i) => i.state === 'done').length),
-              total: String(planned.length),
-            })}
-          </AppText>
+          <View style={section}>
+            <AppText accessibilityRole="header" size={18}>
+              {tS1('plan.today.list')}
+            </AppText>
+            <View
+              accessible
+              accessibilityLabel={tS1('plan.today.progress', { done: doneCount, total: String(planned.length) })}
+              style={pill}
+            >
+              <AppText color="focus" weight="600">
+                {[doneCount, planned.length].join(' / ')}
+              </AppText>
+            </View>
+          </View>
           {planned.map(row)}
         </Card>
       ) : null}
       {own.length > 0 ? (
         <Card>
-          <AppText accessibilityRole="header">{tS1('plan.own.title')}</AppText>
-          <AppText variant="caption" color="muted">
-            {tS1('plan.own.count', { count: String(own.length) })}
-          </AppText>
+          <View style={section}>
+            <AppText accessibilityRole="header" size={18}>
+              {tS1('plan.own.title')}
+            </AppText>
+            <AppText variant="caption" color="muted">
+              {tS1('plan.own.count', { count: String(own.length) })}
+            </AppText>
+          </View>
           {own.map(row)}
         </Card>
       ) : null}
       <Card>
-        <AppText accessibilityRole="header">{tS1('plan.add.title')}</AppText>
+        <AppText accessibilityRole="header" size={18}>
+          {tS1('plan.add.title')}
+        </AppText>
         <ChoiceGroup
+          layout="chips"
           legend={tS1('plan.add.kind')}
           value={kind}
           options={PLAN_DAY_KINDS.map((k) => ({ value: k, label: tS1(`plan.item.${k}`) }))}
@@ -262,6 +372,7 @@ function Day({ accountId, online, date }: { accountId: AccountId; online: boolea
         />
         <TextField
           label={tS1('plan.add.label')}
+          placeholder={tS1('plan.add.placeholder')}
           value={label}
           maxLength={PLAN_DAY_LABEL_MAX}
           onChangeText={setLabel}

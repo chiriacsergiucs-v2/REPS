@@ -39,7 +39,7 @@ test('the save and finish bar stays on screen while scrolling, and the chart is 
   }
   expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
   const save = page.getByRole('button', { name: 'Salvează setul' });
-  const finish = page.getByRole('button', { name: 'Încheie antrenamentul' });
+  const finish = page.getByRole('button', { name: 'Finalizează' });
   for (const top of [0, 200]) {
     await page.evaluate((y) => window.scrollTo(0, y), top);
     await expect(save).toBeInViewport({ ratio: 1 });

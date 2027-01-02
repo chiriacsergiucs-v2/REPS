@@ -124,10 +124,26 @@ body::before {
   max-width: 100%;
   min-height: calc(var(--target) + var(--space-1));
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: var(--surface-200);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--card-fill, var(--surface-200));
   color: var(--ink);
+}
+:where(input, select, textarea) {
+  font-size: 1rem;
+}
+/* A select as drawn: the pale field with a thin chevron at its end. */
+:where(select:not([multiple], [size])) {
+  appearance: none;
+  padding-inline-end: calc(var(--space-6) * 2);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--muted) 50%);
+  background-position:
+    right 21px center,
+    right 16px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 /* The list a select opens is drawn by the system: opaque colours, not the translucent surface. */
 :where(option, optgroup) {
@@ -187,6 +203,10 @@ body::before {
 
 .icon {
   flex: none;
+}
+/* The drawn dumbbell lies on a diagonal. */
+.icon[data-icon='dumbbell'] {
+  transform: rotate(45deg);
 }
 
 .visually-hidden {

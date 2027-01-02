@@ -86,7 +86,7 @@ test('first screens for the dashboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Salvează setul' }).click();
   await expect(page.getByText('37,5 kg × 8').first()).toBeVisible();
   await capture(page, 'workout-active', 'Workout in progress (SCR-021)');
-  await page.getByRole('button', { name: 'Încheie antrenamentul' }).click();
+  await page.getByRole('button', { name: 'Finalizează' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /^Antrenament din / })).toBeVisible();
   await capture(page, 'workout-session', 'Finished workout (SCR-022)');
 

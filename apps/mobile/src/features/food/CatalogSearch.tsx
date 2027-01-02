@@ -15,7 +15,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, List, ListRow, Chip, useTheme, TextField } from '@reps/ui-native';
+import { AppText, Button, Chip, List, ListRow, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { FEATURE_F_100, FEATURE_F_105 } from '../feature-constants.ts';
@@ -38,9 +38,12 @@ const NO_MARKS = async () => ({ ok: true as const, value: [] });
 export function CatalogSearch({
   onPick,
   marks,
+  showFavourites = false,
 }: {
   onPick: (product: CatalogProduct) => void;
   marks?: CatalogMarks | undefined;
+  /** Lists the favourite products under the card until a search is asked (the search screen). */
+  showFavourites?: boolean;
 }) {
   const theme = useTheme();
   const [limit, setLimit] = useState(10);
@@ -125,52 +128,78 @@ export function CatalogSearch({
       </AppText>
     ) : null;
 
+  const heading = (text: string) => (
+    <AppText accessibilityRole="header" weight="700">
+      {text}
+    </AppText>
+  );
+  const favouriteSection =
+    shownFavourites.length > 0 ? (
+      <>
+        {heading(tFoodMarks('food.favourite.list'))}
+        {results(shownFavourites)}
+        {attribution(shownFavourites)}
+      </>
+    ) : null;
+
   return (
     <>
-      {!onlyFavourites ? (
-        <TextField
-          label={t('food.catalog.search.label')}
-          value={query}
-          onChangeText={setQuery}
-          maxLength={CATALOG_QUERY_MAX_LENGTH}
-          returnKeyType="search"
-          onSubmitEditing={() => {
-            if (load.kind !== 'loading') search();
-          }}
-          {...(problem
-            ? {
-                errorText: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords'),
-              }
-            : {})}
-        />
-      ) : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
-        {marks ? (
-          <Chip
-            text={tFoodMarks('food.favourite.only')}
-            selected={onlyFavourites}
-            onPress={() => {
-              const next = !onlyFavourites;
-              setLimit(10);
-              setOnlyFavourites(next);
-              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
-              if (next) reloadMarks();
+      {/* One card: the field comes first, the filters narrow it. */}
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        {onlyFavourites ? null : (
+          <TextField
+            label={t('food.catalog.search.label')}
+            placeholder={t('food.catalog.search.placeholder')}
+            value={query}
+            onChangeText={setQuery}
+            maxLength={CATALOG_QUERY_MAX_LENGTH}
+            returnKeyType="search"
+            onSubmitEditing={() => {
+              if (load.kind !== 'loading') search();
             }}
+            {...(problem
+              ? {
+                  errorText: t(problem === 'too_short' ? 'food.catalog.search.short' : 'food.catalog.search.manyWords'),
+                }
+              : { hint: t('food.catalog.search.short') })}
           />
-        ) : null}
-        {FEATURE_F_105 ? (
-          <Chip
-            text={t('food.catalog.verifiedOnly')}
-            selected={onlyVerified}
-            onPress={() => {
-              const next = !onlyVerified;
-              setOnlyVerified(next);
-              // A shown or pending answer is asked again with the new filter.
-              if (load.kind !== 'idle') search(next);
-            }}
+        )}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+          {marks ? (
+            <Chip
+              text={tFoodMarks('food.favourite.only')}
+              selected={onlyFavourites}
+              onPress={() => {
+                const next = !onlyFavourites;
+                setLimit(10);
+                setOnlyFavourites(next);
+                // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+                if (next) reloadMarks();
+              }}
+            />
+          ) : null}
+          {FEATURE_F_105 ? (
+            <Chip
+              text={t('food.catalog.verifiedOnly')}
+              selected={onlyVerified}
+              onPress={() => {
+                const next = !onlyVerified;
+                setOnlyVerified(next);
+                // A shown or pending answer is asked again with the new filter.
+                if (load.kind !== 'idle') search(next);
+              }}
+            />
+          ) : null}
+        </View>
+        {onlyFavourites ? null : (
+          <Button
+            icon="search"
+            label={t('food.catalog.search.submit')}
+            disabled={load.kind === 'loading'}
+            onPress={() => search()}
           />
-        ) : null}
-      </View>
+        )}
+      </Surface>
       {marks && marked.status === 'error' ? <RetryBlock error={marked.error} onRetry={reloadMarks} /> : null}
       {onlyFavourites ? (
         <>
@@ -178,22 +207,17 @@ export function CatalogSearch({
           {marked.status === 'ready' && shownFavourites.length === 0 ? (
             <AppText color="muted">{tFoodMarks('food.favourite.none')}</AppText>
           ) : null}
-          {results(shownFavourites)}
-          {attribution(shownFavourites)}
+          {favouriteSection}
         </>
       ) : (
         <>
-          <Button
-            icon="search"
-            label={t('food.catalog.search.submit')}
-            disabled={load.kind === 'loading'}
-            onPress={() => search()}
-          />
+          {showFavourites && load.kind === 'idle' ? favouriteSection : null}
           {load.kind === 'loading' ? <LoadingLine /> : null}
           {load.kind === 'error' ? <RetryBlock error={load.error} onRetry={() => search()} /> : null}
           {load.kind === 'ready' && load.products.length === 0 ? (
             <AppText color="muted">{t('food.catalog.search.none')}</AppText>
           ) : null}
+          {load.kind === 'ready' && load.products.length > 0 ? heading(t('food.catalog.search.results')) : null}
           {load.kind === 'ready' ? results(load.products) : null}
           {load.kind === 'ready' && load.products.length === CATALOG_PAGE ? (
             <AppText color="muted">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</AppText>

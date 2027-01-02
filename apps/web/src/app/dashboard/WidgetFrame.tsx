@@ -10,18 +10,20 @@ import { WidgetName } from '../../ui-kit/index.ts';
 
 export function WidgetFrame({
   title,
+  type,
   size,
   toolbar = null,
   children,
 }: {
   title: string;
+  type?: string;
   size: WidgetSize;
   toolbar?: ReactNode;
   children: ReactNode;
 }): ReactElement {
   const id = useId();
   return (
-    <section className={'widget widget--' + size} aria-labelledby={id}>
+    <section className={'widget widget--' + size} data-widget={type} aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {toolbar}
       <WidgetName value={title}>

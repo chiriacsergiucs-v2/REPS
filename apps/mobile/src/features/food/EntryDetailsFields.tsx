@@ -48,6 +48,7 @@ export function EntryDetailsFields(props: {
     <>
       {slots ? (
         <ChoiceGroup
+          layout="chips"
           legend={tSlot('food.meals.slot')}
           value={value.mealSlotId ?? NONE}
           disabled={disabled}

@@ -118,7 +118,7 @@ export function GoalForm({
         void submit();
       }}
     >
-      <div className="food__row">
+      <div className="b6-grid2">
         <NumberField
           id="goal-energy"
           label={t('food.goals.energy')}
@@ -134,27 +134,29 @@ export function GoalForm({
           {...errorOf('unit')}
         />
       </div>
-      <NumberField
-        id="goal-protein"
-        label={t('food.goals.protein')}
-        value={draft.proteinG}
-        onChange={(proteinG) => update({ proteinG })}
-        {...errorOf('proteinG')}
-      />
-      <NumberField
-        id="goal-carbs"
-        label={t('food.goals.carbs')}
-        value={draft.carbohydrateG}
-        onChange={(carbohydrateG) => update({ carbohydrateG })}
-        {...errorOf('carbohydrateG')}
-      />
-      <NumberField
-        id="goal-fat"
-        label={t('food.goals.fat')}
-        value={draft.fatG}
-        onChange={(fatG) => update({ fatG })}
-        {...errorOf('fatG')}
-      />
+      <div className="b6-grid3">
+        <NumberField
+          id="goal-protein"
+          label={t('food.goals.protein')}
+          value={draft.proteinG}
+          onChange={(proteinG) => update({ proteinG })}
+          {...errorOf('proteinG')}
+        />
+        <NumberField
+          id="goal-carbs"
+          label={t('food.goals.carbs')}
+          value={draft.carbohydrateG}
+          onChange={(carbohydrateG) => update({ carbohydrateG })}
+          {...errorOf('carbohydrateG')}
+        />
+        <NumberField
+          id="goal-fat"
+          label={t('food.goals.fat')}
+          value={draft.fatG}
+          onChange={(fatG) => update({ fatG })}
+          {...errorOf('fatG')}
+        />
+      </div>
       <TextField
         label={t('food.goals.from')}
         type="date"

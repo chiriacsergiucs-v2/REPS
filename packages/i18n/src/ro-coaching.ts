@@ -4,6 +4,8 @@
 // `inv.expired`, `pending.valid` and `pending.expired`: OPEN-305 answered (7 days, D-462, WP-053).
 export const roCoaching = {
   'conn.title': 'Conexiuni',
+  'conn.badge': 'Comunitate și antrenament',
+  'conn.intro': 'Colaborează cu antrenori și urmărește progresul clienților tăi.',
   'conn.myTrainers': 'Antrenorii mei',
   'conn.asTrainer': 'Ca antrenor',
   'conn.fromTrainer': 'Primite de la antrenor',

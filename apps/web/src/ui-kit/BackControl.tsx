@@ -9,7 +9,7 @@ export function BackControl({ label, onPress }: { label: string; onPress(): void
   const slot = useContext(BackSlotContext);
   const button = (
     <button type="button" className="btn btn--text back" onClick={onPress}>
-      <Icon name="chevron-left" />
+      <Icon name="arrow-left" />
       <span className="btn__label">{label}</span>
     </button>
   );

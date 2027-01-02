@@ -82,21 +82,18 @@ describe.each(WIDTHS)('sign-in at %i px', (width) => {
 
 describe.each(WIDTHS)('Conexiuni at %i px', (width) => {
   const card = async (title: string) =>
-    (await screen.findByRole('heading', { level: 2, name: title })).closest('.card') as HTMLElement;
+    (await screen.findByRole('heading', { level: 2, name: title })).closest('section') as HTMLElement;
 
-  test('what a trainer sent sits with the client rows, and what the trainer wrote with the trainer rows', async () => {
+  test('the links to what was sent and received sit under the trainers, as drawn', async () => {
     const consent = fakeConsent();
     consent.connections.push(
       connection(CLIENT.id),
       connection(ALEX.id, { myPosition: 'trainer', trainerId: CLIENT.id, clientLabel: 'Ana' }),
     );
     renderApp({ route: '/conexiuni', width, account: CLIENT, data: { consent } });
-    const received = await card(t('conn.fromTrainer'));
-    expect(within(received).getByRole('link', { name: tS4('assigned.link') })).toBeTruthy();
-    expect(within(received).queryByRole('link', { name: tS4('plans.link') })).toBeNull();
-    const asTrainer = await card(t('conn.asTrainer'));
-    expect(within(asTrainer).getByRole('link', { name: tS4('plans.link') })).toBeTruthy();
-    expect(within(asTrainer).queryByRole('link', { name: tS4('assigned.link') })).toBeNull();
+    const trainers = await card(t('conn.myTrainers'));
+    expect(within(trainers).getByRole('link', { name: tS4('assigned.link') })).toBeTruthy();
+    expect(within(trainers).getByRole('link', { name: tS4('plans.link') })).toBeTruthy();
     expect(screen.getByRole('link', { name: t('conn.invite') }).className).toContain('btn--primary');
   });
 

@@ -44,54 +44,67 @@ export function SetFields(props: {
       />
     );
     return (
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.space2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.space1 }}>
         {button(-1, 'less')}
         <View style={{ flex: 1 }}>{input}</View>
         {button(1, 'more')}
       </View>
     );
   };
+  const unit = (
+    <ChoiceGroup
+      legend={t('set.unit')}
+      value={values.unit}
+      options={unitOptions}
+      onChange={(unit) => onChange({ ...values, unit })}
+      {...(steppers ? { layout: 'segmented' as const } : {})}
+      {...problemText(problems, 'loadUnit')}
+    />
+  );
+  const load = stepped(
+    'load',
+    2.5,
+    <TextField
+      label={t('set.load')}
+      value={values.load}
+      keyboardType="decimal-pad"
+      {...(hint ? { hint } : {})}
+      returnKeyType="next"
+      onSubmitEditing={() => reps.current?.focus()}
+      onChangeText={(load) => onChange({ ...values, load })}
+      {...problemText(problems, 'loadValue')}
+    />,
+  );
+  const repsField = stepped(
+    'reps',
+    1,
+    <TextField
+      ref={reps}
+      returnKeyType="done"
+      onSubmitEditing={onSubmit}
+      label={t('set.reps')}
+      value={values.reps}
+      keyboardType="number-pad"
+      onChangeText={(reps) => onChange({ ...values, reps })}
+      {...problemText(problems, 'reps')}
+    />,
+  );
+  if (!steppers)
+    return (
+      <>
+        {load}
+        {unit}
+        {repsField}
+      </>
+    );
+  // The logger: two compact steppers side by side, the unit below (ADR-062).
   return (
     <>
-      {stepped(
-        'load',
-        2.5,
-        <>
-          <TextField
-            label={t('set.load')}
-            value={values.load}
-            keyboardType="decimal-pad"
-            {...(hint ? { hint } : {})}
-            returnKeyType="next"
-            onSubmitEditing={() => reps.current?.focus()}
-            onChangeText={(load) => onChange({ ...values, load })}
-            {...problemText(problems, 'loadValue')}
-          />
-        </>,
-      )}
-      <ChoiceGroup
-        legend={t('set.unit')}
-        value={values.unit}
-        options={unitOptions}
-        onChange={(unit) => onChange({ ...values, unit })}
-        {...problemText(problems, 'loadUnit')}
-      />
-      {stepped(
-        'reps',
-        1,
-        <>
-          <TextField
-            ref={reps}
-            returnKeyType="done"
-            onSubmitEditing={onSubmit}
-            label={t('set.reps')}
-            value={values.reps}
-            keyboardType="number-pad"
-            onChangeText={(reps) => onChange({ ...values, reps })}
-            {...problemText(problems, 'reps')}
-          />
-        </>,
-      )}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space2 }}>
+        <View style={{ flex: 1 }}>{load}</View>
+        <View style={{ flex: 1 }}>{repsField}</View>
+      </View>
+      {unit}
     </>
   );
 }

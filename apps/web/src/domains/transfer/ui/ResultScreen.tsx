@@ -51,19 +51,21 @@ export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: Trans
 
   return (
     <WizardPage step={5} heading={t('import.doneTitle')}>
-      <p role="status">
-        {t('import.doneSummary', {
-          sets: String(result.importedCount),
-          sessions: String(result.sessionIds.length),
-        })}
-      </p>
-      <ul className="import__summary">
-        <li>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</li>
-        <li>{t('import.dupSkipped', { n: String(result.duplicateCount) })}</li>
-        {result.unresolvedLabels.length > 0 ? (
-          <li>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</li>
-        ) : null}
-      </ul>
+      <div className="card">
+        <p role="status">
+          {t('import.doneSummary', {
+            sets: String(result.importedCount),
+            sessions: String(result.sessionIds.length),
+          })}
+        </p>
+        <ul className="import__summary">
+          <li>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</li>
+          <li>{t('import.dupSkipped', { n: String(result.duplicateCount) })}</li>
+          {result.unresolvedLabels.length > 0 ? (
+            <li>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</li>
+          ) : null}
+        </ul>
+      </div>
       {undo ? <UndoImport ctx={ctx} undo={undo} batchId={result.batchId} sessionIds={result.sessionIds} /> : null}
       <a className="btn btn--primary" href={ctx.nav.href(ctx.nav.workouts)}>
         <span className="btn__label">{t('import.seeWorkouts')}</span>

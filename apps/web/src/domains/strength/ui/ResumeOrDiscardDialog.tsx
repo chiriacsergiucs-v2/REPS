@@ -20,6 +20,9 @@ export function ResumeOrDiscardDialog(props: {
       media={<HeroImage art="antrenament-in-desfasurare" variant="thumb" />}
       footer={
         <>
+          <Button variant="primary" onPress={onContinue}>
+            {t('journal.resumeWorkout')}
+          </Button>
           <Button
             variant="danger"
             onPress={onDiscard}
@@ -27,13 +30,10 @@ export function ResumeOrDiscardDialog(props: {
           >
             {t('active.discard')}
           </Button>
-          <Button variant="primary" onPress={onContinue}>
-            {t('journal.resumeWorkout')}
-          </Button>
         </>
       }
     >
-      <p>{t('resume.body')}</p>
+      <p className="b10-resume">{t('resume.body')}</p>
     </Dialog>
   );
 }

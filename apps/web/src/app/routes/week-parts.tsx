@@ -5,7 +5,15 @@ import { formatCivilDate, LOCALE, pluralText, t } from '@reps/i18n';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { formatDayTotals, type WeekTotals } from '@reps/domain-food';
 import type { WeekSummary } from '@reps/domain-strength';
-import { EmptyState, LoadingState, readFailureText, type Load, ReadError } from '../../ui-kit/index.ts';
+import {
+  EmptyState,
+  Icon,
+  type IconName,
+  LoadingState,
+  readFailureText,
+  type Load,
+  ReadError,
+} from '../../ui-kit/index.ts';
 
 /** The week's lines as the day formatter reads them: one line per unit, kcal first, each total rounded once. */
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
@@ -31,11 +39,27 @@ export const strengthLineTexts = (week: WeekSummary): [string, string, string] =
   pluralText(t('weekly.strength.reps', { count: count(week.repCount) }), week.repCount),
 ];
 
-function Section({ heading, children }: { heading: string; children: ReactNode }): ReactElement {
+function Section({
+  heading,
+  icon,
+  badge,
+  children,
+}: {
+  heading: string;
+  icon: IconName;
+  badge?: string;
+  children: ReactNode;
+}): ReactElement {
   const id = useId();
   return (
     <section className="card weekly__section" aria-labelledby={id}>
-      <h2 id={id}>{heading}</h2>
+      <div className="weekly__header">
+        <span className="weekly__icon">
+          <Icon name={icon} />
+        </span>
+        <h2 id={id}>{heading}</h2>
+        {badge ? <span className="weekly__pill">{badge}</span> : null}
+      </div>
       {children}
     </section>
   );
@@ -55,14 +79,14 @@ export function FoodPart({
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <Section heading={heading}>
+      <Section heading={heading} icon="utensils">
         <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} {...(onRetry ? { onRetry } : {})} />
       </Section>
     );
   }
   const lines = weekLines(state.value);
   return (
-    <Section heading={heading}>
+    <Section heading={heading} icon="utensils" badge={t('weekly.food.days')}>
       {lines.length === 0 ? (
         <EmptyState text={t('weekly.food.empty')} />
       ) : (
@@ -91,18 +115,18 @@ export function StrengthPart({
   if (state.status === 'loading') return <LoadingState rows={1} />;
   if (state.status === 'error') {
     return (
-      <Section heading={heading}>
+      <Section heading={heading} icon="dumbbell">
         <ReadError text={readFailureText(state.error, t('weekly.loadFailed'))} {...(onRetry ? { onRetry } : {})} />
       </Section>
     );
   }
   const week = state.value;
   return (
-    <Section heading={heading}>
+    <Section heading={heading} icon="dumbbell" badge={t('weekly.strength.done')}>
       {week === null || week.sessionCount === 0 ? (
         <EmptyState text={t('weekly.strength.empty')} />
       ) : (
-        <ul>
+        <ul className="weekly__totals--inline">
           {strengthLineTexts(week).map((line) => (
             <li key={line}>{line}</li>
           ))}

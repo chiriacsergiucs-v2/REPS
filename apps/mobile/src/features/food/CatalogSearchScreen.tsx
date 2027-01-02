@@ -56,14 +56,13 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
         ) : null}
       </Card>
       <View style={{ display: source === 'search' ? 'flex' : 'none' }}>
-        <Card>
-          <CatalogSearch
-            onPick={setProduct}
-            marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
-          />
-        </Card>
+        <CatalogSearch
+          onPick={setProduct}
+          showFavourites
+          marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
+        />
       </View>
-      {source === 'recent' ? <RecentEntries today={today} date={day} meal={mealSlotId} /> : null}
+      {source === 'recent' ? <RecentEntries date={day} meal={mealSlotId} /> : null}
       {source === 'personal' && accountId ? (
         <Card>
           <PersonalPicker accountId={accountId} day={day} mealSlotId={mealSlotId} />
@@ -71,11 +70,14 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
       ) : null}
       <List>
         <ListRow
+          icon="pencil"
           title={t('food.scan.fallback.enterLabel')}
           onPress={() => foodRoutes.enterLabel(day, mealSlotId ?? undefined)}
         />
         {!mealSlotId ? <ListRow title={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(day)} /> : null}
-        {FEATURE_F_101 ? <ListRow title={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} /> : null}
+        {FEATURE_F_101 ? (
+          <ListRow icon="scale" title={tFoodMarks('food.compare.title')} onPress={foodRoutes.compare} />
+        ) : null}
       </List>
     </Screen>
   );

@@ -10,11 +10,13 @@ export function ProgressHub(): ReactElement {
     document.title = `${t('progressHub.title')} · ${t('shell.wordmark')}`;
   }, []);
   return (
-    <div className="screen">
-      <HeroImage art="progres" variant="banner" />
-      <h1 tabIndex={-1} className="screen__title">
-        {t('progressHub.title')}
-      </h1>
+    <div className="screen progres">
+      <div className="progres__head">
+        <HeroImage art="progres" variant="banner" />
+        <h1 tabIndex={-1} className="screen__title">
+          {t('progressHub.title')}
+        </h1>
+      </div>
       <PresetDashboard preset="progress" />
     </div>
   );

@@ -10,7 +10,13 @@ export type { IconName };
  */
 export function Icon({ name, color, size = 20 }: { name: IconName; color: string; size?: 20 | 24 }) {
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      // The drawn dumbbell lies on a diagonal.
+      {...(name === 'dumbbell' ? { style: { transform: [{ rotate: '45deg' }] } } : {})}
+    >
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         <Path d={ICON_PATHS[name]} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>

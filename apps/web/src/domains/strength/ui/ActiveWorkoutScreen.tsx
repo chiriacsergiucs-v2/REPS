@@ -57,6 +57,8 @@ import { RestTimerCountdown } from './RestTimerCountdown.tsx';
 import { prepareRestEndSound } from './useRestEndSignal.ts';
 import type { EffortParts } from './effort.tsx';
 import type { FinishStatusParts } from './finish-status.tsx';
+import type { RoutineKeepParts } from './routine-keep.tsx';
+import type { KeepOffer } from '@reps/app-core/routine-keep';
 import type { CatalogProps } from './catalog.tsx';
 import type { PlaceParts } from './places.tsx';
 import type { PreviousSetParts } from './previous-set.tsx';
@@ -168,6 +170,7 @@ export function ActiveWorkoutScreen({
   warmup,
   effort,
   finishStatus,
+  routineKeep,
   previousSet,
   places,
   Catalog,
@@ -181,6 +184,8 @@ export function ActiveWorkoutScreen({
   effort?: EffortParts | undefined;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** F-058 question about the routine (Task 340), passed only by a build that enables it (T-201). */
+  routineKeep?: RoutineKeepParts | undefined;
   /** F-057 label (Task 201), passed only by a build that enables it (T-201). */
   previousSet?: PreviousSetParts | undefined;
   /** F-052 place choice of the picker (Task 294), passed only by a build that enables it (T-201). */
@@ -209,6 +214,17 @@ export function ActiveWorkoutScreen({
   // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
   const [finishState, setFinishState] = useState<'offline' | 'draft_kept' | null>(null);
   const [busy, setBusy] = useState(false);
+  // The server has the finished workout and the screen stays only for the question about the routine.
+  const [confirmed, setConfirmed] = useState(false);
+  // The person may leave while the routine is read for that question: then nothing moves the screen they are on.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [keep, setKeep] = useState<{ offer: KeepOffer; leave: (note?: string) => void } | null>(null);
   const [dialog, setDialog] = useState<
     | { kind: 'picker' }
     | { kind: 'plates' }
@@ -419,17 +435,27 @@ export function ActiveWorkoutScreen({
       return nav.go(nav.workouts, { replace: true });
     }
     const outcome = await data.finishDraft(found.value, { now: now(), online: ctx.online });
+    if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
+      const leave = (note?: string) => {
+        const text =
+          outcome.kind === 'finished'
+            ? (finishStatus?.confirmedText() ?? t('active.finished'))
+            : t('active.alreadySaved');
+        const tone = note || outcome.kind === 'finished' ? 'ok' : 'info';
+        toast.show({ text: note ?? text, tone }, { afterNavigation: mounted.current });
+        if (mounted.current) nav.go(nav.session(outcome.sessionId), { replace: true });
+      };
+      if (routineKeep && found.value.routine) {
+        setConfirmed(true);
+        // The draft is gone from the device: no rest countdown and no "unconfirmed" state stay behind the dialog.
+        setDraft({ ...found.value, status: 'in_progress', finishOperationId: null, restTimerRun: null });
+        const offer = await routineKeep.offer(found.value, outcome.sessionId);
+        if (offer && mounted.current) return setKeep({ offer, leave });
+      }
+      return leave();
+    }
     setBusy(false);
     switch (outcome.kind) {
-      case 'finished':
-        toast.show(
-          { text: finishStatus?.confirmedText() ?? t('active.finished'), tone: 'ok' },
-          { afterNavigation: true },
-        );
-        return nav.go(nav.session(outcome.sessionId), { replace: true });
-      case 'already_confirmed':
-        toast.show({ text: t('active.alreadySaved'), tone: 'info' }, { afterNavigation: true });
-        return nav.go(nav.session(outcome.sessionId), { replace: true });
       case 'superseded':
         return nav.go(nav.workouts, { replace: true });
       case 'offline':
@@ -448,6 +474,11 @@ export function ActiveWorkoutScreen({
       case 'storage_unavailable':
         return setFinishProblem(t('active.finishFailed'));
     }
+  };
+
+  const closeKeep = (next: () => void) => {
+    afterDialogClosed(next);
+    setKeep(null);
   };
 
   const discard = async () => {
@@ -753,7 +784,9 @@ export function ActiveWorkoutScreen({
       {finishState === 'draft_kept' ? <StatusTag tone="error" text={t('active.stateDraftKept')} /> : null}
       {finishStatus ? (
         // Not yet confirmed while a finish is in flight or after any answer that leaves the draft here (D-317).
-        <finishStatus.Status state={busy || frozen || finishState !== null ? 'pending' : null} />
+        <finishStatus.Status
+          state={confirmed ? 'confirmed' : busy || frozen || finishState !== null ? 'pending' : null}
+        />
       ) : null}
       <p role="status">{frozen ? t('active.unconfirmedReadOnly') : null}</p>
       {settingsError}
@@ -908,6 +941,14 @@ export function ActiveWorkoutScreen({
           />
           <Problem text={dialog.failed ? message : null} />
         </Dialog>
+      ) : null}
+      {routineKeep && keep ? (
+        <routineKeep.Dialog
+          offer={keep.offer}
+          accountId={accountId}
+          onLeave={(note) => closeKeep(() => keep.leave(note))}
+          onSessionEnded={() => closeKeep(ctx.sessionEnded)}
+        />
       ) : null}
       <ConfirmDialog
         open={dialog?.kind === 'discard'}

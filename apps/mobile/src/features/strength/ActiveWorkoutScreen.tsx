@@ -7,8 +7,7 @@
 // right after a relaunch too (`restCountdown`, the web's function).
 import { formatDecimal } from '@reps/i18n';
 import { repsRange } from '@reps/app-core/strength';
-import { pluralText } from '@reps/i18n';
-import { tPlaces } from '@reps/i18n/places';
+import { keepOffer, type KeepOffer } from '@reps/app-core/routine-keep';
 import { t } from '@reps/i18n';
 import { tAuditW3 } from '@reps/i18n/audit-w3';
 import { tRunD } from '@reps/i18n/run-d';
@@ -17,9 +16,7 @@ import {
   deleteSet,
   editSet,
   exercisePlan,
-  findSameName,
   restoreSet,
-  searchExerciseList,
   setEffort,
   strengthData,
   validateDuration,
@@ -33,8 +30,6 @@ import {
   type SetProblem,
   type WorkoutDraft,
   type PreviousSetValues,
-  backendEquipmentTags,
-  filterByEquipment,
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
@@ -44,7 +39,6 @@ import {
   BottomSheet,
   Button,
   Checkbox,
-  List,
   ListRow,
   MenuButton,
   Screen,
@@ -60,107 +54,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
-import { FEATURE_F_007, FEATURE_F_050, FEATURE_F_052, FEATURE_F_057 } from '../feature-constants.ts';
+import { FEATURE_F_050, FEATURE_F_057, FEATURE_F_058 } from '../feature-constants.ts';
 import { confirmDiscard as askDiscard } from '../confirm-discard.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { readChosenPlace } from '../../platform/places.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
-import { ExerciseCatalog } from './ExerciseCatalog.tsx';
+import { ExercisePicker } from './ExercisePicker.tsx';
 import { queueDraftWrite } from './draft-writes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { MenuSpace, SetHeader, SetLine } from './SetTable.tsx';
 import { PreviousSetLabel, PreviousSetsRead } from './PreviousSetLabel.tsx';
 import { Elapsed } from './Elapsed.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
+import { RoutineKeepSheet } from './RoutineKeepSheet.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, effortText, setSummary, shortDate } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
-
-/** C-ST-02 over the typed name: the exercises of the person, a search and the way to create one (online only). */
-function ExercisePicker(props: {
-  exercises: Exercise[];
-  online: boolean;
-  onPick: (exercise: Exercise) => void;
-  onCreated: (exercise: Exercise, warning?: string) => void;
-  onClose: () => void;
-}) {
-  const theme = useTheme();
-  const { exercises, online, onPick, onCreated, onClose } = props;
-  const { accountId } = useJournalContext();
-  const [query, setQuery] = useState('');
-  const [message, setMessage] = useState<string | null>(null);
-  const [creating, once] = useSingleFlight();
-  const typed = query.trim();
-  // F-052: the chosen place hides the exercises that need other equipment, as the web picker does.
-  const [placeTags, setPlaceTags] = useState<ReadonlyArray<string> | null>(null);
-  useEffect(() => {
-    if (!FEATURE_F_052 || accountId === null) return;
-    let live = true;
-    void readChosenPlace(accountId).then(async (id) => {
-      if (id === null) return;
-      const found = await backendEquipmentTags.locations();
-      const place = found.ok ? found.value.find((p) => p.id === id) : undefined;
-      if (live && place) setPlaceTags(place.equipmentTags);
-    });
-    return () => {
-      live = false;
-    };
-  }, [accountId]);
-  const found = searchExerciseList(typed, exercises);
-  const matches = placeTags === null ? found : filterByEquipment(found, placeTags);
-  const hidden = found.length - matches.length;
-  const exact = findSameName(typed, exercises);
-
-  const create = async () => {
-    if (accountId === null) return;
-    if (!online) return setMessage(t('picker.offlineCreate'));
-    const done = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), typed, (operationId) =>
-      strengthData.createExercise(typed, { operationId, accountId }),
-    );
-    if (!done.ok) return setMessage(commandText(done.error));
-    onCreated(done.value.exercise);
-  };
-
-  return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
-      {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
-      {typed !== '' && found.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
-      {hidden > 0 ? (
-        <AppText variant="caption" color="muted">
-          {pluralText(tPlaces('strength.location.hidden', { n: String(hidden) }), hidden)}
-        </AppText>
-      ) : null}
-      <List>
-        {matches.map((exercise) => (
-          <ListRow key={exercise.id} title={exercise.name} onPress={() => onPick(exercise)} />
-        ))}
-      </List>
-      {typed !== '' && !exact ? (
-        <Button
-          variant="secondary"
-          label={t('picker.create', { name: typed })}
-          disabled={creating}
-          onPress={() => once(create)}
-        />
-      ) : null}
-      {message ? <StatusBanner tone="error" message={message} /> : null}
-      {FEATURE_F_007 && accountId !== null ? (
-        <ExerciseCatalog
-          accountId={accountId}
-          query={query}
-          online={online}
-          exercises={exercises}
-          onCreated={onCreated}
-        />
-      ) : null}
-      <Button variant="secondary" label={t('action.close')} onPress={onClose} />
-    </View>
-  );
-}
 
 /** F-048: the rest timer setting of one exercise (C-ST-15): on or off and the duration in minutes and seconds. */
 function RestTimerPanel(props: {
@@ -265,6 +176,15 @@ export function ActiveWorkoutScreen() {
   // What a finish answered: shown under the header, next to the button that was pressed.
   const [finishProblem, setFinishProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [keep, setKeep] = useState<KeepOffer | null>(null);
+  // The person may leave while the routine is read for that question: then nothing moves the screen they are on.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [panel, setPanel] = useState<Panel>(null);
   const [typed, setTyped] = useState(false); // the open panel holds input that is not saved
   const renamedNames = useRef(new Map<Uuid, string>()); // renames the draft may not have yet
@@ -501,11 +421,23 @@ export function ActiveWorkoutScreen() {
     setBusy(true);
     setFinishProblem(null);
     // Queued behind the writes already started, and holding back later ones until the draft has its answer.
+    let sent: WorkoutDraft | null = null;
     const outcome = await queueDraftWrite(async () => {
       const found = await strengthData.loadDraft(accountId);
       if (!found.ok) return { kind: 'storage_unavailable' as const };
+      sent = found.value;
       return found.value ? strengthData.finishDraft(found.value, { now: now(), online }) : null;
     });
+    // Assigned inside the callback, which the compiler does not follow.
+    const finished = sent as WorkoutDraft | null;
+    if (FEATURE_F_058 && finished?.routine && (outcome?.kind === 'finished' || outcome?.kind === 'already_confirmed')) {
+      // The server has the workout: nothing is written to the draft and leaving asks nothing from here on.
+      left.current = true;
+      setDraft({ ...finished, status: 'in_progress', finishOperationId: null, restTimerRun: null });
+      const offer = await keepOffer(finished, outcome.sessionId);
+      if (!mounted.current) return void cancelRestEndNotification();
+      return offer ? setKeep(offer) : leaveEnded();
+    }
     // No draft: it was finished or discarded elsewhere.
     const effect = outcome ? finishEffect(outcome) : { next: 'done' as const };
     if (effect.next === 'done') return leaveEnded();
@@ -856,6 +788,20 @@ export function ActiveWorkoutScreen() {
         </View>
       ) : null}
 
+      {keep ? (
+        <RoutineKeepSheet
+          offer={keep}
+          accountId={accountId}
+          onLeave={() => {
+            setKeep(null);
+            leaveEnded();
+          }}
+          onSessionEnded={() => {
+            setKeep(null);
+            strengthRoutes.signIn();
+          }}
+        />
+      ) : null}
       {!readOnly && panel ? (
         <BottomSheet open title={panelTitle(panel)} onClose={closeSheet} closeOnBackdrop={!typed}>
           {panel?.kind === 'edit' ? (

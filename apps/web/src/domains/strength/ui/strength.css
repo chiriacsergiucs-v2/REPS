@@ -232,6 +232,7 @@ section.strength__superset {
   line-height: var(--text-heading-line);
 }
 .strength__timer .btn {
+  width: 100%;
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
@@ -240,6 +241,19 @@ section.strength__superset {
 }
 .strength__timer > .btn--primary {
   flex: 1 1 100%;
+}
+
+/* The reminder and rest-timer dialogs' actions as drawn: one per row, full width. */
+.strength__dialog-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+.strength__dialog-actions > .btn-wrap {
+  display: flex;
+  min-height: var(--target);
+}
+.strength__dialog-actions .btn {
+  width: 100%;
 }
 
 /* The workout's actions stay above the bottom navigation; without any, the bar takes no room. */

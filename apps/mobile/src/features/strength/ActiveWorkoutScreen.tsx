@@ -214,21 +214,20 @@ function RestTimerPanel(props: {
   return (
     <View style={{ gap: theme.spacing.space2 }}>
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={(v) => (setEnabled(v), onInput())} />
-      <AppText variant="caption" color="muted">
-        {t('timer.duration')}
-      </AppText>
-      <TextField
-        label={t('timer.minutes')}
-        value={min}
-        keyboardType="number-pad"
-        onChangeText={(v) => (setMin(v), onInput())}
-      />
-      <TextField
-        label={t('timer.seconds')}
-        value={sec}
-        keyboardType="number-pad"
-        onChangeText={(v) => (setSec(v), onInput())}
-      />
+      <Card title={t('timer.duration')}>
+        <TextField
+          label={t('timer.minutes')}
+          value={min}
+          keyboardType="number-pad"
+          onChangeText={(v) => (setMin(v), onInput())}
+        />
+        <TextField
+          label={t('timer.seconds')}
+          value={sec}
+          keyboardType="number-pad"
+          onChangeText={(v) => (setSec(v), onInput())}
+        />
+      </Card>
       {error ? <StatusBanner tone="error" message={error} /> : null}
       <Button label={t('action.save')} disabled={saving} onPress={() => once(save)} />
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />

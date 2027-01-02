@@ -495,6 +495,21 @@ p > .food__energy {
   overflow-wrap: anywhere;
 }
 
+/* Kitchen mode as drawn (Watercolor): the step on its own card; the actions one per row, full width, 44 px or more. */
+.food__kitchen-step {
+  gap: var(--space-3);
+}
+.food__kitchen-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+.food__kitchen-actions > .btn-wrap,
+.food__kitchen-actions .btn-wrap > .btn {
+  display: flex;
+  width: 100%;
+  min-height: var(--target);
+}
+
 /* The representative photo of a product and its credit. */
 .food__photo {
   margin: 0;

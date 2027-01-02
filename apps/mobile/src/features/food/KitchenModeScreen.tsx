@@ -5,7 +5,7 @@ import { tPrep } from '@reps/i18n/food-prep';
 import { clockText, foodPrep, foodRecipes, type PrepStep, type Recipe } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
-import { AppText, BackControl, Button, Screen, useAnnounce } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, useAnnounce } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { restEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
@@ -89,8 +89,10 @@ function Kitchen({ accountId, recipeId }: { accountId: AccountId; recipeId: Uuid
       {loaded && total === 0 ? <AppText color="muted">{tPrep('food.kitchen.empty')}</AppText> : null}
       {step ? (
         <>
-          <AppText color="muted">{position}</AppText>
-          <AppText variant="title">{step.text}</AppText>
+          <Card>
+            <AppText color="muted">{position}</AppText>
+            <AppText variant="title">{step.text}</AppText>
+          </Card>
           {left === null ? null : (
             <AppText variant="display">
               {own

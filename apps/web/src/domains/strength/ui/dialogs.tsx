@@ -270,7 +270,7 @@ export function ReminderDialog(props: {
       dirty={text !== (live?.body ?? '')}
       onClose={onClose}
       footer={
-        <>
+        <div className="strength__dialog-actions">
           {live ? (
             <Button variant="danger" onPress={() => void remove()}>
               {t('reminder.remove')}
@@ -279,7 +279,7 @@ export function ReminderDialog(props: {
           <Button variant="primary" onPress={() => void save()}>
             {t('action.save')}
           </Button>
-        </>
+        </div>
       }
     >
       <p>{t('reminder.private')}</p>
@@ -351,23 +351,25 @@ export function RestTimerDialog(props: {
       }
     >
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
-      <fieldset ref={box} className="strength__row">
-        <legend>{t('timer.duration')}</legend>
-        <NumberField
-          label={t('timer.minutes')}
-          value={min}
-          onChange={setMin}
-          integer
-          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
-        />
-        <NumberField
-          label={t('timer.seconds')}
-          value={sec}
-          onChange={setSec}
-          integer
-          {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
-        />
-      </fieldset>
+      <div className="card card--compact">
+        <fieldset ref={box} className="strength__row">
+          <legend>{t('timer.duration')}</legend>
+          <NumberField
+            label={t('timer.minutes')}
+            value={min}
+            onChange={setMin}
+            integer
+            {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+          />
+          <NumberField
+            label={t('timer.seconds')}
+            value={sec}
+            onChange={setSec}
+            integer
+            {...(refusedDuration ? { invalid: true, describedBy: errorId } : {})}
+          />
+        </fieldset>
+      </div>
       {error ? (
         <p id={errorId} className="field__error" role="alert">
           {error}

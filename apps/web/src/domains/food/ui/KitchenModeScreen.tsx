@@ -94,7 +94,7 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
       {loaded && total === 0 ? <EmptyState text={tPrep('food.kitchen.empty')} /> : null}
       {step ? (
         <>
-          <div aria-live="polite">
+          <div className="card food__kitchen-step" aria-live="polite">
             <p>{tPrep('food.kitchen.position', { n: String(index + 1), total: String(total) })}</p>
             <p className="food__step">{step.text}</p>
           </div>
@@ -114,27 +114,29 @@ export function KitchenModeScreen(props: KitchenModeScreenProps): ReactElement {
                 : tPrep('food.kitchen.timer.stepDone', { n: stepNumber })}
           </p>
           {/* One slot for start and stop, so the focused button stays when it switches. */}
-          {timer.running || startable ? (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                if (timer.running) return timer.stop();
-                if (minutes === null) return;
-                prepareEndSound();
-                if (timer.start(minutes * 60)) setTimed(index + 1);
-              }}
-            >
-              {timer.running
-                ? tPrep('food.kitchen.timer.stop')
-                : tPrep('food.kitchen.timer.start', { n: String(minutes) })}
+          <div className="food__kitchen-actions">
+            {timer.running || startable ? (
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  if (timer.running) return timer.stop();
+                  if (minutes === null) return;
+                  prepareEndSound();
+                  if (timer.start(minutes * 60)) setTimed(index + 1);
+                }}
+              >
+                {timer.running
+                  ? tPrep('food.kitchen.timer.stop')
+                  : tPrep('food.kitchen.timer.start', { n: String(minutes) })}
+              </Button>
+            ) : null}
+            <Button variant="secondary" locked={index === 0} onPress={() => setAt(index - 1)}>
+              {tPrep('food.kitchen.back')}
             </Button>
-          ) : null}
-          <Button variant="secondary" locked={index === 0} onPress={() => setAt(index - 1)}>
-            {tPrep('food.kitchen.back')}
-          </Button>
-          <Button variant="primary" locked={index === total - 1} onPress={() => setAt(index + 1)}>
-            {tPrep('food.kitchen.next')}
-          </Button>
+            <Button variant="primary" locked={index === total - 1} onPress={() => setAt(index + 1)}>
+              {tPrep('food.kitchen.next')}
+            </Button>
+          </div>
         </>
       ) : null}
     </div>

@@ -6,6 +6,7 @@ import {
   planWeekLines,
   templateDetail,
   templateFailure,
+  templateOrder,
   templateTarget,
   type PlanData,
 } from '@reps/app-core/plan';
@@ -238,7 +239,9 @@ function TemplateForm(props: {
         options={list.map((template) => ({ value: template.id, label: template.name }))}
         onChange={(value) => choose(() => setTemplateId(value))}
       />
-      {chosen ? <AppText color="muted">{templateDetail(chosen)}</AppText> : null}
+      {chosen ? (
+        <AppText color="muted">{[templateDetail(chosen), templateOrder(chosen)].filter(Boolean).join('. ')}</AppText>
+      ) : null}
       <ChoiceGroup
         legend={tPlan('food.plan.generate.week')}
         value={week}

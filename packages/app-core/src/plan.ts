@@ -356,6 +356,10 @@ export function templateDetail({ goal, meals }: PlanTemplate): string {
     : tPlanTemplates('planTemplates.meals', params);
 }
 
+/** The meals of a template in its own order (migration 20270101120000): they fill the account's meals by position. */
+export const templateOrder = ({ meals }: PlanTemplate): string | null =>
+  meals === 3 || meals === 4 || meals === 5 ? tPlanTemplates(`planTemplates.order.${meals}`) : null;
+
 /** The daily kcal a template is scaled to: the client's own goal, else the trainer's. A kJ goal scales nothing. */
 export function templateTarget(goals: FoodGoal[], today: CivilDate): Decimal | undefined {
   const goal =

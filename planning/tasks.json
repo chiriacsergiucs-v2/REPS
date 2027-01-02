@@ -50999,7 +50999,7 @@
       "title": "Let a person add or remove a meal slot in the food diary",
       "epic": 106,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -51012,11 +51012,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Meals form in the food day, web and phone: add, rename, move, remove, one save; PR 639; no migration, `food_save_meal_slots` already stored the set; new tests in planning/test-gaps.md (D-729). Run on the web and the iPhone simulator on the local stack: fifth meal added and moved, five-meal template in the right meals (web), refusal with four meals (phone), removal asked first.",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Found while building Task 452: slots can be renamed, but no screen adds one, so a template with five meals is refused for an account with four slots."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Add meal slots — Task 1078: a screen to add or remove a meal, so five-meal templates work\". Moving a meal was added, because a template fills the meals by their order. Fixed with it: the phone marked the field after the refused one."
         }
       ],
       "was": [],

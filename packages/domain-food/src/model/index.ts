@@ -26,7 +26,19 @@ export {
 export { draftFromEntry, macrosOnBasis, prefillCopy, type CopyDraft } from './prefill-copy.ts';
 export { fastDuration, type Fast, type FastError } from './fasting.ts';
 export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './entry-details.ts';
-export { slotRevision, validateMealSlot, type MealSlot, type MealSlotList } from './meal-slot.ts';
+export {
+  MAX_MEAL_SLOTS,
+  mealDraft,
+  mealRowProblem,
+  mealSlotsInput,
+  removedMeals,
+  slotRevision,
+  validateMealSlot,
+  type MealDraft,
+  type MealRow,
+  type MealSlot,
+  type MealSlotList,
+} from './meal-slot.ts';
 export {
   validateWaterAmount,
   WATER_QUICK_ML,

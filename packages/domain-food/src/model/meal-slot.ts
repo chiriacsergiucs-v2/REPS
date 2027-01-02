@@ -12,6 +12,39 @@ export type MealSlot = { id: Uuid; label: string; position: number; revision: nu
 /** The owner's slots in meal order. */
 export type MealSlotList = ReadonlyArray<MealSlot>;
 
+/** The most slots `food_save_meal_slots` takes, and the longest label. */
+export const MAX_MEAL_SLOTS = 50;
+const LABEL_MAX = 40;
+
+/** One meal of the form that edits the set; a meal without `id` is new. `key` stays with the row when it moves. */
+export type MealRow = { key: string; id?: Uuid; label: string };
+/** The form's rows and the set they were read from, so a later read never lets a save overwrite a newer set. */
+export type MealDraft = { rows: MealRow[]; saved: MealSlotList };
+
+export const mealDraft = (slots: MealSlotList): MealDraft => ({
+  rows: slots.map(({ id, label }) => ({ key: id, id, label })),
+  saved: slots,
+});
+
+export const mealSlotsInput = ({ rows, saved }: MealDraft) => ({
+  slots: rows.map(({ id, label }) => ({ ...(id ? { id } : {}), label })),
+  baseRevision: saved[0]?.revision ?? 0,
+});
+
+/** The saved meals the form leaves out: saving deletes them. */
+export const removedMeals = ({ rows, saved }: MealDraft): MealSlot[] =>
+  saved.filter((slot) => !rows.some((row) => row.id === slot.id));
+
+/** The first name the database would refuse. */
+export function mealRowProblem(rows: readonly MealRow[]): { index: number; code: 'required' | 'too_long' } | null {
+  for (const [index, { label }] of rows.entries()) {
+    const length = [...label.trim()].length;
+    if (length === 0) return { index, code: 'required' };
+    if (length > LABEL_MAX) return { index, code: 'too_long' };
+  }
+  return null;
+}
+
 /** A slot that is not on the list is refused, never replaced; `null` (no slot) is always valid. */
 export function validateMealSlot(
   mealSlotId: Uuid | null,

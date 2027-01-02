@@ -220,7 +220,7 @@ function PersonalFoods({
             basis: t(BASIS_KEY[food.basis]),
           });
           return (
-            <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+            <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
                 {/* The drawn row; a press opens the servings under it. */}
                 <Pressable

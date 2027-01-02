@@ -18,7 +18,17 @@ import {
   type Reminder,
 } from '@reps/domain-strength';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  Button,
+  Card,
+  ChoiceGroup,
+  IconButton,
+  StatusBanner,
+  TextField,
+  useAnnounce,
+  useTheme,
+} from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -250,44 +260,45 @@ export function PlatesPanel(props: {
           onChangeText={(v) => (setCollarMass(v), onInput())}
         />
       ) : null}
-      <AppText variant="caption" color="muted">
-        {t('plates.pairs')}
-      </AppText>
-      {pairs.map((pair, index) => (
-        <View key={index} style={{ gap: theme.spacing.space2 }}>
-          <TextField
-            label={t('plates.pairMass')}
-            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairMass'), n: String(index + 1) })}
-            value={pair.mass}
-            keyboardType="decimal-pad"
-            onChangeText={(v) => (
-              setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p))),
-              onInput()
-            )}
-          />
-          <TextField
-            label={t('plates.pairCount')}
-            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairCount'), n: String(index + 1) })}
-            value={pair.pairs}
-            keyboardType="number-pad"
-            onChangeText={(v) => (
-              setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p))),
-              onInput()
-            )}
-          />
-          <Button
-            variant="secondary"
-            label={t('plates.removePair')}
-            accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.removePair'), n: String(index + 1) })}
-            onPress={() => (setPairs((all) => all.filter((_, i) => i !== index)), onInput())}
-          />
-        </View>
-      ))}
-      <Button
-        variant="secondary"
-        label={t('plates.addPair')}
-        onPress={() => (setPairs((all) => [...all, { mass: '', pairs: '' }]), onInput())}
-      />
+      <Card title={t('plates.pairs')}>
+        {pairs.map((pair, index) => (
+          <View key={index} style={{ gap: theme.spacing.space2 }}>
+            <TextField
+              label={t('plates.pairMass')}
+              accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairMass'), n: String(index + 1) })}
+              value={pair.mass}
+              keyboardType="decimal-pad"
+              onChangeText={(v) => (
+                setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p))),
+                onInput()
+              )}
+            />
+            <TextField
+              label={t('plates.pairCount')}
+              accessibilityLabel={t('a11y.ordinalItem', { item: t('plates.pairCount'), n: String(index + 1) })}
+              value={pair.pairs}
+              keyboardType="number-pad"
+              onChangeText={(v) => (
+                setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p))),
+                onInput()
+              )}
+            />
+            <View style={{ alignSelf: 'flex-end' }}>
+              <IconButton
+                icon="trash"
+                variant="danger"
+                label={t('a11y.ordinalItem', { item: t('plates.removePair'), n: String(index + 1) })}
+                onPress={() => (setPairs((all) => all.filter((_, i) => i !== index)), onInput())}
+              />
+            </View>
+          </View>
+        ))}
+        <Button
+          variant="secondary"
+          label={t('plates.addPair')}
+          onPress={() => (setPairs((all) => [...all, { mass: '', pairs: '' }]), onInput())}
+        />
+      </Card>
       <TextField
         label={t('plates.target')}
         value={target}

@@ -793,7 +793,7 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && current ? (
-        <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
           <AppText
             variant="caption"
             color="muted"

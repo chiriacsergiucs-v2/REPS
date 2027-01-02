@@ -226,7 +226,7 @@ export function ScheduleScreen() {
           return (
             <Surface
               key={entry.date}
-              style={{ gap: theme.spacing.space2 + theme.spacing.space1, padding: theme.spacing.space4 }}
+              style={{ gap: theme.spacing.space2 + theme.spacing.space1, padding: theme.spacing.space6 }}
             >
               <View
                 style={{

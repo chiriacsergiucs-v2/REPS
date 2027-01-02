@@ -52,8 +52,16 @@ import { useSingleFlight } from '../use-single-flight.ts';
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
 
-/** `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains. */
-export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
+const NO_UNREAD: ReadonlySet<string> = new Set();
+
+/**
+ * `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains.
+ * `readUnread`: the sessions with an unread trainer note (F-022), from the route for the same reason; it must be stable.
+ */
+export function WorkoutsScreen({
+  summary,
+  readUnread,
+}: { summary?: ReactNode; readUnread?: (() => Promise<ReadonlySet<string>>) | undefined } = {}) {
   const theme = useTheme();
   const { accountId, online, now, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
@@ -80,6 +88,16 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
       live = false;
     };
   }, [accountId, today, refocus]);
+
+  const [unread, setUnread] = useState(NO_UNREAD);
+  useEffect(() => {
+    if (!readUnread || accountId === null) return;
+    let live = true;
+    void readUnread().then((found) => live && setUnread(found));
+    return () => {
+      live = false;
+    };
+  }, [readUnread, accountId, refocus]);
 
   // One finish at a time, on the draft as stored now; null when that workout is no longer the stored one.
   const finishStored = (copy: WorkoutDraft) =>
@@ -189,10 +207,12 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   };
 
   const refresh = async () => {
-    const [found, list] = await Promise.all([
+    const [found, list, notes] = await Promise.all([
       strengthData.loadDraft(accountId),
       strengthData.listSessions(null, null, readSize.current),
+      readUnread?.() ?? NO_UNREAD,
     ]);
+    setUnread(notes);
     setDraft(found.ok ? found.value : 'unreadable');
     setRefreshError(list.ok ? null : list.error);
     if (list.ok) return setSessions(list.value);
@@ -222,7 +242,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
   const current = typeof draft === 'object' ? draft : null;
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
-      <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <HeroImage art="antrenamente" variant="thumb" />
         <AppText variant="title">{t('workouts.title')}</AppText>
         <View style={{ alignSelf: 'stretch', gap: theme.spacing.space2 }}>
@@ -299,6 +319,7 @@ export function WorkoutsScreen({ summary }: { summary?: ReactNode } = {}) {
                 exercises={exercisesText(s.sets)}
                 sets={setsText(s.sets.length)}
                 detail={sessionExerciseNames(s.sets)}
+                tag={unread.has(s.id) ? t('note.new') : null}
                 onPress={() => strengthRoutes.session(s.id)}
               />
             ))

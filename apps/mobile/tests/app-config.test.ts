@@ -12,24 +12,20 @@ const pageColour = (theme: string): string => {
   if (!colour) throw new Error('no surface-100');
   return colour;
 };
-const darkPage = (): string => pageColour('dark-glass');
 const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config, projectRoot: '.' } as never);
 const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
 
 describe('app.config.ts', () => {
-  it('adds the dark page colour to the adaptive icon and the outline page colours to the splash plugin', () => {
-    const config = evaluate({ ...base(), android: { adaptiveIcon: { foregroundImage: './assets/a.png' } } });
-    expect(darkPage()).toMatch(/^#[0-9a-f]{6}/);
-    expect(config.android?.adaptiveIcon).toEqual({
-      foregroundImage: './assets/a.png',
-      backgroundColor: darkPage(),
-    });
+  it('keeps the black logo tile on the adaptive icon and adds the page colours and both logos to the splash plugin', () => {
+    const config = evaluate(base());
+    expect(config.android?.adaptiveIcon?.backgroundColor).toBe('#000000');
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
     expect(splash).toEqual([
       'expo-splash-screen',
       expect.objectContaining({
         backgroundColor: pageColour('light-outline'),
-        dark: expect.objectContaining({ backgroundColor: pageColour('dark-outline') }),
+        image: './assets/splash-icon.png',
+        dark: { backgroundColor: pageColour('dark-outline'), image: './assets/splash-icon-dark.png' },
       }),
     ]);
     expect(pageColour('light-outline')).not.toBe(pageColour('dark-outline'));

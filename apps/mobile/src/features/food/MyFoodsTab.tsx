@@ -52,7 +52,7 @@ export function MyFoodsTab(props: {
         <Button key={product.id} variant="secondary" icon="star" label={product.name} onPress={() => onPick(product)} />
       ))}
       {shown.map((food) => (
-        <Surface key={food.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <Surface key={food.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
           <AppText>{food.name}</AppText>
           <AppText variant="caption" color="muted">
             {t('food.personal.rowMeta', {

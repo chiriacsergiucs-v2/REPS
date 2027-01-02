@@ -6,8 +6,12 @@ import { MissingRecipe } from '../../../src/features/food/MissingRecipe.tsx';
 import { RecipeScreen } from '../../../src/features/food/RecipeScreen.tsx';
 
 export default function Route() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, copied } = useLocalSearchParams<{ id?: string; copied?: string }>();
   if (!(FEATURE_F_115 && FEATURE_F_017)) return <Redirect href="/food" />;
   const parsed = parseUuid(typeof id === 'string' ? id : '');
-  return parsed.ok ? <RecipeScreen key={parsed.value} recipeId={parsed.value} /> : <MissingRecipe />;
+  return parsed.ok ? (
+    <RecipeScreen key={parsed.value} recipeId={parsed.value} copied={copied === '1'} />
+  ) : (
+    <MissingRecipe />
+  );
 }

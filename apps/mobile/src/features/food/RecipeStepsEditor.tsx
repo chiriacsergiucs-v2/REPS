@@ -147,7 +147,7 @@ function StepsForm(props: EditorProps & { stored: PrepStep[] }) {
       {rows.map((row, index) => {
         const n = String(index + 1);
         return (
-          <Surface key={row.id} style={{ padding: theme.spacing.space4, gap: theme.spacing.space2 }}>
+          <Surface key={row.id} style={{ padding: theme.spacing.space6, gap: theme.spacing.space2 }}>
             <NoteField
               label={tPrep('food.steps.text', { n })}
               value={row.text}

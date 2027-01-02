@@ -21,7 +21,7 @@ export type CardProps = {
 export function Card({ title, state = READY, disabled = false, disabledReason, action, children }: CardProps) {
   const theme = useTheme();
   return (
-    <Surface style={{ padding: theme.spacing.space4 + theme.spacing.space1, gap: theme.spacing.space2 }}>
+    <Surface style={{ padding: theme.spacing.space6, gap: theme.spacing.space2 }}>
       {title || action ? (
         <View
           style={{

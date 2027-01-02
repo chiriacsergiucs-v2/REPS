@@ -170,7 +170,7 @@ export function PlacesScreen() {
     reload();
   };
 
-  const card = { gap: theme.spacing.space2, padding: theme.spacing.space4 };
+  const card = { gap: theme.spacing.space2, padding: theme.spacing.space6 };
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />

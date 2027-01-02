@@ -50541,6 +50541,202 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1065,
+      "title": "Phone kit follows the web: card padding, headings, side margin and disabled buttons",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Cards use 24 px padding, section headings 18 px and the side margin 20 px on the phone.",
+          "A disabled button or text button stays readable."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the web's pale red danger pill and white secondary fill.",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. A disabled outline button stays an outline, so the main button still stands out."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1066,
+      "title": "Phone food and training screens follow the web: label form in cards, plate pairs in a card, new trainer note tag",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The add form of a label entry draws its groups in cards.",
+          "The plate pairs are one card with an icon to remove a pair.",
+          "A session with an unread trainer note shows \"Notiță nouă\" in the history."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the invitation code link on the phone sign-in.",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. The phone sign-in has no \"Am un cod de invitație\" link: it needs the invitation step after sign-in, and the record left it to the owner."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1067,
+      "title": "Recipe library on the phone",
+      "epic": 162,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A person searches the library, filters by time and cost, opens a recipe and copies it into the own recipes.",
+          "A retried copy writes one recipe."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. The web screen is Task 283."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        196
+      ],
+      "sources": []
+    },
+    {
+      "number": 1068,
+      "title": "Body calculator on the phone",
+      "epic": 120,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A person fills the inputs and sees the results; nothing is saved; a wrong value shows its message."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. The web screen is Task 349."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        196
+      ],
+      "sources": []
+    },
+    {
+      "number": 1069,
+      "title": "Trainer profile and inquiries on the phone",
+      "epic": 78,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A person opens a trainer's profile and sends an inquiry; a trainer reads the received inquiries."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. Drawn and built on web; the phone has no trainer profile screen and does not use the discovery domain yet."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        76,
+        196
+      ],
+      "sources": []
+    },
+    {
+      "number": 1070,
+      "title": "Friends, groups and community on the phone",
+      "epic": 177,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The web's friends, groups and community screens exist on the phone."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. Built on web without a Watercolor drawing."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [
+        196
+      ],
+      "sources": []
+    },
+    {
+      "number": 1071,
+      "title": "The owner's logo as the app icon and launch mark on iPhone and Android",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The iPhone icon and the Android adaptive icon show the white \"reps.\" wordmark on black, inside the adaptive icon's safe zone.",
+          "The launch screen shows the wordmark, black on the light page colour and white on the dark one."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; the app config test passes locally; not seen on a device (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: use the supplied logo as the application logo in the iOS and Android apps. It replaces the placeholder green disc. The English tagline of the supplied picture is left out: it is not readable at icon size. The web icons are not changed."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

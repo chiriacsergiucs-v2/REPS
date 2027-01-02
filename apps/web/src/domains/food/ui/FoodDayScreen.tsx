@@ -148,20 +148,20 @@ export function AddFoodMenu(
         <span className="btn__label">{t('journal.addFood')}</span>
       </button>
       {open ? (
-        <ul id={listId} className="list">
+        <ul id={listId} className="list food__add-list">
           {items.includes('search') ? (
             <li>
-              <ListRow to={nav.href(nav.search({ date }))} title={t('food.catalog.search.open')} />
+              <ListRow icon="search" to={nav.href(nav.search({ date }))} title={t('food.catalog.search.open')} />
             </li>
           ) : null}
           {items.includes('scan') ? (
             <li>
-              <ListRow to={nav.href(nav.scan({ date }))} title={t('food.scan.open')} />
+              <ListRow icon="barcode" to={nav.href(nav.scan({ date }))} title={t('food.scan.open')} />
             </li>
           ) : null}
           {items.includes('label') ? (
             <li>
-              <ListRow to={nav.href(nav.add({ date }))} title={t('food.add.label')} />
+              <ListRow icon="pencil" to={nav.href(nav.add({ date }))} title={t('food.add.label')} />
             </li>
           ) : null}
           {items.includes('energyOnly') ? (

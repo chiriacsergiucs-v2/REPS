@@ -552,3 +552,6 @@ Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workou
 | Idei de mese (Watercolor) | web, mobile | same | Drawn placeholder "30" for cook minutes: no i18n key. | Not added. Needs placeholder key in `packages/i18n/src/ro-food-ideas.ts`. |
 | Idei de mese (Watercolor) | web | same | Filter button was secondary; drawing has full-width gradient primary. | Set `variant="primary"`. Filter form is already a card (`.food > form`). |
 | Idei de mese (Watercolor) | mobile | same | Same as web: filter button was secondary. | Set `variant="primary"`; title, banner, intro in a `Surface`; remaining and list in their own `Surface`s. |
+| Adaugă o masă | web | same | Add options in a card with glyphs. Icons search, barcode, pencil exist in the app set. | Done: `.food__add-list` card (food.css) and icons on the three rows (apps/web/src/domains/food/ui/FoodDayScreen.tsx AddFoodMenu). Links and labels unchanged. |
+| Adaugă o masă | web | same | Drawn lightning icon on "Doar energie": no bolt in packages/tokens/src/icons.ts. | Row kept without icon. Add a path to icons.ts to match. |
+| Adaugă o masă | web | same | Drawn meal chips card (Mic dejun, Prânz, Cină, Gustare) and "Intrări recente" card. Not in the day add menu. The per-meal add buttons on the day screen already carry the meal. | Skipped in the add menu. No change. |

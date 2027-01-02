@@ -903,3 +903,12 @@ p > .food__energy {
   flex: 1 1 auto;
   min-height: var(--button-height);
 }
+
+/* Adaugă o masă (Watercolor): the add options sit in one card with their glyphs (watercolor-rules). */
+.food__add-list {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}

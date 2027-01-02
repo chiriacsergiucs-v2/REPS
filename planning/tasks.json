@@ -50558,11 +50558,15 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the web's pale red danger pill and white secondary fill.",
+      "evidence": "Merged in pull request 629; review fixes on branch task/phone-review-fixes-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the web's pale red danger pill and white secondary fill.",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. A disabled outline button stays an outline, so the main button still stands out."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Review after pull request 629: on a narrow phone (under 390 pt) or with larger text the previous set value goes under the load, the number column grows with the text, and planned, saved and heading columns line up. Headings can still break with much larger text (planning/test-gaps.md)."
         }
       ],
       "was": [],
@@ -50586,11 +50590,15 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the invitation code link on the phone sign-in.",
+      "evidence": "Merged in pull request 629; review fixes on branch task/phone-review-fixes-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the invitation code link on the phone sign-in.",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. The phone sign-in has no \"Am un cod de invitație\" link: it needs the invitation step after sign-in, and the record left it to the owner."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Review after pull request 629: a failed refresh keeps the unread note tags unless access has ended, and a slow refresh no longer brings back the tag of a note opened since."
         }
       ],
       "was": [],
@@ -50613,11 +50621,15 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729).",
+      "evidence": "Merged in pull request 629; review fixes on branch task/phone-review-fixes-2027-01-02; typecheck, lint, boundary tests and the affected phone tests pass locally; not run on a device; new tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. The web screen is Task 283."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Review after pull request 629: a search closes the keyboard, the same search asked again is spoken again, and the shared portions wording has its own test."
         }
       ],
       "was": [],

@@ -214,25 +214,32 @@ section.strength__superset {
 .strength__pair input {
   min-width: 0;
 }
+/* Watercolor Pickers: the countdown sits above two secondary pills (-15 s, +15 s) and a full-width primary stop. */
 .strength__timer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--focus);
-  border-radius: var(--radius-md);
-  background: var(--brand-tint);
+  gap: var(--space-2);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .strength__timer > p {
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
 }
 .strength__timer .btn {
   padding-inline: var(--space-2);
   white-space: nowrap;
+}
+.strength__timer > .btn:not(.btn--primary) {
+  flex: 1 1 0;
+}
+.strength__timer > .btn--primary {
+  flex: 1 1 100%;
 }
 
 /* The workout's actions stay above the bottom navigation; without any, the bar takes no room. */

@@ -45,6 +45,7 @@ import {
   ListRow,
   Screen,
   StatusBanner,
+  TextButton,
   TextField,
   useSubmitErrors,
   type SubmitAttempt,
@@ -464,7 +465,7 @@ function IngredientSheet(props: {
       )}
       <AppText>{tRecipe('food.recipe.builder.hint')}</AppText>
       {props.foods.length > 0 ? <Button label={tRecipe('food.recipe.builder.add')} onPress={add} /> : null}
-      <Button variant="secondary" label={tRecipe('food.recipe.builder.cancel')} onPress={close} />
+      <TextButton label={tRecipe('food.recipe.builder.cancel')} onPress={close} />
     </BottomSheet>
   );
 }

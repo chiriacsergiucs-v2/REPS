@@ -3,6 +3,7 @@
 import type { ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button, Dialog, HeroImage } from '../../../ui-kit/index.ts';
+import './strength.css';
 
 export function ResumeOrDiscardDialog(props: {
   open: boolean;
@@ -19,7 +20,10 @@ export function ResumeOrDiscardDialog(props: {
       onClose={onClose}
       media={<HeroImage art="antrenament-in-desfasurare" variant="thumb" />}
       footer={
-        <>
+        <div className="resume-actions">
+          <Button variant="primary" onPress={onContinue}>
+            {t('journal.resumeWorkout')}
+          </Button>
           <Button
             variant="danger"
             onPress={onDiscard}
@@ -27,13 +31,10 @@ export function ResumeOrDiscardDialog(props: {
           >
             {t('active.discard')}
           </Button>
-          <Button variant="primary" onPress={onContinue}>
-            {t('journal.resumeWorkout')}
-          </Button>
-        </>
+        </div>
       }
     >
-      <p>{t('resume.body')}</p>
+      <p className="resume-dialog__body">{t('resume.body')}</p>
     </Dialog>
   );
 }

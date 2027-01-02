@@ -28,6 +28,7 @@ const failed = (error: unknown, onRetry: () => void) => {
 };
 
 export function WeeklyScreen() {
+  const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const thisWeek = weekStartOfDate(today);
   const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
@@ -68,11 +69,22 @@ export function WeeklyScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={strengthRoutes.back} />
-      <HeroImage art="saptamana" variant="banner" />
-      <AppText variant="title" accessibilityRole="header">
-        {t('weekly.title')}
-      </AppText>
-      <AppText>{t('weekly.intro')}</AppText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing.space4,
+        }}
+      >
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText variant="title" accessibilityRole="header">
+            {t('weekly.title')}
+          </AppText>
+          <AppText>{t('weekly.intro')}</AppText>
+        </View>
+        <HeroImage art="saptamana" variant="thumb" />
+      </View>
       <View>
         {atThisWeek ? (
           <AppText variant="caption" color="muted" align="center">
@@ -141,7 +153,7 @@ function SavePicture({ range, lines }: { range: string; lines: ReadonlyArray<str
   };
   return (
     <>
-      <Button variant="secondary" label={t('weekly.picture.save')} disabled={busy} onPress={() => void save()} />
+      <Button variant="primary" label={t('weekly.picture.save')} disabled={busy} onPress={() => void save()} />
       {failed ? (
         <AppText color="muted" accessibilityRole="alert">
           {t('weekly.picture.failed')}

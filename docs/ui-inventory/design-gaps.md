@@ -78,6 +78,7 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Mâncare | web | same | Meal icon buttons (search, barcode, plus) at least 44 px; macros stacked; add button full width. | Done in food.css under .food--day. |
 | Mâncare | mobile | same | Day totals and goal block in one card. | Done: Card from @reps/ui-native in apps/mobile/src/features/food/DayScreen.tsx. |
 
+
 ## Batch restyle
 
 | Screen | Platform | Drawing | Gap | What was done |
@@ -95,3 +96,12 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Import CSV | Web | same | Drawn note "Confirmă fiecare alegere separat." and "Continuă" pill. | Not verified against `FileScreen.tsx`. Open. |
 | Import CSV | Web | same | Hero painting, file picker, three choice groups, header checkbox, preview table. | Already present (`FileScreen.tsx`, `HeroImage` `import-csv`). No change. |
 | Import CSV | Mobile | same | Not compared in this batch. | Not verified. Open. |
+| Lista de azi (Watercolor) | Web | Stitch `c2a177301dc24ad5951e32dfc929680e` | Eyebrow chip "Planul tău zilnic" and intro "Organizează-ți mesele…" have no data source; not in code | Skipped, not drawn |
+| Lista de azi (Watercolor) | Web | same | Drawing places a painting beside the title; app had a banner above it | Painting moved beside the title (`screen-header`, thumb). Add button primary |
+| Lista de azi (Watercolor) | Web | same | Drawing's checkboxes, "Editează"/"Șterge" as text links; app uses done/skipped and edit/delete buttons | Kept app buttons (they carry the state and actions); not restyled to text links |
+| Lista de azi (Watercolor) | Mobile | same | Same as web: banner above title in app | Painting moved beside the title (thumb row). Not built in this batch: no change to buttons |
+| Săptămâna (Watercolor) | Web | Stitch `b635357021aa40cd860e40fd1b9a402d` | Eyebrow chip "Rezumat săptămânal" and the lock note "De luni până duminică, doar datele tale. Le vezi doar tu." have no code element | Skipped, not drawn. Privacy line not added (copy would be new consent wording) |
+| Săptămâna (Watercolor) | Web | same | Drawing places a painting beside the title; app had a banner | Painting moved beside the title. "Salvează ca imagine" primary |
+| Săptămâna (Watercolor) | Mobile | same | Drawing's painting beside title; app had a banner | Painting moved beside the title. "Salvează ca imagine" primary |
+| Istoric (Watercolor) | Web | Stitch `b37195b841c641febd86165d8d748b0b` | Drawing's banner, 7/30/90 chips, charts and tables already present | No change (already matches) |
+| Istoric (Watercolor) | Mobile | same | Same as web | No change (banner, range choice and series already present) |

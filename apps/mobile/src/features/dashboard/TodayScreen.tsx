@@ -222,11 +222,22 @@ function Day({ accountId, online, date }: { accountId: AccountId; online: boolea
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="lista-de-azi" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {tS1('plan.today.title')}
-      </AppText>
-      <AppText color="muted">{formatCivilDate(date, 'long')}</AppText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing.space4,
+        }}
+      >
+        <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+          <AppText accessibilityRole="header" variant="title">
+            {tS1('plan.today.title')}
+          </AppText>
+          <AppText color="muted">{formatCivilDate(date, 'long')}</AppText>
+        </View>
+        <HeroImage art="lista-de-azi" variant="thumb" />
+      </View>
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {load.status === 'loading' && items === null ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}

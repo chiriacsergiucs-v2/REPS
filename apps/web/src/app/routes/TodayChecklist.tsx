@@ -56,9 +56,13 @@ export function TodayChecklist({ data = foodPlanDays }: { data?: FoodPlanDays })
     <div className="screen today-checklist">
       <BackButton parent={PATHS.journal} />
       <div className="card">
-        <HeroImage art="lista-de-azi" variant="banner" />
-        <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
-        <p>{formatCivilDate(date, 'long')}</p>
+        <div className="screen-header">
+          <div className="screen-header__text">
+            <ScreenTitle>{tS1('plan.today.title')}</ScreenTitle>
+            <p>{formatCivilDate(date, 'long')}</p>
+          </div>
+          <HeroImage art="lista-de-azi" variant="thumb" />
+        </div>
       </div>
       <Day key={account.id + '|' + date} data={data} accountId={account.id} date={date} />
     </div>
@@ -311,7 +315,7 @@ function Day({
           onChange={setLabel}
           {...(labelError ? { error: labelError } : {})}
         />
-        <Button variant="secondary" type="submit" busy={adding}>
+        <Button variant="primary" type="submit" busy={adding}>
           {tS1('plan.add.save')}
         </Button>
       </form>

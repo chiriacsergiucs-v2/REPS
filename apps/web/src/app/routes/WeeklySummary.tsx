@@ -102,9 +102,13 @@ export function WeeklySummary({
     <section className="weekly">
       <BackButton />
       <div className="card">
-        <HeroImage art="saptamana" variant="banner" />
-        <ScreenTitle>{t('weekly.title')}</ScreenTitle>
-        <p>{t('weekly.intro')}</p>
+        <div className="screen-header">
+          <div className="screen-header__text">
+            <ScreenTitle>{t('weekly.title')}</ScreenTitle>
+            <p>{t('weekly.intro')}</p>
+          </div>
+          <HeroImage art="saptamana" variant="thumb" />
+        </div>
       </div>
       <div role="group" aria-label={t('weekly.title')} className="weekly__nav">
         <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
@@ -144,7 +148,7 @@ export function WeeklySummary({
             }}
           />
           {foodState.status === 'ready' && strengthState.status === 'ready' ? (
-            <Button variant="secondary" onPress={savePicture}>
+            <Button variant="primary" onPress={savePicture}>
               {t('weekly.picture.save')}
             </Button>
           ) : null}

@@ -6,11 +6,11 @@ import { useEventListener } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useState } from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, AppState, StyleSheet } from 'react-native';
 import clip from '../../assets/intro.mp4';
 
 const FADE_MS = 200;
-/** The app opens after this long even if the player never starts, stalls or was paused in the background. */
+/** The app opens after this long even if the player never starts or stalls. */
 const GIVE_UP_MS = 4000;
 
 const hideSplash = () => void SplashScreen.hideAsync();
@@ -33,7 +33,14 @@ export function Intro({ onDone }: { onDone: () => void }) {
   });
   useEffect(() => {
     const timer = setTimeout(leave, GIVE_UP_MS);
-    return () => clearTimeout(timer);
+    // The player pauses in the background and does not go on by itself, so leaving the app ends the intro.
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'background') leave();
+    });
+    return () => {
+      clearTimeout(timer);
+      appState.remove();
+    };
   }, [leave]);
 
   return (

@@ -31,6 +31,11 @@ export type TextFieldProps = Pick<
   hint?: string;
   /** Already translated unit shown inside the field's end; read with the field. */
   suffix?: string;
+  /**
+   * For a short number between two buttons: centred with a narrow padding, and selected on focus so that typing replaces
+   * it. The caller shows the label, the hint and the error.
+   */
+  compact?: boolean;
   /** The input itself, for moving screen-reader focus to it. */
   ref?: ComponentProps<typeof TextInput>['ref'];
 };
@@ -45,19 +50,23 @@ export function TextField({
   errorText,
   hint,
   suffix,
+  compact = false,
   ref,
   ...input
 }: TextFieldProps) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted" weight="600">
-        {label}
-      </AppText>
+      {compact ? null : (
+        <AppText variant="caption" color="muted" weight="600">
+          {label}
+        </AppText>
+      )}
       <View>
         <TextInput
           {...input}
           {...(ref ? { ref } : {})}
+          selectTextOnFocus={compact}
           accessibilityLabel={accessibilityLabel}
           accessibilityHint={[suffix, errorText, hint].filter(Boolean).join(' ') || undefined}
           value={value}
@@ -72,7 +81,8 @@ export function TextField({
             lineHeight: theme.text.body.lineHeight,
             paddingVertical: theme.spacing.space2,
             ...(input.multiline ? { textAlignVertical: 'top' as const } : {}),
-            paddingHorizontal: theme.spacing.space4,
+            paddingHorizontal: compact ? theme.spacing.space1 : theme.spacing.space4,
+            ...(compact ? { textAlign: 'center' as const } : {}),
             ...(suffix ? { paddingRight: theme.spacing.space6 * 2.5 } : {}),
             borderRadius: 12,
             borderWidth: 1,
@@ -94,8 +104,8 @@ export function TextField({
           </View>
         ) : null}
       </View>
-      {hint ? <AppText color="muted">{hint}</AppText> : null}
-      {errorText ? <ErrorCaption text={errorText} /> : null}
+      {hint && !compact ? <AppText color="muted">{hint}</AppText> : null}
+      {errorText && !compact ? <ErrorCaption text={errorText} /> : null}
     </View>
   );
 }

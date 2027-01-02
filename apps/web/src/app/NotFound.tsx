@@ -9,7 +9,7 @@ import { useServices } from './services.tsx';
 export function NotFound(): ReactElement {
   const { account } = useServices();
   return (
-    <div className="screen">
+    <div className="screen not-found">
       <ScreenTitle>{t('notFound.title')}</ScreenTitle>
       {account ? (
         <a className="link" href={href(PATHS.journal)}>

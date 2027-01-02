@@ -437,3 +437,21 @@ main.screen {
   line-height: var(--text-caption-line);
   font-weight: 600;
 }
+
+/* SCR-003 Page not found (Watercolor, "Pagina nu există (Watercolor)"): title and one link, centred in the column. */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 60vh;
+  text-align: center;
+}
+
+.not-found .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+}

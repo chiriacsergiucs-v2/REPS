@@ -201,7 +201,6 @@ Apple or Expo account and no secret, and signs nothing. It proves nothing about 
 | `apps/mobile/app.json` `android.package` | `[ANDROID_APPLICATION_ID]` |
 | `apps/mobile/app.config.ts` (comment) | EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: left out so the export works; add them when the Expo account exists |
 | `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
-| `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
 The iOS export-compliance declaration is set (`usesNonExemptEncryption: false`, owner 2027-01-01: standard encryption only).
 

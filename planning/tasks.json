@@ -50710,6 +50710,33 @@
         196
       ],
       "sources": []
+    },
+    {
+      "number": 1071,
+      "title": "The owner's logo as the app icon and launch mark on iPhone and Android",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The iPhone icon and the Android adaptive icon show the white \"reps.\" wordmark on black, inside the adaptive icon's safe zone.",
+          "The launch screen shows the wordmark, black on the light page colour and white on the dark one."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task/mobile-web-parity-2027-01-02; the app config test passes locally; not seen on a device (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: use the supplied logo as the application logo in the iOS and Android apps. It replaces the placeholder green disc. The English tagline of the supplied picture is left out: it is not readable at icon size. The web icons are not changed."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -71,7 +71,7 @@ export const roScreensS3 = {
   'discovery.inquiry.block': 'Blochează persoana',
   'discovery.inquiry.blockConfirm': 'Blochezi această persoană?',
   'discovery.inquiry.blockBody':
-    'Nu îți va mai putea trimite cereri, iar cererile ei dispar din listă. O poți debloca din „Prieteni și grupuri”.',
+    'Nu îți va mai putea trimite cereri, iar cererile ei dispar din listă. Dacă sunteți prieteni sau în grupurile tale, legătura se încheie și nu revine la deblocare. O poți debloca din „Prieteni și grupuri”.',
   'discovery.inquiry.blockedDone': 'Persoana a fost blocată.',
   'discovery.inquiry.open.title': 'Deschide profilul unui antrenor',
   'discovery.inquiry.open.link': 'Linkul profilului',

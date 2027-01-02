@@ -1,11 +1,12 @@
-// SCR-145 Inquiries (Task 504, F-078): the received ones, which the trainer accepts or declines, and the sent ones with
-// their status. The inquirer of an accepted inquiry accepts its invitation here, choosing what to share with nothing
-// ticked (BR-027). An inquiry names no account; the database decides who reads and writes each one (ADR-009).
+// SCR-145 Inquiries (Task 504, F-078): the received ones, which the trainer accepts, declines or blocks the sender of
+// (Task 1046), and the sent ones with their status. The inquirer of an accepted inquiry accepts its invitation here,
+// choosing what to share with nothing ticked (BR-027). An inquiry names no account; the database decides who reads and
+// writes each one (ADR-009).
 import { useCallback, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { formatDay, t } from '@reps/i18n';
 import { tS3 } from '@reps/i18n/screens-s3';
-import type { AcceptInvitationError, InquiryData } from '@reps/domain-discovery/data';
+import type { AcceptInvitationError, InquiryCommandError, InquiryData } from '@reps/domain-discovery/data';
 import type { Inquiry } from '@reps/domain-discovery/model';
 import type { AccountId } from '@reps/shared/ids';
 import {
@@ -20,6 +21,7 @@ import {
   ScreenTitle,
   StatusTag,
   TextField,
+  useFocusAfterRemoval,
   useFocusWhenLost,
   useLoad,
   useToast,
@@ -41,6 +43,10 @@ export interface InquiriesScreenProps {
 export function InquiriesScreen(props: InquiriesScreenProps): ReactElement {
   const { data } = props;
   const [list, reload] = useLoad(useCallback(() => data.listInquiries(), [data]));
+  const received = useRef<HTMLHeadingElement>(null);
+  const watchRemoval = useFocusAfterRemoval();
+  // A block takes every inquiry of that person off the list: the next one, else the heading, takes the focus.
+  const beforeBlock = (card: Element | null) => watchRemoval(card, () => received.current);
   return (
     <div className="screen discovery">
       <ScreenTitle>{tS3('discovery.inquiry.title')}</ScreenTitle>
@@ -55,7 +61,9 @@ export function InquiriesScreen(props: InquiriesScreenProps): ReactElement {
                 // Each inquiry is a card of its own: the section is one only while it has none.
                 className={rows.length === 0 ? 'card discovery__section' : 'discovery__section'}
               >
-                <h2>{tS3(sent ? 'discovery.inquiry.sent' : 'discovery.inquiry.received')}</h2>
+                <h2 {...(sent ? {} : { ref: received, tabIndex: -1 })}>
+                  {tS3(sent ? 'discovery.inquiry.sent' : 'discovery.inquiry.received')}
+                </h2>
                 {rows.length === 0 ? (
                   <EmptyState
                     text={tS3(sent ? 'discovery.inquiry.sentEmpty' : 'discovery.inquiry.receivedEmpty')}
@@ -71,7 +79,7 @@ export function InquiriesScreen(props: InquiriesScreenProps): ReactElement {
                   <ul className="discovery__list discovery__section">
                     {rows.map((inquiry) => (
                       <li key={inquiry.id}>
-                        <InquiryCard {...props} inquiry={inquiry} reload={reload} />
+                        <InquiryCard {...props} inquiry={inquiry} reload={reload} beforeBlock={beforeBlock} />
                       </li>
                     ))}
                   </ul>
@@ -84,7 +92,11 @@ export function InquiriesScreen(props: InquiriesScreenProps): ReactElement {
   );
 }
 
-type CardProps = InquiriesScreenProps & { inquiry: Inquiry; reload: () => void };
+type CardProps = InquiriesScreenProps & {
+  inquiry: Inquiry;
+  reload: () => void;
+  beforeBlock: (card: Element | null) => void;
+};
 
 const STATUS_TONE = { sent: 'info', accepted: 'ok', declined: 'neutral' } as const;
 
@@ -129,8 +141,70 @@ function InquiryCard(props: CardProps): ReactElement {
             ) : null}
           </>
         ) : null}
+        {!inquiry.sent ? <BlockSender {...props} /> : null}
       </div>
     </Card>
+  );
+}
+
+const answerFailure = (kind: InquiryCommandError['kind']): string =>
+  commonFailure(kind) ?? tS3(kind === 'not_found' ? 'discovery.inquiry.gone' : 'discovery.inquiry.failed');
+
+/** The trainer blocks whoever sent a received inquiry, in any status. */
+function BlockSender({ data, accountId, inquiry, reload, beforeBlock }: CardProps): ReactElement {
+  const toast = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const actions = useRef<HTMLDivElement>(null);
+
+  const block = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setFailure(null);
+    const input = { inquiryId: inquiry.id };
+    const result = await runWithPending(pendingKey(accountId, 'discovery_block_inquirer'), input, (operationId) =>
+      data.blockInquirer(input, { operationId, accountId }),
+    );
+    inFlight.current = false;
+    setBusy(false);
+    if (result.ok) {
+      toast.show({ text: tS3('discovery.inquiry.blockedDone'), tone: 'ok' });
+      beforeBlock(actions.current?.closest('li') ?? null);
+      reload();
+      return;
+    }
+    setFailure(answerFailure(result.error.kind));
+  };
+
+  return (
+    <>
+      <div ref={actions} className="discovery__actions">
+        <Button variant="secondary" busy={busy} onPress={() => setConfirming(true)}>
+          {tS3('discovery.inquiry.block')}
+        </Button>
+      </div>
+      {failure ? (
+        <p className="field__error" role="alert">
+          {failure}
+        </p>
+      ) : null}
+      <ConfirmDialog
+        open={confirming}
+        title={tS3('discovery.inquiry.blockConfirm')}
+        body={tS3('discovery.inquiry.blockBody')}
+        confirmLabel={tS3('discovery.inquiry.block')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => {
+          setConfirming(false);
+          void block();
+        }}
+        onCancel={() => setConfirming(false)}
+      />
+    </>
   );
 }
 
@@ -179,10 +253,7 @@ function Answer({ data, accountId, inquiry, reload }: CardProps): ReactElement {
       reload();
       return;
     }
-    setFailure(
-      commonFailure(result.error.kind) ??
-        tS3(result.error.kind === 'not_found' ? 'discovery.inquiry.gone' : 'discovery.inquiry.failed'),
-    );
+    setFailure(answerFailure(result.error.kind));
   };
 
   return (

@@ -29,7 +29,7 @@ import {
   useTheme,
 } from '@reps/ui-native';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { FEATURE_F_018, FEATURE_F_052, FEATURE_F_108 } from '../feature-constants.ts';
 import { PLACES_HREF, ROUTINES_HREF, SCHEDULE_HREF } from '../routes.ts';
@@ -57,11 +57,12 @@ const NO_UNREAD: ReadonlySet<string> = new Set();
 /**
  * `summary`: what the route shows below the workouts (Training First, ADR-053); it composes other domains.
  * `readUnread`: the sessions with an unread trainer note (F-022), from the route for the same reason; it must be stable.
+ * `null` is a failed read: the tags shown stay.
  */
 export function WorkoutsScreen({
   summary,
   readUnread,
-}: { summary?: ReactNode; readUnread?: (() => Promise<ReadonlySet<string>>) | undefined } = {}) {
+}: { summary?: ReactNode; readUnread?: (() => Promise<ReadonlySet<string> | null>) | undefined } = {}) {
   const theme = useTheme();
   const { accountId, online, now, today } = useJournalContext();
   const [draft, setDraft] = useState<DraftState>('loading');
@@ -90,14 +91,16 @@ export function WorkoutsScreen({
   }, [accountId, today, refocus]);
 
   const [unread, setUnread] = useState(NO_UNREAD);
+  const unreadAsked = useRef(0);
+  // Only the last read asked for is shown: a slow pull never brings back the tag of a note opened since.
+  const loadUnread = useCallback(async () => {
+    const mine = ++unreadAsked.current;
+    const found = (await readUnread?.()) ?? null;
+    if (found && mine === unreadAsked.current) setUnread(found);
+  }, [readUnread]);
   useEffect(() => {
-    if (!readUnread || accountId === null) return;
-    let live = true;
-    void readUnread().then((found) => live && setUnread(found));
-    return () => {
-      live = false;
-    };
-  }, [readUnread, accountId, refocus]);
+    if (accountId !== null) void loadUnread();
+  }, [loadUnread, accountId, refocus]);
 
   // One finish at a time, on the draft as stored now; null when that workout is no longer the stored one.
   const finishStored = (copy: WorkoutDraft) =>
@@ -206,13 +209,11 @@ export function WorkoutsScreen({
     setSessions(found.ok ? found.value : 'failed');
   };
 
-  const refresh = async () => {
-    const [found, list, notes] = await Promise.all([
+  const refreshWorkouts = async () => {
+    const [found, list] = await Promise.all([
       strengthData.loadDraft(accountId),
       strengthData.listSessions(null, null, readSize.current),
-      readUnread?.() ?? NO_UNREAD,
     ]);
-    setUnread(notes);
     setDraft(found.ok ? found.value : 'unreadable');
     setRefreshError(list.ok ? null : list.error);
     if (list.ok) return setSessions(list.value);
@@ -241,7 +242,7 @@ export function WorkoutsScreen({
 
   const current = typeof draft === 'object' ? draft : null;
   return (
-    <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
+    <Screen scroll refreshControl={<PullToRefresh onRefresh={() => Promise.all([refreshWorkouts(), loadUnread()])} />}>
       <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <HeroImage art="antrenamente" variant="thumb" />
         <AppText variant="title">{t('workouts.title')}</AppText>

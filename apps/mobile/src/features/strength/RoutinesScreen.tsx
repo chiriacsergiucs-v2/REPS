@@ -93,7 +93,7 @@ export function RoutinesScreen() {
       ) : null}
       {routines.status === 'ready'
         ? routines.value.map((routine) => (
-            <Surface key={routine.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+            <Surface key={routine.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
               <AppText accessibilityRole="header">{routine.name}</AppText>
               <AppText color="muted">
                 {routine.weekday === null ? tRoutines('routines.noDay') : tRoutines(`routines.day.${routine.weekday}`)}

@@ -120,7 +120,7 @@ function SavedMeals(props: Common) {
         ? meals.value.map((meal, index) => {
             const names = meal.lines.flatMap((line) => (line.foodName ? [line.foodName] : []));
             return (
-              <Surface key={meal.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+              <Surface key={meal.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space2 }}>
                   <View style={{ flex: 1, gap: theme.spacing.space1 }}>
                     <AppText accessibilityRole="header" size={18}>

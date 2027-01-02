@@ -33,6 +33,7 @@ import {
   ListRow,
   Screen,
   StatTile,
+  StatusBanner,
   TextButton,
   TextField,
   useTheme,
@@ -63,11 +64,17 @@ type Context = { accountId: AccountId; online: boolean; today: CivilDate; zone: 
 
 type Source = Pick<LabelEntryDraft, 'foodName' | 'labelEnergyValue' | 'energyUnit' | 'basis' | 'macros' | 'recipeId'>;
 
-export function RecipeScreen({ recipeId }: { recipeId: Uuid }) {
+/** `copied`: the recipe was just copied from the library (F-128); the screen says so. */
+export function RecipeScreen({ recipeId, copied = false }: { recipeId: Uuid; copied?: boolean }) {
   const { accountId, online, today, zone } = useJournalContext();
   if (accountId === null) return null;
   return (
-    <RecipeView key={[accountId, recipeId].join(':')} recipeId={recipeId} ctx={{ accountId, online, today, zone }} />
+    <RecipeView
+      key={[accountId, recipeId].join(':')}
+      recipeId={recipeId}
+      copied={copied}
+      ctx={{ accountId, online, today, zone }}
+    />
   );
 }
 
@@ -90,7 +97,7 @@ async function readRecipe(accountId: AccountId, recipeId: Uuid) {
   });
 }
 
-function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
+function RecipeView({ recipeId, copied, ctx }: { recipeId: Uuid; copied: boolean; ctx: Context }) {
   const theme = useTheme();
   const { accountId, today } = ctx;
   const [load, reload] = useLoad(() => readRecipe(accountId, recipeId), {
@@ -141,6 +148,7 @@ function RecipeView({ recipeId, ctx }: { recipeId: Uuid; ctx: Context }) {
       <AppText variant="title" accessibilityRole="header">
         {recipe?.name ?? t('nav.food')}
       </AppText>
+      {copied ? <StatusBanner message={tRecipe('food.library.copied')} /> : null}
       {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {recipe && loaded ? (

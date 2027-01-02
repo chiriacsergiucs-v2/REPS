@@ -56,6 +56,8 @@ export const ROUTE_PATHS = {
   /** F-099, F-115, F-119 recipes (web RT-49 tab, RT-81, RT-83) and F-118 grocery list (web RT-82). */
   foodRecipes: '/food/recipes',
   foodRecipe: '/food/recipe',
+  /** F-128 the recipe library (web RT-95, SCR-101). */
+  foodLibrary: '/food/library',
   foodRecipeBuilder: '/food/recipe-builder',
   foodRecipeLink: '/food/recipe-link',
   foodGrocery: '/food/grocery',
@@ -133,6 +135,8 @@ export const foodRoutes = {
   repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),
   recipes: () => router.push(ROUTE_PATHS.foodRecipes),
   recipe: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipe, params: { id } }),
+  /** The library's search; with an id, one of its recipes. */
+  library: (id?: string) => router.push({ pathname: ROUTE_PATHS.foodLibrary, params: id ? { id } : {} }),
   /** Without an id, a new recipe. */
   recipeBuilder: (id?: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeBuilder, params: id ? { id } : {} }),
   recipeLink: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRecipeLink, params: { id } }),
@@ -177,6 +181,8 @@ export const EXPORT_HREF = '/export' as const satisfies Href;
 export const ACTIVITIES_HREF = '/activities' as const satisfies Href;
 /** Task 357: body measurements (web RT-99) and the entry screen (web RT-100, RT-101). */
 export const MEASUREMENTS_HREF = '/measurements' as const satisfies Href;
+/** Task 349: the body calculator (web RT-111, SCR-147). */
+export const CALCULATOR_HREF = '/measurements/calculator' as const satisfies Href;
 export const measurementHref = (id: string | null): Href =>
   id === null ? '/measurements/entry' : { pathname: '/measurements/entry', params: { id } };
 /** Task 901: the admin dashboard (web RT-37, SCR-061). */

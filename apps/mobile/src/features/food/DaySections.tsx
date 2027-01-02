@@ -101,7 +101,7 @@ export function MacroTotals(
   const targetOf = (macro: (typeof lines)[number]['macro']) =>
     macro === 'protein' ? targets?.proteinG : macro === 'fat' ? targets?.fatG : targets?.carbohydrateG;
   return (
-    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space6 }}>
       <AppText accessibilityRole="header">{t('food.day.macros.section')}</AppText>
       <View style={targets ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 } : {}}>
         {lines.map((line) => {
@@ -152,7 +152,7 @@ export function NutrientTotals(props: Props) {
   if (error) return <RetryBlock error={error} onRetry={retry} />;
   if (lines.length === 0) return null;
   return (
-    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space6 }}>
       <AppText accessibilityRole="header">{t('food.nutrient.section')}</AppText>
       {lines.map((line) => (
         <View key={line.nutrient}>
@@ -214,7 +214,7 @@ export function TargetProgress({ date, accountId, reloadKey, keep = false }: Pro
   const lines = view ? targetLines({ ...view, date }) : [];
   if (lines.length === 0 && !view?.error) return null;
   return (
-    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space1, padding: theme.spacing.space6 }}>
       <AppText accessibilityRole="header">{t('food.targets.title')}</AppText>
       {lines.map((line) => (
         <AppText key={line}>{line}</AppText>

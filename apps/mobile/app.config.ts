@@ -1,4 +1,4 @@
-// app.json plus what comes from the design tokens (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
+// app.json plus what is computed or checked at build time (ADR-032, Task 705; follows reserv's apps/mobile/app.config.ts).
 //
 // PLACEHOLDERS for the owner (Question 170; never invented), all marked so a build cannot be mistaken for a real one:
 //  - `android.package` `[ANDROID_APPLICATION_ID]` in app.json (`ios.bundleIdentifier` is the owner's, 2027-01-01);
@@ -10,7 +10,6 @@
 import { t } from '@reps/i18n';
 import { parseControllerIdentity } from '@reps/shared/controller';
 import { parseWebRoot } from '@reps/shared/web-origin';
-import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
@@ -82,17 +81,6 @@ const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
     return mod;
   });
 
-type ThemedValue = string | Record<string, string>;
-
-/** A colour of one theme, from tokens.json. */
-function themeColour(name: string, theme: 'dark-glass' | 'dark-solid' | 'light-solid'): string {
-  const token = tokens.color.tokens.find((entry) => entry.name === name);
-  const value = token?.value as ThemedValue | undefined;
-  const colour = typeof value === 'string' ? value : value?.[theme];
-  if (!colour) throw new Error(`tokens.json has no colour ${name}`);
-  return colour;
-}
-
 export default ({ config }: ConfigContext): ExpoConfig => {
   assertControllerSettings();
   assertWebOriginSetting();
@@ -100,11 +88,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...(config as ExpoConfig),
     name: config.name ?? 'Reps',
     slug: config.slug ?? 'reps',
-    android: {
-      ...config.android,
-      // The adaptive icon's tile colour: the dark page colour.
-      adaptiveIcon: { ...config.android?.adaptiveIcon, backgroundColor: themeColour('surface-100', 'dark-glass') },
-    },
     plugins: [
       ...(config.plugins ?? []),
       // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
@@ -126,9 +109,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // The Watercolor fonts (ADR-062), embedded in the app: fontWeight picks the face within each family.
       ['expo-font', watercolorFonts],
-      // The launch screen in the intro's black (Task 1072) with the mark, in both appearances, so nothing flashes between
-      // it and the clip's first frame.
-      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-icon.png', imageWidth: 200 }],
+      // The launch screen: the white logo on the intro's black (Task 1072) in both appearances, so nothing flashes between it
+      // and the clip's first frame.
+      ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/splash-icon-dark.png', imageWidth: 200 }],
     ],
   });
 };

@@ -66,7 +66,7 @@ function Received({ accountId, online, zone }: { accountId: AccountId; online: b
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <HeroImage art="alimente-de-la-antrenor" variant="banner" />
         <AppText variant="caption" color="focus" align="center">
           {tS4('received.shared')}
@@ -82,7 +82,7 @@ function Received({ accountId, online, zone }: { accountId: AccountId; online: b
       ) : null}
       {loaded.status === 'ready'
         ? loaded.value.map((template) => (
-            <Surface key={template.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+            <Surface key={template.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
                 <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160 }}>
                   <AppText accessibilityRole="header">{template.name}</AppText>

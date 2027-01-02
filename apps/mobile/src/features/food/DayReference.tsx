@@ -162,7 +162,7 @@ export function DayReference(props: Props) {
   const [expanded, setExpanded] = useState(false);
   if (props.entries.length === 0) return null;
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
       <TextButton
         label={tFoodExtras(expanded ? 'food.drv.hide' : 'food.drv.title')}
         expanded={expanded}

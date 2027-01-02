@@ -3,31 +3,18 @@ import type { ExpoConfig } from 'expo/config';
 import appJson from '../app.json';
 import appConfig, { assertControllerSettings } from '../app.config.ts';
 import eas from '../eas.json';
-import tokens from '@reps/tokens/tokens.json';
 
-const pageColour = (theme: string): string => {
-  const token = tokens.color.tokens.find((entry) => entry.name === 'surface-100');
-  const value = token?.value as string | Record<string, string> | undefined;
-  const colour = typeof value === 'string' ? value : value?.[theme];
-  if (!colour) throw new Error('no surface-100');
-  return colour;
-};
-const darkPage = (): string => pageColour('dark-glass');
 const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config, projectRoot: '.' } as never);
 const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
 
 describe('app.config.ts', () => {
-  it('adds the dark page colour to the adaptive icon and the black of the intro to the splash plugin', () => {
-    const config = evaluate({ ...base(), android: { adaptiveIcon: { foregroundImage: './assets/a.png' } } });
-    expect(darkPage()).toMatch(/^#[0-9a-f]{6}/);
-    expect(config.android?.adaptiveIcon).toEqual({
-      foregroundImage: './assets/a.png',
-      backgroundColor: darkPage(),
-    });
+  it('keeps the black logo tile on the adaptive icon and puts the white logo on the black of the intro in the splash', () => {
+    const config = evaluate(base());
+    expect(config.android?.adaptiveIcon?.backgroundColor).toBe('#000000');
     const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
     expect(splash).toEqual([
       'expo-splash-screen',
-      { backgroundColor: '#000000', image: './assets/splash-icon.png', imageWidth: 200 },
+      { backgroundColor: '#000000', image: './assets/splash-icon-dark.png', imageWidth: 200 },
     ]);
   });
 

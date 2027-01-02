@@ -5,8 +5,9 @@ import { AppText, CHECK_MARK, DOT_MARK, useTheme } from '@reps/ui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-const NUMBER = 44;
-const PREVIOUS = 88;
+// Narrow fixed columns: the load keeps the rest, which is little on a 375 pt phone with every column and the menu shown.
+const NUMBER = 36;
+const PREVIOUS = 72;
 const STATE = 32;
 const REPS = 40;
 const PLANNED_MARK = '○';
@@ -25,7 +26,7 @@ export function SetHeader({ previous }: { previous: boolean }) {
     </View>
   );
   return (
-    <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+    <View style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
       {cell(t('active.table.set'), { width: NUMBER })}
       {previous ? cell(t('active.table.previous'), { width: PREVIOUS }) : null}
       {cell(t('active.table.load'), { flex: 1 })}
@@ -55,7 +56,7 @@ export function SetLine(props: {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: theme.spacing.space2,
+        gap: theme.spacing.space1,
         borderRadius: theme.radius.md,
         backgroundColor: state === 'current' ? `${theme.colors.brand}1f` : 'transparent',
       }}

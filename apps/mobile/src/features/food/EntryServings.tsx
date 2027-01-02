@@ -30,7 +30,7 @@ export function EntryServings(props: {
   const food = foods.value.find((item) => item.id === foodId);
   if (!food) return null;
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
       <ServingControls
         food={food}
         list={rows.value.filter((row) => row.foodId === foodId)}

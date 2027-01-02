@@ -91,7 +91,7 @@ export function ChoiceGroup<V extends string>({
                 backgroundColor:
                   chips && selected ? theme.colors.focus : segmented ? 'transparent' : theme.colors.surface200,
                 overflow: 'hidden',
-                opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+                opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
               })}
             >
               {/* The web's brand tint (18% of the brand); the solid brand pill is the primary button's. */}

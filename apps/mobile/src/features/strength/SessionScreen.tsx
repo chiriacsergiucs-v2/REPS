@@ -241,7 +241,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
         ) : null}
       </View>
 
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <AppText variant="caption" color="muted">
           {t('active.date')}
         </AppText>

@@ -10,7 +10,7 @@ import { AppText, BackControl, Button, Card, ListRow, Screen } from '@reps/ui-na
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
-import { FEATURE_F_017, FEATURE_F_115 } from '../feature-constants.ts';
+import { FEATURE_F_017, FEATURE_F_115, FEATURE_F_128 } from '../feature-constants.ts';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { RecipeTabs } from './RecipeTabs.tsx';
@@ -63,6 +63,7 @@ function Recipes({ accountId }: { accountId: AccountId }) {
           : null}
       </Card>
       <Button label={tRecipe('food.recipe.new')} onPress={() => foodRoutes.recipeBuilder()} />
+      {FEATURE_F_128 ? <ListRow title={tRecipe('food.library.link')} onPress={() => foodRoutes.library()} /> : null}
     </Screen>
   );
 }

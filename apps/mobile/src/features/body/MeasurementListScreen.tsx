@@ -3,6 +3,7 @@
 import { bodyData, groupByKind, kindKey, measurementErrorKey, type Measurement } from '@reps/domain-body';
 import { t } from '@reps/i18n';
 import { tBody, type BodyKey } from '@reps/i18n/body';
+import { tS1 } from '@reps/i18n/screens-s1';
 import {
   AppText,
   BackControl,
@@ -20,7 +21,7 @@ import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { measurementHref } from '../routes.ts';
+import { CALCULATOR_HREF, measurementHref } from '../routes.ts';
 import { settingsBack } from '../settings/back.ts';
 import { LoadingLine, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -66,6 +67,7 @@ export function MeasurementListScreen() {
       <BackControl label={t('action.back')} onPress={settingsBack} />
       <AppText variant="title">{tBody('body.measure.title')}</AppText>
       <Button label={tBody('body.measure.add')} onPress={() => router.push(measurementHref(null))} />
+      <ListRow title={tS1('calc.title')} onPress={() => router.push(CALCULATOR_HREF)} />
       {message ? <StatusBanner tone="error" message={tBody(message)} /> : null}
       {undo ? (
         <List plain>

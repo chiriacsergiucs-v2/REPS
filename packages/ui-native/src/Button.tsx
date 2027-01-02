@@ -82,7 +82,11 @@ export function Button({
     dangerSoft: 'transparent',
     destructive: theme.colors.error,
   };
+  const outline = variant === 'secondary' || variant === 'danger';
+  const ink = disabled ? 'muted' : labelColor[variant];
   const fill = (pressed: boolean): string => {
+    // A disabled outline stays an outline, so a filled button still reads as the main one.
+    if (disabled) return outline ? 'transparent' : `${theme.colors.muted}1f`;
     if (primary) return theme.colors.brand;
     if (variant === 'destructive') return theme.colors.error;
     if (variant === 'dangerSoft') return `${theme.colors.error}1f`;
@@ -110,20 +114,20 @@ export function Button({
         borderRadius: theme.radius.pill,
         overflow: 'hidden',
         // A danger action keeps a colour cue with a thicker accent border, its label in ink (Task 818).
-        borderWidth: primary ? 0 : variant === 'danger' ? 2 : 1,
-        borderColor: edge[variant],
+        // Disabled stays readable, as on the web: a flat muted fill and a dashed edge, not faded text.
+        borderWidth: disabled ? 1 : primary ? 0 : variant === 'danger' ? 2 : 1,
+        borderStyle: disabled ? 'dashed' : 'solid',
+        borderColor: disabled ? theme.colors.controlBorder : edge[variant],
         backgroundColor: fill(pressed),
         ...(primary && !disabled
           ? { boxShadow: [{ offsetX: 0, offsetY: 8, blurRadius: 18, color: `${theme.colors.brand}4d` }] }
           : {}),
-        opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        opacity: pressed ? 0.8 : 1,
       })}
     >
-      {primary ? <PrimaryFill /> : null}
-      {selected || icon ? (
-        <Icon name={selected ? 'check' : (icon ?? 'check')} color={theme.colors[labelColor[variant]]} />
-      ) : null}
-      <AppText color={labelColor[variant]} weight={primary ? '700' : '600'} align="center" shrink>
+      {primary && !disabled ? <PrimaryFill /> : null}
+      {selected || icon ? <Icon name={selected ? 'check' : (icon ?? 'check')} color={theme.colors[ink]} /> : null}
+      <AppText color={ink} weight={primary ? '700' : '600'} align="center" shrink>
         {label}
       </AppText>
     </Pressable>

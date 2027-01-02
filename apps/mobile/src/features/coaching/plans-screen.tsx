@@ -25,9 +25,11 @@ import {
   Screen,
   StatusBanner,
   TextField,
+  useTheme,
 } from '@reps/ui-native';
 import { router, usePreventRemove } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { View } from 'react-native';
 import { confirmDiscard } from '../confirm-discard.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { planAssignHref } from '../routes.ts';
@@ -44,6 +46,7 @@ export function PlansScreen() {
 }
 
 function Plans({ accountId }: { accountId: AccountId }) {
+  const theme = useTheme();
   const read = useCallback(() => coachingPlans.listPlans({ trainerId: accountId }), [accountId]);
   const [plans, reload] = useLoad(read);
   // The plan being edited; 'new' for a create; null while the form is closed.
@@ -93,10 +96,14 @@ function Plans({ accountId }: { accountId: AccountId }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="planuri-de-antrenament" variant="banner" />
-      <AppText accessibilityRole="header" variant="title">
-        {tS4('plans.title')}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4 }}>
+        <AppText accessibilityRole="header" variant="title" shrink>
+          {tS4('plans.title')}
+        </AppText>
+        <View style={{ marginLeft: 'auto' }}>
+          <HeroImage art="planuri-de-antrenament" variant="thumb" />
+        </View>
+      </View>
       {plans.status === 'loading' ? <LoadingLine /> : null}
       {plans.status === 'error' ? <RetryBlock error={plans.error} onRetry={reload} /> : null}
       {plans.status === 'ready' && plans.value.length === 0 ? <AppText>{tS4('plans.empty')}</AppText> : null}

@@ -22,6 +22,7 @@ export type ArtName =
   | 'export-csv'
   | 'idei-de-mese'
   | 'import-csv'
+  | 'intra-in-cont'
   | 'invita-un-client'
   | 'istoric'
   | 'lista-de-azi'

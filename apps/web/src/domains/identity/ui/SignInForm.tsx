@@ -53,7 +53,7 @@ export function SignInForm(props: SignInFormProps): ReactElement {
         {step === 'code' ? <span key={props.resends}>{t('auth.codeSent', { email: props.email })}</span> : null}
       </div>
       {step === 'email' ? (
-        <>
+        <section className="card signin__card">
           <TextField
             key="email"
             id={EMAIL_ID}
@@ -67,7 +67,7 @@ export function SignInForm(props: SignInFormProps): ReactElement {
           <Button variant="primary" type="submit" busy={busy}>
             {busy ? t('state.loading') : t('auth.sendCode')}
           </Button>
-        </>
+        </section>
       ) : (
         <>
           <section className="card signin__card">

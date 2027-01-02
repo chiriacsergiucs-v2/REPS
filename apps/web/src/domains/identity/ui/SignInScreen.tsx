@@ -6,6 +6,7 @@ import { signInMessage } from '@reps/app-core/sign-in';
 import { t, type MessageKey } from '@reps/i18n';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { type Session, validateCode, validateEmail } from '@reps/domain-identity/model';
+import { HeroImage } from '../../../ui-kit/index.ts';
 import { SignInForm } from './SignInForm.tsx';
 import './identity.css';
 
@@ -106,10 +107,15 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
 
   return (
     <div className="screen signin">
-      <h1 id={titleId} tabIndex={-1} className="screen__title">
-        {t('auth.title')}
-      </h1>
-      <p className="signin__context">{t('auth.product')}</p>
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="intra-in-cont" variant="thumb" />
+        <div className="screen-header__text">
+          <h1 id={titleId} tabIndex={-1} className="screen__title">
+            {t('auth.title')}
+          </h1>
+          <p className="signin__context">{t('auth.product')}</p>
+        </div>
+      </div>
       <SignInForm
         step={step}
         email={email}

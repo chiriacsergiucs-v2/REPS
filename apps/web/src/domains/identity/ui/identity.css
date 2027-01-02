@@ -9,6 +9,9 @@
   overflow-wrap: break-word;
 }
 .signin__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
 }
 /* The weekdays as wrapped chips. */
@@ -57,6 +60,7 @@
 .signin__invite,
 .signin__legal {
   display: flex;
+  justify-content: center;
 }
 @media (min-width: 600px) {
   .signin,

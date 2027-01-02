@@ -10,22 +10,26 @@ import {
   BackControl,
   Button,
   Card,
+  HeroImage,
   OfflineBanner,
   Screen,
   StatusBanner,
   type SubmitAttempt,
+  TextButton,
   TextField,
   useSubmitErrors,
+  useTheme,
 } from '@reps/ui-native';
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { PRIVACY_HREF } from '../routes.ts';
 import { useSession } from '../../session/session.tsx';
 
 export function SignInScreen() {
   const router = useRouter();
+  const theme = useTheme();
   const online = useOnline();
   const { account, identity, signedIn, expired } = useSession();
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -97,11 +101,19 @@ export function SignInScreen() {
       <BackControl label={t('action.back')} onPress={step === 'email' ? () => router.back() : toEmail} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {expired ? <StatusBanner message={t('auth.expired')} /> : null}
-      <AppText variant="title">{t('auth.title')}</AppText>
+      <View style={{ alignItems: 'center', gap: theme.spacing.space2 }}>
+        <HeroImage art="intra-in-cont" variant="thumb" />
+        <AppText variant="title" align="center" accessibilityRole="header">
+          {t('auth.title')}
+        </AppText>
+        <AppText align="center" color="muted">
+          {t('auth.product')}
+        </AppText>
+      </View>
       {errorKey ? <StatusBanner tone="error" message={t(errorKey)} /> : null}
       {step === 'code' ? <AppText>{t('auth.codeSent', { email })}</AppText> : null}
       {step === 'email' ? (
-        <>
+        <Card>
           <TextField
             ref={fieldRef('email')}
             label={t('auth.email.label')}
@@ -119,7 +131,7 @@ export function SignInScreen() {
             disabled={busy}
             onPress={() => void send(() => setStep('code'))}
           />
-        </>
+        </Card>
       ) : (
         <>
           <Card>
@@ -150,7 +162,9 @@ export function SignInScreen() {
           <Button label={t('auth.changeEmail')} variant="secondary" onPress={toEmail} />
         </>
       )}
-      <Button label={t('legal.privacyLink')} variant="secondary" onPress={() => router.push(PRIVACY_HREF)} />
+      <View style={{ alignItems: 'center' }}>
+        <TextButton label={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
+      </View>
     </Screen>
   );
 }

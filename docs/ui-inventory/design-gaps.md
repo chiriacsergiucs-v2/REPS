@@ -30,6 +30,14 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 | SCR-001 Intră în cont, code step | Web | same | Drawing stacks "Trimite alt cod" and "Schimbă adresa" in a column; app keeps the existing centred wrap | Kept existing `signin__secondary` layout |
 
 Cod de invitație: open 1, skipped 4, fixed 1.
+| Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor), d628eadb7cc841dd9b641b5c25e7c72d | Drawing's email placeholder "nume@exemplu.ro" has no data source (no i18n key) | Skipped, no placeholder added |
+| Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor) | Drawn title "Intră în cont" differs from app key auth.title "Intră în cont sau creează unul" | Kept app copy; no text change |
+| Intră în cont (SCR-001 sign-in) | Web | Intră în cont (Watercolor) | Drawn illustration is 144 px; layout rule puts a thumb above the title | Thumb 88 px per watercolor-rules. Painting cropped from the drawing's own screenshot to a 312 px square (below the ~512 px target). Usage rights unverified: owner to confirm (legal item) |
+| Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Drawn email placeholder has no data source | Skipped, no placeholder added |
+| Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Drawn link "Am un cod de invitație" is not on the mobile sign-in; route /invitation-code exists elsewhere | Not added: it would add a behaviour. Owner to decide |
+| Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Subtitle auth.product was absent on mobile; drawn | Added with the existing key auth.product |
+| Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Same painting and size gap as web | Same art file (intra-in-cont) as web; thumb 88 px |
+| Intră în cont (SCR-001 sign-in) | Mobile | Intră în cont (Watercolor) | Privacy link was a bordered button; drawn as blue text link | TextButton (link tone), same action |
 
 ## Tab restyle
 

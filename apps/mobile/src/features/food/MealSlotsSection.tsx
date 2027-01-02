@@ -27,8 +27,8 @@ import {
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
-import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { View, type TextInput } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { readFailureText } from '../read-failure.ts';
 import { Row } from '../ui.tsx';
@@ -53,8 +53,15 @@ export function MealSlotsSection(props: {
   const [message, setMessage] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
   const inFlight = useRef(false);
   const nextKey = useRef(0);
+  const moves = useRef(0);
+  const refusedInput = useRef<ComponentRef<typeof TextInput>>(null);
   const theme = useTheme();
   useAnnounce(moved, { everywhere: true });
+
+  // Every refusal goes to its field, also when the message did not change.
+  useEffect(() => {
+    if (refusedField) refusedInput.current?.focus();
+  }, [refusedField]);
 
   useEffect(() => {
     let live = true;
@@ -97,7 +104,10 @@ export function MealSlotsSection(props: {
     const rows = [...draft.rows];
     rows.splice(to, 0, ...rows.splice(from, 1));
     change(rows);
-    setMoved(tMeals('food.meals.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) }));
+    const text = tMeals('food.meals.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) });
+    // Two moves can read the same; the trailing space on every other one makes the second be said too.
+    moves.current += 1;
+    setMoved(moves.current % 2 ? text : `${text}\u00a0`);
   };
   const refuse = (index: number, code: string) => {
     const key = code === 'too_long' ? 'food.meals.renameTooLong' : 'food.meals.renameRequired';
@@ -164,7 +174,7 @@ export function MealSlotsSection(props: {
                   editable={!saving}
                   autoFocus={row.id === undefined}
                   onChangeText={(label) => change(draft.rows.map((old) => (old === row ? { ...old, label } : old)))}
-                  {...(refusedField?.index === i ? { errorText: refusedField.text } : {})}
+                  {...(refusedField?.index === i ? { errorText: refusedField.text, ref: refusedInput } : {})}
                 />
                 <Row>
                   <TextButton
@@ -203,7 +213,16 @@ export function MealSlotsSection(props: {
             }
           />
           <Button variant="secondary" label={tMeals('food.meals.renameSave')} disabled={saving} onPress={submit} />
-          <Button variant="secondary" label={t('action.cancel')} disabled={saving} onPress={() => setDraft(null)} />
+          <Button
+            variant="secondary"
+            label={t('action.cancel')}
+            disabled={saving}
+            onPress={() => {
+              setDraft(null);
+              setRefusedField(null);
+              setMessage(null);
+            }}
+          />
         </>
       ) : (
         <Button

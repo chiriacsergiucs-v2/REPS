@@ -24,6 +24,7 @@ import {
   TextField,
   ReadError,
   useFocusAfterRemoval,
+  useFocusRefusal,
 } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 import './food.css';
@@ -53,6 +54,8 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   const addButton = useRef<HTMLButtonElement>(null);
   const movedBy = useRef<HTMLElement | null>(null);
   const nextKey = useRef(0);
+  const moves = useRef(0);
+  const [list, refused] = useFocusRefusal<HTMLOListElement>();
   const watchRemoval = useFocusAfterRemoval();
 
   // Closing the form returns focus to the button that opened it.
@@ -117,12 +120,16 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
     rows.splice(to, 0, ...rows.splice(from, 1));
     movedBy.current = document.activeElement as HTMLElement | null;
     change(rows);
-    setMoved(tMeals('food.meals.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) }));
+    const text = tMeals('food.meals.moved', { from: String(from + 1), to: String(to + 1), total: String(rows.length) });
+    // Two moves can read the same; the trailing space on every other one makes the second be said too.
+    moves.current += 1;
+    setMoved(moves.current % 2 ? text : `${text}\u00a0`);
   };
   const refuse = (index: number, code: string) => {
     const text = tMeals(code === 'too_long' ? 'food.meals.renameTooLong' : 'food.meals.renameRequired');
     setMessage({ tone: 'error', text });
     setFieldError({ index, text });
+    refused();
   };
   const show = (next: MealSlot[]) => {
     setLoad({ kind: 'ready', slots: next });
@@ -181,7 +188,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
           }}
         >
           <p>{tMeals('food.meals.orderHint')}</p>
-          <ol className="food__list food__steps">
+          <ol ref={list} className="food__list food__steps">
             {draft.rows.map((row, i) => {
               const n = String(i + 1);
               const named = (action: string) => tMeals('food.meals.named', { action, n });
@@ -250,7 +257,9 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
             <Button
               variant="secondary"
               onPress={() => {
-                if (!inFlight.current) close();
+                if (inFlight.current) return;
+                close();
+                setMessage(null);
               }}
             >
               {t('action.cancel')}

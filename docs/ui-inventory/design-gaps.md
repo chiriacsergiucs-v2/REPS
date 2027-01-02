@@ -60,3 +60,12 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Jurnal (home, SCR-010) | mobile | same | Same "Istoric" vs "Grafice" label gap (features/dashboard/screens.tsx). Drawing's date line had no mobile equivalent. | Date line under the title added (same format as web). Banner painting added (theme via useDesign). Cards, rows and actions kept. |
 | Jurnal (home, SCR-010) | web, mobile | same | Drawing shows no painting in the Antrenament card; existing banner (original-b/f-work) kept, not removed. | Not changed. |
 | Jurnal (home, SCR-010) | mobile | same | Drawing section headings are 18px 600; mobile widget titles use the body role header (features/dashboard/Host.tsx). Not restyled in this pass. | Not changed. |
+| Mâncare (food day, SCR-011) | web, mobile | Stitch "Mâncare (Canonic)", project 9898912887621357857, screen caf29350f3274a7c980077d6631c1bf1 (804×4042, mobile) | Header painting (bowl, greens): no art in packages/tokens/art for this screen; painting not generated. | Not done. Needs owner decision: generate the painting (watercolor-screen steps 1-6) or leave the header without art. |
+| Mâncare | web, mobile | same | Eyebrow "Jurnal zilnic": no i18n key in packages/i18n/src/ro-food.ts. | Not added. Needs the key added to the domain file. |
+| Mâncare | web, mobile | same | Calorie ring "70%", "720 kcal rămase", "din 2.400 kcal": no remaining-energy value on this screen; goal text exists only inside GoalSlot (web) and GoalLines (mobile). | Not added. Needs owner decision on the source of "remaining" kcal. |
+| Mâncare | web, mobile | same | Macro gram bars with targets ("112 / 150 g"): drawn by TargetSlot / TargetProgress, not by this screen's markup. | Not restyled here. |
+| Mâncare | web | same | Water and fasting cards in a 2-column grid: markup is in WaterSection.tsx and FastingSection.tsx. | Not restyled here. |
+| Mâncare | web, mobile | same | Quick links as a 2-column tile grid: links come from slot components (MoreLinks, save meal, ideas, trends, plan, own foods, report, analysis, share) with differing markup. | Kept as the existing list card. |
+| Mâncare | web | same | Date row in a card. DateStepper is shared ui-kit. | Wrapped in .food__stepper (food.css, scoped to .food--day). ui-kit untouched. |
+| Mâncare | web | same | Meal icon buttons (search, barcode, plus) at least 44 px; macros stacked; add button full width. | Done in food.css under .food--day. |
+| Mâncare | mobile | same | Day totals and goal block in one card. | Done: Card from @reps/ui-native in apps/mobile/src/features/food/DayScreen.tsx. |

@@ -676,3 +676,33 @@ p > .food__energy {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
 }
+
+/* Food day (Canonic drawing): a larger title, the date in a card, meal icons at 44 px, macros stacked, the add button full width. */
+.food--day > .screen__title {
+  font-size: 2rem;
+  line-height: 2.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.food--day .food__stepper {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food--day .food__meal .btn--icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.food--day .food__macros > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.food--day .food__add > .btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+}

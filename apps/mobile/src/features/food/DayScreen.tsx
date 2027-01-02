@@ -23,6 +23,7 @@ import {
   AppText,
   BottomSheet,
   Button,
+  Card,
   IconButton,
   List,
   ListRow,
@@ -269,8 +270,12 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
-      {day ? <DayTotalsLines totals={day.totals} /> : null}
-      {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
+      {day ? (
+        <Card>
+          <DayTotalsLines totals={day.totals} />
+          <GoalLines goals={goals} date={shown} totals={day.totals} />
+        </Card>
+      ) : null}
       {day && goalsError ? <RetryBlock error={goalsError} onRetry={reload} /> : null}
       <Button icon="plus" label={t('journal.addFood')} onPress={() => setAdding(true)} />
       <BottomSheet

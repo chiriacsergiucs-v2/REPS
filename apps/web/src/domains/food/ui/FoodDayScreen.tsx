@@ -223,34 +223,36 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const go = (d: CivilDate) => nav.go(nav.day(d), { replace: true });
 
   return (
-    <div className="screen food">
+    <div className="screen food food--day">
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('food.day.title')}
       </h1>
-      <DateStepper
-        mode="day"
-        value={date}
-        today={today}
-        onChange={go}
-        onPick={(raw) => {
-          const picked = parseCivilDate(raw);
-          if (picked.ok) go(picked.value);
-        }}
-        after={
-          date !== today ? (
-            <Button
-              variant="secondary"
-              onPress={() => {
-                go(today);
-                // "Azi" leaves with the step: focus goes to the heading, not to the page.
-                heading.current?.focus();
-              }}
-            >
-              {t('date.today')}
-            </Button>
-          ) : null
-        }
-      />
+      <div className="food__stepper">
+        <DateStepper
+          mode="day"
+          value={date}
+          today={today}
+          onChange={go}
+          onPick={(raw) => {
+            const picked = parseCivilDate(raw);
+            if (picked.ok) go(picked.value);
+          }}
+          after={
+            date !== today ? (
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  go(today);
+                  // "Azi" leaves with the step: focus goes to the heading, not to the page.
+                  heading.current?.focus();
+                }}
+              >
+                {t('date.today')}
+              </Button>
+            ) : null
+          }
+        />
+      </div>
       {/* The stepper above stays mounted across dates, so it keeps focus and announces; the day below starts fresh. */}
       <DayBody key={date} {...props} heading={heading} />
     </div>

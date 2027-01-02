@@ -228,7 +228,9 @@ export function DashboardHost({
         <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
             <View style={{ flex: 1 }}>
-              <AppText accessibilityRole="header">{title}</AppText>
+              <AppText accessibilityRole="header" weight="600">
+                {title}
+              </AppText>
             </View>
             {dashboard.editing && visible.length > 1 ? (
               <Sortable.Handle>

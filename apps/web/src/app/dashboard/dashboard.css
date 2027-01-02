@@ -31,6 +31,13 @@
   overflow-wrap: anywhere;
 }
 
+/* Watercolor widget heading: 18px, 600 (watercolor-rules, Surfaces and sections). */
+.widget > h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
 .widget--S {
   grid-column: span 1;
   padding: var(--space-4);
@@ -139,10 +146,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Watercolor calendar (drawing: round day chips, solid blue for a trained day). */
 .widget__day {
   display: grid;
+  place-items: center;
+  aspect-ratio: 1;
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
 }
 
 .widget__day--done {

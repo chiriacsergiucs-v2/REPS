@@ -143,6 +143,7 @@ button.row__main {
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--card-fill, var(--raised));
+  box-shadow: var(--card-shadow);
   text-align: center;
   animation-name: dialog-in;
 }

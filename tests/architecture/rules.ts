@@ -96,9 +96,10 @@ const PACKAGES: Record<string, RegExp> = {
   domain: /^react(?:-dom)?$/,
   // The mobile app: React, React Native and the Expo and storage libraries of its package.json, and the native date
   // picker the owner approved in Question 763 (2026-12-17).
+  // @shopify/react-native-skia draws the sign-in barbell (Task 1074; standing approval of 2026-12-26).
   // react-native-view-shot captures a screen's picture on the device (owner decision 2026-12-23, Tasks 897, 909).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-svg|expo|expo-(?:blur|camera|constants|crypto|dev-client|document-picker|file-system|font|haptics|image-manipulator|image-picker|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar|video)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|react-native-view-shot)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|react-native-sortables|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-svg|expo|expo-(?:blur|camera|constants|crypto|dev-client|document-picker|file-system|font|haptics|image-manipulator|image-picker|keep-awake|linking|network|notifications|print|router|secure-store|sharing|splash-screen|status-bar|video)|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker|@shopify\/react-native-skia|react-native-view-shot)$/,
   model: /^$/,
   'domain-package': /^$/,
 };

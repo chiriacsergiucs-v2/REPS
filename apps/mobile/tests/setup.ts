@@ -43,6 +43,9 @@ jest.mock('expo-video', () => ({
   VideoView: () => null,
 }));
 
+// Task 1074: the sign-in barbell is a Skia shader, which has no native side under Jest; it is decoration.
+jest.mock('../src/features/identity/SignInScene.tsx', () => ({ SignInScene: () => null, LIFT_MS: 0 }));
+
 // Tasks 896, 897, 909: the print and view-capture modules have no native side under Jest.
 jest.mock('expo-print', () => ({ printAsync: jest.fn(async () => undefined) }));
 jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => '') }));

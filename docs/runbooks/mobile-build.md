@@ -223,9 +223,23 @@ whole number).
 - `expo-video` 58.0.14 (owner request 2027-01-02; the version `bundledNativeModules.json` names is `~58.0.14`; MIT) plays
   it. Its config plugin is not listed: background playback and picture in picture stay off. It needs a new native build.
 
+## Sign-in barbell (Task 1074)
+
+- `src/features/identity/SignInScene.tsx` draws a 3D barbell above the sign-in form and, at rest, on the welcome screen.
+  The name, the `@` and the domain of the address light three zones of the bar, a valid address lights the collars, each
+  digit of the code loads one plate, a refusal turns the lit parts to the error colour and a verified code lifts the bar
+  for 0.65 s before the app opens. It gets lengths and counts only, never the address or the code.
+- It is one fragment shader (`barbell-shader.ts`): no model, texture or network. It draws only while a value moves, at two
+  device pixels a point at most. With Reduce Motion the plates, the camera and the bar stay still and only colours change.
+- `@shopify/react-native-skia` 2.14.0 (the version `bundledNativeModules.json` names; MIT) runs it. No install script; its
+  binaries are npm packages. Its docs put the added download at about 6 MB on iOS and 4 MB on Android (not measured
+  here). It needs a new native build. Version 3 is not used: it downloads binaries during the native build.
+- Seen on the iPhone 17 and iPhone SE simulators (iOS 27.0) in a development build, with a stand-in for the backend.
+  Not run on Android or on a real phone, and the frame rate is not measured.
+
 ## Unverified
 
-Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,
+Unless a section says so, nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,
 the lint and the Android release build on a GitHub runner (Task 911). Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`Intl.PluralRules` is missing there, so `packages/i18n` has its own Romanian rule);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); that the
 EAS CLI honours `EXPO_NO_TELEMETRY`; and the EAS profiles

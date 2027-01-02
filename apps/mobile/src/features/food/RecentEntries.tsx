@@ -30,6 +30,7 @@ export function RecentEntries({ date, meal }: { date: CivilDate; meal: Uuid | nu
           iconTone={TONES[index % TONES.length] ?? 'brand'}
           title={entryName(entry)}
           subtitle={meta}
+          onPress={() => foodRoutes.copy(entry.id, { date, ...(meal ? { meal } : {}) })}
           trailing={
             <IconButton
               icon="plus"

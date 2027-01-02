@@ -171,7 +171,14 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
               })}
             />
           </Card>
-          <LogAmount food={state.food} accountId={accountId} online={online} today={today} zone={zone} />
+          <LogAmount
+            food={state.food}
+            accountId={accountId}
+            online={online}
+            today={day}
+            meal={mealSlotId}
+            zone={zone}
+          />
           <Button variant="secondary" icon="barcode" label={t('food.scan.again')} onPress={again} />
         </>
       ) : null}

@@ -256,7 +256,7 @@ describe('move panel on the day view (Task 204)', () => {
   it('adds from a meal button with that meal', async () => {
     await open(dayView());
     await press(tSlot('food.entry.slot.add', { slot: dinner.label }));
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/food/label', params: { date: DAY, meal: dinner.id } });
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/food/search', params: { date: DAY, meal: dinner.id } });
   });
 });
 

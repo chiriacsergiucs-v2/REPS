@@ -15,7 +15,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, Checkbox, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Chip, List, ListRow, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { FEATURE_F_100, FEATURE_F_105 } from '../feature-constants.ts';
@@ -46,6 +46,7 @@ export function CatalogSearch({
   showFavourites?: boolean;
 }) {
   const theme = useTheme();
+  const [limit, setLimit] = useState(10);
   const [query, setQuery] = useState('');
   const [problem, setProblem] = useState<ReturnType<typeof catalogQueryProblem>>(null);
   const [load, setLoad] = useState<Load>({ kind: 'idle' });
@@ -64,6 +65,7 @@ export function CatalogSearch({
   const [onlyVerified, setOnlyVerified] = useState(false);
 
   const search = (verifiedOnly = onlyVerified) => {
+    setLimit(10);
     const request = ++newest.current;
     const bad = catalogQueryProblem(query);
     setProblem(bad);
@@ -91,26 +93,34 @@ export function CatalogSearch({
     (p) => isOn(p.id) && (!onlyVerified || p.verification === 'verified'),
   );
 
-  const results = (products: ReadonlyArray<CatalogProduct>) =>
-    products.map((found) => (
-      // The key keeps each product's star with its product.
-      <Result
-        key={found.id}
-        product={found}
-        onPick={onPick}
-        star={
-          marks && marked.status === 'ready' ? (
-            <FavouriteStar
-              {...marks}
-              reference={{ catalogProductId: found.id }}
-              name={found.name}
-              on={isOn(found.id)}
-              onChange={(on) => setChanged((prev) => new Map(prev).set(found.id, on))}
-            />
-          ) : null
-        }
-      />
-    ));
+  const results = (products: ReadonlyArray<CatalogProduct>) => (
+    <>
+      <List>
+        {products.slice(0, limit).map((found) => (
+          // The key keeps each product's star with its product.
+          <Result
+            key={found.id}
+            product={found}
+            onPick={onPick}
+            star={
+              marks && marked.status === 'ready' ? (
+                <FavouriteStar
+                  {...marks}
+                  reference={{ catalogProductId: found.id }}
+                  name={found.name}
+                  on={isOn(found.id)}
+                  onChange={(on) => setChanged((prev) => new Map(prev).set(found.id, on))}
+                />
+              ) : null
+            }
+          />
+        ))}
+      </List>
+      {products.length > limit ? (
+        <Button variant="secondary" label={t('action.showMore')} onPress={() => setLimit(limit + 10)} />
+      ) : null}
+    </>
+  );
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
     products.length > 0 ? (
       <AppText variant="caption" color="muted">
@@ -154,30 +164,40 @@ export function CatalogSearch({
               : { hint: t('food.catalog.search.short') })}
           />
         )}
-        {marks ? (
-          <Checkbox
-            label={tFoodMarks('food.favourite.only')}
-            checked={onlyFavourites}
-            onChange={(next) => {
-              setOnlyFavourites(next);
-              // Reads again, so a star added from a search result is listed; this screen's own saves still win.
-              if (next) reloadMarks();
-            }}
-          />
-        ) : null}
-        {FEATURE_F_105 ? (
-          <Checkbox
-            label={t('food.catalog.verifiedOnly')}
-            checked={onlyVerified}
-            onChange={(next) => {
-              setOnlyVerified(next);
-              // A shown or pending answer is asked again with the new filter.
-              if (load.kind !== 'idle') search(next);
-            }}
-          />
-        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+          {marks ? (
+            <Chip
+              text={tFoodMarks('food.favourite.only')}
+              selected={onlyFavourites}
+              onPress={() => {
+                const next = !onlyFavourites;
+                setLimit(10);
+                setOnlyFavourites(next);
+                // Reads again, so a star added from a search result is listed; this screen's own saves still win.
+                if (next) reloadMarks();
+              }}
+            />
+          ) : null}
+          {FEATURE_F_105 ? (
+            <Chip
+              text={t('food.catalog.verifiedOnly')}
+              selected={onlyVerified}
+              onPress={() => {
+                const next = !onlyVerified;
+                setOnlyVerified(next);
+                // A shown or pending answer is asked again with the new filter.
+                if (load.kind !== 'idle') search(next);
+              }}
+            />
+          ) : null}
+        </View>
         {onlyFavourites ? null : (
-          <Button label={t('food.catalog.search.submit')} disabled={load.kind === 'loading'} onPress={() => search()} />
+          <Button
+            icon="search"
+            label={t('food.catalog.search.submit')}
+            disabled={load.kind === 'loading'}
+            onPress={() => search()}
+          />
         )}
       </Surface>
       {marks && marked.status === 'error' ? <RetryBlock error={marked.error} onRetry={reloadMarks} /> : null}
@@ -220,32 +240,27 @@ function Result({
 }) {
   const score = nutriScore(product.nutriscoreGrade);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <View style={{ flex: 1 }}>
-        <Button
-          variant="secondary"
-          label={[
-            product.name,
-            ...(product.brand ? [product.brand] : []),
-            ...(product.category ? [tFoodExtras(`food.category.${product.category}`)] : []),
-            product.energyKcalPer100g === null
-              ? t('food.catalog.search.noEnergy')
-              : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
-            t(`food.catalog.source.${product.source}`),
-            ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
-            // A missing grade says "unavailable", never zero (BR-008).
-            ...(FEATURE_F_100
-              ? [
-                  score.kind === 'grade'
-                    ? tRunC('food.nutriscore.grade', { grade: score.letter })
-                    : tRunC('food.nutriscore.unavailable'),
-                ]
-              : []),
-          ].join(' · ')}
-          onPress={() => onPick(product)}
-        />
-      </View>
-      {star}
-    </View>
+    <ListRow
+      title={product.name}
+      trailing={star}
+      subtitle={[
+        ...(product.brand ? [product.brand] : []),
+        ...(product.category ? [tFoodExtras(`food.category.${product.category}`)] : []),
+        product.energyKcalPer100g === null
+          ? t('food.catalog.search.noEnergy')
+          : t('food.catalog.search.perHundred', { energy: energyText(product.energyKcalPer100g, 'kcal') }),
+        t(`food.catalog.source.${product.source}`),
+        ...(FEATURE_F_105 && product.verification === 'verified' ? [t('food.catalog.verified')] : []),
+        // A missing grade says "unavailable", never zero (BR-008).
+        ...(FEATURE_F_100
+          ? [
+              score.kind === 'grade'
+                ? tRunC('food.nutriscore.grade', { grade: score.letter })
+                : tRunC('food.nutriscore.unavailable'),
+            ]
+          : []),
+      ].join(' · ')}
+      onPress={() => onPick(product)}
+    />
   );
 }

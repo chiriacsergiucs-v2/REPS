@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tAuditW4 } from '@reps/i18n/audit-w4';
-import { AppText, BackControl, Button, Card, Checkbox, HeroImage, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, HeroImage, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -158,18 +158,18 @@ export function InvitationScreen() {
       <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
       <AppText>{t('inv.intro', { trainer: name })}</AppText>
       <Card title={t('inv.nothingShared')}>
-        <Checkbox
+        <ToggleRow
           label={t('inv.shareWorkouts')}
-          checked={workouts}
-          onChange={setWorkouts}
           hint={t('inv.scope', { trainer: name })}
+          value={workouts}
+          onValueChange={setWorkouts}
           disabled={locked}
         />
-        <Checkbox
+        <ToggleRow
           label={t('inv.shareFood')}
-          checked={nutrition}
-          onChange={setNutrition}
           hint={t('inv.scope', { trainer: name })}
+          value={nutrition}
+          onValueChange={setNutrition}
           disabled={locked}
         />
       </Card>

@@ -264,6 +264,18 @@
   line-height: var(--text-caption-line);
   font-weight: var(--text-caption-weight);
 }
+/* Trainer templates (SCR-132 trainer): each template is a card, the list sets the gap between cards. */
+.food__list--cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.food__list > li.food__entry--card {
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--card-padding);
+  border-top: 0;
+}
 .food__totals {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

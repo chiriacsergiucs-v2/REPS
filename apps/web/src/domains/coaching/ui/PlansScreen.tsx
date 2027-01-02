@@ -131,7 +131,7 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
                   {tS4('plans.edit')}
                 </Button>
                 <Button
-                  variant="text"
+                  variant="danger"
                   icon="trash"
                   accessibleName={tS4('plans.deleteAccessible', { plan: plan.name })}
                   onPress={() => setRemoving(plan)}

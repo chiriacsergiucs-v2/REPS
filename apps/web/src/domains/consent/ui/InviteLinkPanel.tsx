@@ -40,7 +40,7 @@ export function InviteLinkPanel({ token, code, appRoot, invitationPath }: Invite
   return (
     <div className="card consent__panel">
       <TextField label={t('invite.link')} value={link} onChange={() => undefined} readOnly multiline />
-      <div className="btn-group btn-group--stack">
+      <div className="btn-group">
         <Button variant="secondary" icon="copy" onPress={() => void onCopy(link)}>
           {t('invite.copyLink')}
         </Button>

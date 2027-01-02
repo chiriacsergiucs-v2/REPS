@@ -116,9 +116,9 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
       {sends.status === 'error' ? <ReadError text={readFailureText(sends.error)} onRetry={reloadSends} /> : null}
       {own.status === 'ready' && own.value.length === 0 ? <EmptyState text={tS4('templates.empty')} /> : null}
       {own.status === 'ready' && own.value.length > 0 ? (
-        <ul className="food__list">
+        <ul className="food__list food__list--cards">
           {own.value.map((template) => (
-            <li key={template.id} data-row={template.id} className="food__entry">
+            <li key={template.id} data-row={template.id} className="card food__entry food__entry--card">
               <span className="food__entry-text">{template.name}</span>
               <span className="food__meta">
                 {t('food.personal.rowMeta', {
@@ -153,7 +153,7 @@ export function TrainerTemplatesScreen({ templates, accountId, clients }: Traine
                 {tS4('templates.edit')}
               </Button>
               <Button
-                variant="text"
+                variant="danger"
                 accessibleName={tS4('templates.deleteAccessible', { name: template.name })}
                 onPress={() => setRemoving(template)}
               >

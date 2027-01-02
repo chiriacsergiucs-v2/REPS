@@ -19,10 +19,11 @@ import {
   useSubmitErrors,
   Card,
   HeroImage,
+  useTheme,
 } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Share } from 'react-native';
+import { Share, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useOnline } from '../../platform/network.ts';
 import { webRoot } from '../../platform/web-origin.ts';
@@ -33,6 +34,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
   const router = useRouter();
+  const theme = useTheme();
   const online = useOnline();
   const { identity } = useSession();
   const account = useAccount();
@@ -174,17 +176,23 @@ export function InviteScreen() {
             {formatCode(issued)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>
-          {link !== null ? (
-            <Button
-              label={t('invite.shareLink')}
-              onPress={() => void Share.share({ message: link }).catch(() => undefined)}
-            />
-          ) : null}
-          <Button
-            label={t('invite.share')}
-            variant={link !== null ? 'secondary' : 'primary'}
-            onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
-          />
+          <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+            {link !== null ? (
+              <View style={{ flex: 1 }}>
+                <Button
+                  label={t('invite.shareLink')}
+                  onPress={() => void Share.share({ message: link }).catch(() => undefined)}
+                />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('invite.share')}
+                variant={link !== null ? 'secondary' : 'primary'}
+                onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
+              />
+            </View>
+          </View>
         </Card>
       ) : withheld ? (
         <Card>

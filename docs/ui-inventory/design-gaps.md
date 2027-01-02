@@ -226,3 +226,23 @@ Batch restyle (this batch's rows): open 10, skipped 3, fixed 3, kept 1.
 | Adaugă din etichetă (Pickers) | mobile | same | Round label painting at top: no art asset; mobile screen has no HeroImage for label entry (only energy-only mode uses `doar-energie`). | Not generated. Not added. Same owner decision as web. |
 | Adaugă din etichetă (Pickers) | mobile | same | Portion preset chips and −/+ stepper: not in EntryScreen.tsx. | Not added: new behaviour. Existing grams TextField and measure choice kept. |
 | Adaugă din etichetă (Pickers) | mobile | same | White card around the form fields. Code had no card. | Already done on the branch: manual-tab fields wrapped in `Frame` (apps/mobile/src/features/food/EntryScreen.tsx). No change in this commit. |
+| Invită un client | Web | Invită un client (Watercolor), Stitch 9898912887621357857, screen 96660fc1fd2040458c9bfa5dd41313fe (802×2274, mobile) | Drawn "Creează un link nou" after a link is issued: no reissue action for an issued invitation (only for a withheld one) | Skipped. Would need new logic. |
+| Invită un client | Web | same | Drawn sample link "https://example.com/invitatie" and code "ABCD-1234": mock content | Skipped. Real values kept. |
+| Invită un client | Web | same | Drawn "Copiază linkul" and "Trimite…" side by side; "Copiază codul" full width | Link row now two columns (`apps/web/src/domains/consent/ui/InviteLinkPanel.tsx`). Code copy stays full width. |
+| Invită un client | Web | same | Drawn envelope painting | Existing bundled art `invita-un-client` kept. |
+| Invită un client | Mobile | same | Drawn share buttons side by side | Share buttons in a two-column row (`apps/mobile/src/features/consent/InviteScreen.tsx`). |
+| Invită un client | Mobile | same | Drawn "Copiază linkul" (copy to clipboard) | Not added: no clipboard dependency in the mobile app. Needs owner decision. |
+| Invită un client | Mobile | same | Drawn "Creează un link nou" | Skipped, as on web. |
+| Planuri de antrenament | Web | Planuri de antrenament (Watercolor), Stitch 9898912887621357857, screen c2daffc03315470d9e15e4af591856e7 (802×2858, mobile) | Drawn kicker "Biblioteca ta de antrenamente": no i18n key | Skipped. Needs a key in the coaching i18n file. |
+| Planuri de antrenament | Web | same | Drawn "Activ" chip and "Draft" badge: plans have no status field | Skipped. |
+| Planuri de antrenament | Web | same | Drawn "Atribuie" as a light-blue chip | Not restyled: stays a link to the assign route. Open. |
+| Planuri de antrenament | Web | same | Drawn "Șterge planul" as red pill | Delete button variant now `danger` (`apps/web/src/domains/coaching/ui/PlansScreen.tsx`). |
+| Planuri de antrenament | Web | same | Drawn exercise fields, note, "Salvează planul", "Renunță" | Already present; unchanged. |
+| Planuri de antrenament | Mobile | same | Drawn kicker, "Activ" chip, "Draft" badge: no data | Skipped. |
+| Planuri de antrenament | Mobile | same | Drawn "Atribuie", "Editează", "Șterge planul" | Already secondary and danger buttons in cards; unchanged. |
+| Șabloane trimise | Web | Șabloane trimise (Watercolor), Stitch 9898912887621357857, screen b6ddcd3c5fc442d79089a88e72995312 (802×2826, mobile) | Drawn subtitle "Gestionează și trimite rețete rapid clienților": no i18n key | Skipped. Needs a key in the food i18n file. |
+| Șabloane trimise | Web | same | Drawn "Activ" chip: templates have no status field | Skipped. |
+| Șabloane trimise | Web | same | Drawn bowl painting | Existing bundled art `sabloane-trimise` kept; not redrawn. |
+| Șabloane trimise | Web | same | Drawn template cards with "Trimis către" checkboxes, "Editează", "Șterge" | Each template is a card (`apps/web/src/domains/food/ui/TrainerTemplatesScreen.tsx`, `food.css`); "Șterge" is danger. Checkboxes and actions kept. |
+| Șabloane trimise | Web | same | Drawn full-width "Șablon nou" | Existing primary button; unchanged. |
+| Șabloane trimise | Mobile | same | No trainer-templates screen in `apps/mobile` | Gap logged. Nothing built. |

@@ -407,6 +407,13 @@ p > .food__energy {
 .food__compare caption {
   text-align: start;
 }
+/* Compare foods (Compară alimente drawing): the table in a card; the two choose buttons share one row. */
+.food__compare-card {
+  padding: var(--card-padding);
+}
+.food__compare-actions > .btn {
+  flex: 1 1 0;
+}
 
 /* SCR-082: one row per day; the weekday names are stored lower case. */
 .food__plan > li {

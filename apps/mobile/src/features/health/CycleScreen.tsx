@@ -17,6 +17,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   ConfirmDialog,
   OfflineBanner,
   Screen,
@@ -29,7 +30,7 @@ import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { View, type ScrollView } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { LoadingLine, Row, Section } from '../ui.tsx';
+import { LoadingLine, Row } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { CycleEntryForm } from './CycleEntryForm.tsx';
 import { CycleSharing, type CycleTrainer } from './CycleSharing.tsx';
@@ -97,7 +98,7 @@ export function CycleScreen(props: CycleScreenProps) {
         {consent.status === 'loading' ? <LoadingLine /> : null}
         {consent.status === 'error' ? <RetryBlock error={consent.error} onRetry={reloadConsent} /> : null}
         {status === 'none' || status === 'withdrawn' ? (
-          <Section title={tHealth('health.consent.title')}>
+          <Card title={tHealth('health.consent.title')}>
             {status === 'withdrawn' ? <AppText>{tHealth('health.consent.withdrawn')}</AppText> : null}
             <AppText>{tHealth('health.consent.data')}</AppText>
             <AppText>{tHealth('health.consent.what')}</AppText>
@@ -106,7 +107,7 @@ export function CycleScreen(props: CycleScreenProps) {
             <Button variant="secondary" label={t('legal.privacyLink')} onPress={props.onPrivacy} />
             <Button label={tHealth('health.consent.give')} disabled={running === 'give'} onPress={() => act('give')} />
             {status === 'withdrawn' ? deleteAllButton : null}
-          </Section>
+          </Card>
         ) : null}
         {status === 'given' ? (
           <>
@@ -215,7 +216,7 @@ function Journal({
     <>
       {failure ? <StatusBanner tone="error" message={failure} /> : null}
       {notice ? <StatusBanner message={notice} /> : null}
-      <Section title={tHealth('health.estimate.title')}>
+      <Card title={tHealth('health.estimate.title')}>
         {estimate ? (
           <>
             <AppText>{tHealth('health.estimate.value', { date: formatCivilDate(estimate, 'long') })}</AppText>
@@ -226,8 +227,8 @@ function Journal({
         ) : (
           <AppText>{tHealth('health.estimate.none')}</AppText>
         )}
-      </Section>
-      <View style={{ gap: theme.spacing.space2 }}>
+      </Card>
+      <Card>
         <AppText ref={headingRef} accessibilityRole="header">
           {tHealth('health.entry.title')}
         </AppText>
@@ -239,8 +240,8 @@ function Journal({
           busy={running === 'save'}
           onSave={save}
         />
-      </View>
-      <Section title={tHealth('health.history.title')}>
+      </Card>
+      <Card title={tHealth('health.history.title')}>
         {entries.length === 0 ? <AppText>{tHealth('health.history.empty')}</AppText> : null}
         {entries.map((entry) => {
           const date = formatCivilDate(entry.journalDate, 'long');
@@ -271,8 +272,8 @@ function Journal({
             </View>
           );
         })}
-      </Section>
-      <Section title={tHealth('health.share.title')}>
+      </Card>
+      <Card title={tHealth('health.share.title')}>
         {trainers === null ? <LoadingLine quiet /> : null}
         {trainers?.length === 0 ? <AppText>{tHealth('health.share.none')}</AppText> : null}
         {trainers?.map((trainer) => (
@@ -284,7 +285,7 @@ function Journal({
             onSave={(parts, baseRevision) => share(trainer.relationshipId, parts, baseRevision)}
           />
         ))}
-      </Section>
+      </Card>
       <ConfirmDialog
         open={deleting !== null}
         title={

@@ -73,7 +73,7 @@ export function CycleScreen(props: CycleScreenProps): ReactElement {
       {consent.status === 'loading' ? <LoadingState rows={3} /> : null}
       {consent.status === 'error' ? <ReadError text={readFailureText(consent.error)} onRetry={reloadConsent} /> : null}
       {status === 'none' || status === 'withdrawn' ? (
-        <section aria-labelledby="health-consent">
+        <section aria-labelledby="health-consent" className="card">
           <h2 id="health-consent">{tHealth('health.consent.title')}</h2>
           {status === 'withdrawn' ? <p>{tHealth('health.consent.withdrawn')}</p> : null}
           <p>{tHealth('health.consent.data')}</p>
@@ -196,7 +196,7 @@ function Journal({
         </p>
       ) : null}
       <p role="status">{notice}</p>
-      <section aria-labelledby="health-estimate">
+      <section aria-labelledby="health-estimate" className="card">
         <h2 id="health-estimate">{tHealth('health.estimate.title')}</h2>
         {estimate ? (
           <>
@@ -207,7 +207,7 @@ function Journal({
           <p>{tHealth('health.estimate.none')}</p>
         )}
       </section>
-      <section aria-labelledby="health-entry">
+      <section aria-labelledby="health-entry" className="card">
         <h2 id="health-entry" tabIndex={-1}>
           {tHealth('health.entry.title')}
         </h2>
@@ -220,7 +220,7 @@ function Journal({
           onSave={save}
         />
       </section>
-      <section aria-labelledby="health-history">
+      <section aria-labelledby="health-history" className="card">
         <h2 id="health-history" tabIndex={-1}>
           {tHealth('health.history.title')}
         </h2>
@@ -258,7 +258,7 @@ function Journal({
           })}
         </ul>
       </section>
-      <section aria-labelledby="health-share">
+      <section aria-labelledby="health-share" className="card">
         <h2 id="health-share">{tHealth('health.share.title')}</h2>
         {trainers === null ? <LoadingState rows={1} /> : null}
         {trainers?.length === 0 ? <p>{tHealth('health.share.none')}</p> : null}

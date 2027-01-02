@@ -7,7 +7,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { COMPARED_LABEL, ownFood, type ChosenFood as Chosen } from '@reps/app-core/food-compare';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, BackControl, Button, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, useTheme } from '@reps/ui-native';
 import { usePreventRemove } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, BackHandler, type Text, View, useWindowDimensions } from 'react-native';
@@ -15,7 +15,7 @@ import { FEATURE_F_099 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
-import { LoadingLine } from '../ui.tsx';
+import { LoadingLine, Row } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { CatalogSearch } from './CatalogSearch.tsx';
 import { decimalText } from './shared.ts';
@@ -95,7 +95,7 @@ export function CompareScreen() {
         <>
           <AppText color="muted">{tFoodMarks('food.compare.hint')}</AppText>
           {chosen[0] && chosen[1] ? (
-            <>
+            <Card>
               <AppText accessibilityRole="header">{tFoodMarks('food.compare.per100g')}</AppText>
               {stacked
                 ? chosen.map((food, index) =>
@@ -149,23 +149,25 @@ export function CompareScreen() {
                   {t('food.catalog.attribution')}
                 </AppText>
               ) : null}
-            </>
+            </Card>
           ) : (
             // Until both are picked there is no table; the one already picked is still named.
             chosen.map((food, index) => (food ? <AppText key={index}>{food.name}</AppText> : null))
           )}
-          <Button
-            ref={firstOpener}
-            variant="secondary"
-            label={tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
-            onPress={() => setPicking(0)}
-          />
-          <Button
-            ref={secondOpener}
-            variant="secondary"
-            label={tFoodMarks(chosen[1] ? 'food.compare.changeSecond' : 'food.compare.chooseSecond')}
-            onPress={() => setPicking(1)}
-          />
+          <Row>
+            <Button
+              ref={firstOpener}
+              variant="secondary"
+              label={tFoodMarks(chosen[0] ? 'food.compare.changeFirst' : 'food.compare.chooseFirst')}
+              onPress={() => setPicking(0)}
+            />
+            <Button
+              ref={secondOpener}
+              variant="secondary"
+              label={tFoodMarks(chosen[1] ? 'food.compare.changeSecond' : 'food.compare.chooseSecond')}
+              onPress={() => setPicking(1)}
+            />
+          </Row>
         </>
       ) : (
         <>

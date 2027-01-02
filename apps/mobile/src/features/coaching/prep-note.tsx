@@ -166,12 +166,12 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
             ) : (
               <Row>
                 <Button
-                  variant="secondary"
+                  variant="primary"
                   label={editor.status === 'unconfirmed' ? t('action.retry') : t('action.save')}
                   onPress={save}
                   disabled={blocked !== undefined || editor.status === 'sending'}
                 />
-                <Button label={t('action.cancel')} variant="secondary" onPress={close} />
+                <TextButton label={t('action.cancel')} onPress={close} />
               </Row>
             )}
           </>

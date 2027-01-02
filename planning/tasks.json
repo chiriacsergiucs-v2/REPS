@@ -51053,6 +51053,33 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1080,
+      "title": "Desktop side bar on the web: back arrow, Reps and Cont no longer lie over the menu",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a signed-in person on a window 1024 px wide or more, when any screen is open, then the wordmark is at the head of the side bar, \"Cont\" at its foot and the menu between them, with nothing on top of anything else.",
+          "Given a screen with a back arrow, when it is open at that width, then the arrow is on the wordmark's line and every menu link can still be clicked."
+        ],
+        "tests": []
+      },
+      "evidence": "One stylesheet, apps/web/src/ui-kit/shell.css; PR 641. Measured in the running web app on the local stack at 1280 x 800, 1280 x 380, 1024 x 768 (dark) and 375 px, on a tab, an inner screen and the account screen; not run in Safari or Firefox; a layout test is a row in planning/test-gaps.md (D-729).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Found while checking Task 1079 at desktop width. Owner request 2027-01-02: \"fix the desktop side bar overlap, merge everything when it's ok\"."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

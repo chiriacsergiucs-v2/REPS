@@ -846,3 +846,13 @@ p > .food__energy {
   width: 100%;
   min-height: 44px;
 }
+
+/* Rețetele mele (Watercolor): the new-recipe action is the one primary pill, full width, 44 px or taller (watercolor-rules). */
+.food__new {
+  display: flex;
+  margin-top: var(--space-4);
+}
+.food__new > .btn {
+  flex: 1 1 auto;
+  min-height: var(--button-height);
+}

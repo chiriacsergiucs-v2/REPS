@@ -8,6 +8,7 @@ import type { FoodRecipes, Recipe, RecipeSummary } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import {
+  Card,
   EmptyState,
   LoadingState,
   readFailureText,
@@ -56,31 +57,35 @@ export function RecipeListScreen({
         {t('food.personal.title')}
       </h1>
       {tabs}
-      <section aria-label={tRecipe('food.recipe.list.label')}>
-        {load.status === 'loading' ? <LoadingState rows={3} /> : null}
-        {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
-        {load.status === 'ready' && load.value.list.length === 0 ? (
-          <EmptyState text={tRecipe('food.recipe.list.empty')} />
-        ) : null}
-        {load.status === 'ready' && load.value.list.length > 0 ? (
-          <ul className="food__list">
-            {load.value.list.map((recipe) => {
-              const summary = load.value.summaries.get(recipe.id);
-              return (
-                <li key={recipe.id} className="food__entry">
-                  <a className="link link--standalone food__entry-text" href={recipeHref(recipe.id)}>
-                    {recipe.name}
-                  </a>
-                  {summary ? <span className="food__meta">{recipeMetaText(summary)}</span> : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-      </section>
-      <a className="link link--standalone" href={newHref}>
-        {tRecipe('food.recipe.new')}
-      </a>
+      <Card>
+        <section aria-label={tRecipe('food.recipe.list.label')}>
+          {load.status === 'loading' ? <LoadingState rows={3} /> : null}
+          {load.status === 'error' ? <ReadError text={readFailureText(load.error)} onRetry={reload} /> : null}
+          {load.status === 'ready' && load.value.list.length === 0 ? (
+            <EmptyState text={tRecipe('food.recipe.list.empty')} />
+          ) : null}
+          {load.status === 'ready' && load.value.list.length > 0 ? (
+            <ul className="food__list">
+              {load.value.list.map((recipe) => {
+                const summary = load.value.summaries.get(recipe.id);
+                return (
+                  <li key={recipe.id} className="food__entry">
+                    <a className="link link--standalone food__entry-text" href={recipeHref(recipe.id)}>
+                      {recipe.name}
+                    </a>
+                    {summary ? <span className="food__meta">{recipeMetaText(summary)}</span> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </section>
+      </Card>
+      <div className="food__new">
+        <a className="btn btn--primary" href={newHref}>
+          {tRecipe('food.recipe.new')}
+        </a>
+      </div>
       {libraryLink}
     </div>
   );

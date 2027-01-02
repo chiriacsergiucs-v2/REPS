@@ -4,7 +4,7 @@
 // while that report is unsent, every way out asks first.
 import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, BottomSheet, Button } from '@reps/ui-native';
+import { AppText, BottomSheet, Button, TextButton } from '@reps/ui-native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { FEATURE_F_135 } from '../feature-constants.ts';
@@ -56,7 +56,7 @@ export function ScanFallbackSheet({
       title={t('food.scan.fallback.title')}
       onClose={cancel}
       closeOnBackdrop={!dirty}
-      footer={<Button variant="secondary" label={t('food.scan.fallback.cancel')} onPress={cancel} />}
+      footer={<TextButton label={t('food.scan.fallback.cancel')} onPress={cancel} />}
     >
       <AppText>{t(BODY[reason])}</AppText>
       <Button variant="secondary" label={t('food.scan.fallback.searchName')} onPress={() => leave(onSearchName)} />

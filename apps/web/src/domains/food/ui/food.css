@@ -726,6 +726,14 @@ p > .food__energy {
   transform: rotate(-135deg);
 }
 
+/* Days of one card: a divider between rows, no card of their own. */
+.food__disclosure--day {
+  padding-block: var(--space-3);
+}
+.food__disclosure--day + .food__disclosure--day {
+  border-top: 1px solid var(--control-border);
+}
+
 /* The save of a long form stays in reach above the tab bar. */
 .food__submit {
   position: sticky;

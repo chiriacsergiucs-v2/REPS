@@ -310,7 +310,7 @@ function Builder(
           {PLAN_WEEKDAYS.map((day) => {
             const type = dayTypes[day];
             return (
-              <details key={day} className="card card--compact food__disclosure">
+              <details key={day} className="food__disclosure food__disclosure--day">
                 <summary>
                   {t(WEEKDAY_KEY[day])}
                   {type ? ` · ${tPlan(`food.plan.generate.${type}`)}` : ''}

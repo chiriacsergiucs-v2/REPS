@@ -837,3 +837,12 @@ p > .food__energy {
   min-height: 48px;
   border-radius: var(--radius-pill);
 }
+/* Watercolor (SCR-092, UI-168): the form and the saved recipe are cards; every button is full width, 44 px or more. */
+.recipe-link .card .btn-wrap {
+  display: flex;
+  width: 100%;
+}
+.recipe-link .card .btn {
+  width: 100%;
+  min-height: 44px;
+}

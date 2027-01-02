@@ -31,6 +31,19 @@
   background: var(--brand-tint);
   font-weight: 600;
 }
+/* Watercolor (watercolor-rules.md › Controls): the save and switch-off buttons share one width; every day is 44 px. */
+.reminders__days .checkbox {
+  min-height: 44px;
+  align-items: center;
+}
+.reminders form.card .btn-wrap {
+  display: flex;
+  width: 100%;
+}
+.reminders form.card .btn {
+  width: 100%;
+  min-height: 44px;
+}
 .signin__context,
 .signin__sent,
 .signin__legal,

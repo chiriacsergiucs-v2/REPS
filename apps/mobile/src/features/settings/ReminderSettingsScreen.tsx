@@ -22,6 +22,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   Checkbox,
   ChoiceGroup,
   ErrorCaption,
@@ -193,42 +194,44 @@ function ReminderForm({ kind, chooser }: { kind: ReminderKind; chooser: ReactEle
       {otherProblems.map((p) => (
         <ErrorCaption key={p.field} text={tRemindersText(preferenceProblemKey(p))} />
       ))}
-      <DateField
-        label={tReminders('reminders.field.time')}
-        mode="time"
-        value={time}
-        initial="12:00"
-        onChange={setTime}
-        {...errorOf('localTime')}
-      />
-      <View style={{ gap: theme.spacing.space2 }}>
-        <AppText variant="caption" color="muted">
-          {tReminders('reminders.field.weekdays')}
-        </AppText>
-        {WEEKDAYS.map((day) => (
-          <Checkbox
-            key={day}
-            {...(day === WEEKDAYS[0] ? { ref: fieldRef('weekdays') } : {})}
-            label={weekdayName(day)}
-            checked={days.includes(day)}
-            onChange={(on) => toggle(day, on)}
-          />
-        ))}
-        {weekdaysError ? <ErrorCaption text={weekdaysError} /> : null}
-      </View>
-      <ChoiceGroup<NotificationChannel>
-        ref={fieldRef('channel')}
-        legend={tReminders('reminders.field.channel')}
-        value={channel}
-        options={NOTIFICATION_CHANNELS.map((value) => ({ value, label: tReminders(`reminders.channel.${value}`) }))}
-        onChange={setChannel}
-        {...errorOf('channel')}
-      />
-      <AppText>{tReminders('reminders.zone', { zone })}</AppText>
-      <Button label={tReminders('reminders.save')} disabled={busy} onPress={save} />
-      {stored?.enabled ? (
-        <Button variant="secondary" label={tReminders('reminders.switchOff')} disabled={busy} onPress={switchOff} />
-      ) : null}
+      <Card>
+        <DateField
+          label={tReminders('reminders.field.time')}
+          mode="time"
+          value={time}
+          initial="12:00"
+          onChange={setTime}
+          {...errorOf('localTime')}
+        />
+        <View style={{ gap: theme.spacing.space2 }}>
+          <AppText variant="caption" color="muted">
+            {tReminders('reminders.field.weekdays')}
+          </AppText>
+          {WEEKDAYS.map((day) => (
+            <Checkbox
+              key={day}
+              {...(day === WEEKDAYS[0] ? { ref: fieldRef('weekdays') } : {})}
+              label={weekdayName(day)}
+              checked={days.includes(day)}
+              onChange={(on) => toggle(day, on)}
+            />
+          ))}
+          {weekdaysError ? <ErrorCaption text={weekdaysError} /> : null}
+        </View>
+        <ChoiceGroup<NotificationChannel>
+          ref={fieldRef('channel')}
+          legend={tReminders('reminders.field.channel')}
+          value={channel}
+          options={NOTIFICATION_CHANNELS.map((value) => ({ value, label: tReminders(`reminders.channel.${value}`) }))}
+          onChange={setChannel}
+          {...errorOf('channel')}
+        />
+        <AppText>{tReminders('reminders.zone', { zone })}</AppText>
+        <Button label={tReminders('reminders.save')} disabled={busy} onPress={save} />
+        {stored?.enabled ? (
+          <Button variant="secondary" label={tReminders('reminders.switchOff')} disabled={busy} onPress={switchOff} />
+        ) : null}
+      </Card>
       {status !== null ? (
         <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
           {tReminders(

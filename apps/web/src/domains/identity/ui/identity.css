@@ -70,6 +70,18 @@
     margin-inline: auto;
   }
 }
+/* Watercolor consent (Stitch "Acord pentru datele de sănătate"): the title centred, the text in one card. */
+.consent-step > .screen__title {
+  text-align: center;
+}
+.consent-step__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.consent-step__body p {
+  margin: 0;
+}
 .consent-step__actions {
   display: flex;
   flex-direction: column;

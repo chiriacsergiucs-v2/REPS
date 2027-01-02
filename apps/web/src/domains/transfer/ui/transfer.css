@@ -84,9 +84,11 @@
   gap: var(--space-2);
   overflow-wrap: anywhere;
 }
-.import__labels > li + li {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--card-border);
+/* Watercolor exercise labels (Stitch "Import exerciții"): one card per label, cards separated. */
+.import__labels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 .import__cards {
   gap: var(--space-2);

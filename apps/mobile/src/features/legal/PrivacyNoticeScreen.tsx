@@ -3,19 +3,17 @@
 // draft the owner approves before release (OA-13); it states only decided facts. The controller's identity comes from
 // the build (platform/controller.ts, ADR-027).
 import { PRIVACY_DATA_KEYS, PRIVACY_RECIPIENT_KEYS, t, type MessageKey } from '@reps/i18n';
-import { AppText, BackControl, Screen, useTheme } from '@reps/ui-native';
-import { View } from 'react-native';
+import { AppText, BackControl, Card, Screen } from '@reps/ui-native';
 import { controller } from '../../platform/controller.ts';
 import { useLegalBack } from './useLegalBack.ts';
 import { ControllerDetails } from './ControllerDetails.tsx';
 
 function Section({ title, children }: { title: MessageKey; children: React.ReactNode }) {
-  const theme = useTheme();
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
+    <Card>
       <AppText accessibilityRole="header">{t(title)}</AppText>
       {children}
-    </View>
+    </Card>
   );
 }
 

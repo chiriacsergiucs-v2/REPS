@@ -24,7 +24,7 @@ export async function codeFor(email: string): Promise<string> {
 
 /** Signs in from the sign-in screen already shown on `page` (SCR-001). */
 export async function signInHere(page: Page, email: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intră cu e-mailul' })).toBeVisible();
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByRole('button', { name: 'Trimite codul' }).click();
   await expect(page.getByText(`Am trimis un e-mail la ${email}.`, { exact: false })).toBeVisible();

@@ -6,7 +6,9 @@
 import { t } from '@reps/i18n';
 import {
   AppText,
+  BackBarContext,
   Loading,
+  LogoFlight,
   Screen,
   statusBarStyle,
   useReduceMotion,
@@ -14,10 +16,10 @@ import {
   type BlurComponent,
 } from '@reps/ui-native';
 import { BlurView } from 'expo-blur';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
@@ -53,6 +55,18 @@ function Routes() {
   }, [account]);
   useInvitationLinks(account !== null);
 
+  // The bar of every pushed screen, signed out too (sign-in, privacy, About): the logo, and the account once there is one.
+  const signedIn = account !== null;
+  const backBar = useMemo(
+    () => ({
+      wordmark: t('shell.wordmark'),
+      accountLabel: t('nav.account'),
+      onAccount: signedIn ? () => router.navigate('/account') : null,
+    }),
+    [signedIn],
+  );
+
+  const appears = signedIn && !reduceMotion ? 'none' : 'fade';
   const statusBar = <StatusBar style={statusBarStyle(theme)} />;
   if (restoring) {
     return (
@@ -76,7 +90,7 @@ function Routes() {
     );
   }
   return (
-    <>
+    <BackBarContext.Provider value={backBar}>
       {statusBar}
       <Stack
         screenOptions={{
@@ -85,19 +99,20 @@ function Routes() {
           contentStyle: { backgroundColor: theme.colors.surface100 },
         }}
       >
-        {/* "/" shows the welcome screen or the journal, so it is in neither group. */}
-        <Stack.Screen name="index" />
+        {/* "/" shows the welcome screen or the journal, so it is in neither group. The signed-out screens fade, so only the
+            logo moves between them; the app comes up behind the logo flight's cover (Task 1077). */}
+        <Stack.Screen name="index" options={{ animation: appears }} />
         <Stack.Protected guard={account === null}>
-          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
         </Stack.Protected>
         {/* The privacy notice and About are open signed in and signed out (LEG-04, RT-34 and RT-35). */}
         <Stack.Screen name="privacy" />
         <Stack.Screen name="about" />
         <Stack.Protected guard={account !== null}>
-          <Stack.Screen name="(app)" />
+          <Stack.Screen name="(app)" options={{ animation: appears }} />
         </Stack.Protected>
       </Stack>
-    </>
+    </BackBarContext.Provider>
   );
 }
 
@@ -121,7 +136,9 @@ export default function RootLayout() {
       <AppearanceProvider blur={GlassBlur}>
         <SessionProvider>
           <IntroContext value={intro}>
-            <Routes />
+            <LogoFlight>
+              <Routes />
+            </LogoFlight>
           </IntroContext>
         </SessionProvider>
       </AppearanceProvider>

@@ -53,10 +53,10 @@ afterEach(() => {
 });
 
 describe('TopBar', () => {
-  it('shows the wordmark and a named account button that carries its selected state', async () => {
+  it('shows the logo and a named account button that carries its selected state', async () => {
     const onAccount = jest.fn();
     await themed(<TopBar wordmark="reps." accountLabel="Cont" accountCurrent onAccount={onAccount} />);
-    expect(screen.getByText('reps.')).toBeTruthy();
+    expect(screen.getByRole('image', { name: 'reps.' })).toBeTruthy();
     const account = screen.getByRole('button', { name: 'Cont' });
     expect(account).toBeSelected();
     await fireEvent.press(account);

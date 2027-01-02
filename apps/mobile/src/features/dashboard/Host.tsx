@@ -357,6 +357,8 @@ export function DashboardHost({
             flexWrap="wrap"
             gap={theme.spacing.space2}
             width="fill"
+            // Cards move only when the user moves them: on opening they would slide while the screen fades in (Task 1077).
+            itemsLayoutTransitionMode={dashboard.editing ? 'all' : 'reorder'}
             onDragEnd={({ fromIndex, toIndex }) => {
               const dragged = visible[fromIndex];
               if (dragged) moveTo(dragged, toIndex);

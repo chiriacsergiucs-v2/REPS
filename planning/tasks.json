@@ -50920,6 +50920,40 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1077,
+      "title": "The reps. logo in every phone header, flying there from sign-in, and a shorter sign-in heading",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The tabs, every pushed screen, sign-in, the privacy notice and About show the reps. logo in their bar; the barbell icon with the text Reps is gone.",
+          "From the welcome screen the logo flies to the sign-in bar; after a right code it flies to the app's top bar while the form fades out and the app fades in, with no blank or cut frame.",
+          "A new account lands on the consent step the same way.",
+          "With Reduce Motion the logo is in place at once.",
+          "The sign-in heading reads \"Intră cu e-mailul\" on the phone and the web."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch feat/logo-header; both flights, the dark theme and the consent step seen frame by frame in a development build on the iPhone 17 Pro Max simulator (iOS 26.1) with a stand-in backend; 177 affected phone tests and 131 boundary tests pass; not run with Reduce Motion, on Android or on a real phone (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: the reps. logo everywhere in the headers of the mobile apps, and from login a smooth transition to its place there. Agent's choice: the dashboard's cards no longer slide into place when it opens, because that showed during the transition; they still move while it is edited. The web header is not changed."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: remove or rephrase \"Intră în cont sau creează unul\". Rephrased, not removed: a screen reader needs a heading, and the new one is true for new and existing accounts. The web shares the text."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

@@ -11,6 +11,7 @@ import {
   BackControl,
   Button,
   Card,
+  LOGO_COVER_MS,
   OfflineBanner,
   Screen,
   ScreenScrollRef,
@@ -18,6 +19,7 @@ import {
   type SubmitAttempt,
   TextButton,
   TextField,
+  useLogoTakeOff,
   useReduceMotion,
   useSubmitErrors,
 } from '@reps/ui-native';
@@ -53,6 +55,7 @@ export function SignInScreen() {
   const [attempt, setAttempt] = useState<SubmitAttempt | null>(null);
   const fieldRef = useSubmitErrors(attempt);
   const reduceMotion = useReduceMotion();
+  const takeOff = useLogoTakeOff();
   const [done, setDone] = useState(false);
   // What was last sent and refused: the barbell shows it until the field changes.
   const [refusedText, setRefusedText] = useState<string | null>(null);
@@ -118,9 +121,14 @@ export function SignInScreen() {
       setRefusedText(code);
       return;
     }
-    // The form stays busy while the barbell goes up; the app replaces this screen after it.
+    // The form stays busy while the barbell goes up; the app replaces this screen after it. The bar at the top, which the
+    // open keyboard had moved out of view, comes back meanwhile, and its logo flies to the app's top bar (Task 1077).
     setDone(true);
+    Keyboard.dismiss();
+    scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
     if (!reduceMotion) await new Promise((resolve) => setTimeout(resolve, LIFT_MS));
+    takeOff(true);
+    if (!reduceMotion) await new Promise((resolve) => setTimeout(resolve, LOGO_COVER_MS));
     signedIn(verified.value);
   };
 

@@ -1,8 +1,7 @@
 // The signed-in routes (Task 707): the tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
 // consent gate (D-494).
-import { t } from '@reps/i18n';
-import { BackBarContext, useReduceMotion, useTheme } from '@reps/ui-native';
-import { router, Stack } from 'expo-router';
+import { useReduceMotion, useTheme } from '@reps/ui-native';
+import { Stack } from 'expo-router';
 import { ConsentGate, consentScreenLayout } from '../../src/features/identity/ConsentGate.tsx';
 import { OnboardingGate } from '../../src/features/onboarding/OnboardingGate.tsx';
 import { RefusedSaves } from '../../src/features/RefusedSaves.tsx';
@@ -19,22 +18,14 @@ export default function AppLayout() {
     <HealthConsentProvider>
       <ConsentGate>
         <RefusedSaves accountId={account?.id ?? null}>
-          <BackBarContext.Provider
-            value={{
-              wordmark: t('shell.wordmark'),
-              accountLabel: t('nav.account'),
-              onAccount: () => router.navigate('/account'),
+          <Stack
+            screenLayout={consentScreenLayout}
+            screenOptions={{
+              headerShown: false,
+              animation: reduceMotion ? 'fade' : 'default',
+              contentStyle: { backgroundColor: theme.colors.surface100 },
             }}
-          >
-            <Stack
-              screenLayout={consentScreenLayout}
-              screenOptions={{
-                headerShown: false,
-                animation: reduceMotion ? 'fade' : 'default',
-                contentStyle: { backgroundColor: theme.colors.surface100 },
-              }}
-            />
-          </BackBarContext.Provider>
+          />
           <OnboardingGate />
         </RefusedSaves>
       </ConsentGate>

@@ -237,6 +237,18 @@ whole number).
 - Seen on the iPhone 17 and iPhone SE simulators (iOS 27.0) in a development build, with a stand-in for the backend.
   Not run on Android or on a real phone, and the frame rate is not measured.
 
+## Logo in the headers (Task 1077)
+
+- `Logo` in `packages/ui-native/src/Logo.tsx` is the one logo of the app, drawn from `packages/tokens/art/logo.png` (white
+  on transparent, tinted with the theme's ink). The welcome screen, the tabs' top bar and the bar of every pushed screen
+  use it; the root layout gives that bar its texts, so sign-in, the privacy notice and About have it too.
+- `LogoFlight` in the root layout flies the logo from one screen to the next. A screen calls `useLogoTakeOff()` right
+  before the change; the next logo that gets its place is where the flight ends. After a right code the flight is covered:
+  the page background fades in over the form, the app changes screens behind it and fades in under the logo.
+- A flight that finds no logo ends after 1.5 s. With Reduce Motion nothing flies.
+- Seen on the iPhone 17 Pro Max simulator (iOS 26.1), light and dark, in a development build with a stand-in for the
+  backend. Not run with Reduce Motion, on Android or on a real phone.
+
 ## Unverified
 
 Unless a section says so, nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check,

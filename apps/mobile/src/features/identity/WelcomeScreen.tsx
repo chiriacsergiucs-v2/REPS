@@ -1,13 +1,16 @@
 // The signed-out welcome screen (Task 1076). The intro ends on the logo in the middle of the screen; here the same logo
 // goes from that place to the top, the barbell loads its coloured plates, and the way in rises. One button: a new address
 // gets its account in the same e-mail-code form, so there is no separate sign-up page to open. Without the intro (Reduce
-// Motion) everything is in place from the first frame.
+// Motion) everything is in place from the first frame. The button sends the logo on to the sign-in screen's bar (Task 1077).
 import { t } from '@reps/i18n';
 import {
   AppText,
+  Logo,
+  logoHeight,
   OfflineBanner,
   Screen,
   TextButton,
+  useLogoTakeOff,
   useReduceMotion,
   useScreenPadding,
   useTheme,
@@ -16,7 +19,6 @@ import { useRouter } from 'expo-router';
 import { useContext, useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
-import logo from '../../../assets/logo.png';
 import { useOnline } from '../../platform/network.ts';
 import { IntroContext } from '../intro-state.ts';
 import { PRIVACY_HREF } from '../routes.ts';
@@ -24,7 +26,6 @@ import { GlowButton } from './GlowButton.tsx';
 import { SignInScene } from './SignInScene.tsx';
 
 const LOGO_WIDTH = 168;
-const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 317) / 860);
 // The logo in the last frame of assets/intro.mp4 (720 by 1280, shown whole): its width and its middle, as parts of the clip.
 const CLIP_RATIO = 1280 / 720;
 const CLIP_LOGO_WIDTH = 0.577;
@@ -47,6 +48,7 @@ export function WelcomeScreen() {
   // The whole screen, as the intro's view has it.
   const frame = useSafeAreaFrame();
   const top = useScreenPadding().paddingTop;
+  const takeOff = useLogoTakeOff();
 
   // Only a screen that was under the intro takes the logo over from it; after a sign-out it is at the top already.
   const [fromIntro] = useState(intro === 'playing');
@@ -73,6 +75,11 @@ export function WelcomeScreen() {
     };
   }, [intro, still, logoUp, body]);
 
+  const signIn = () => {
+    takeOff();
+    router.push('/sign-in');
+  };
+
   const clipWidth = Math.min(frame.width, frame.height / CLIP_RATIO);
   const clipTop = (frame.height - clipWidth * CLIP_RATIO) / 2;
   const introMiddle = clipTop + clipWidth * CLIP_RATIO * CLIP_LOGO_MIDDLE;
@@ -94,25 +101,19 @@ export function WelcomeScreen() {
 
   return (
     <Screen scroll>
-      <Animated.Image
-        source={logo}
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={t('shell.wordmark')}
-        resizeMode="contain"
-        tintColor={theme.colors.ink}
-        style={{
-          width: LOGO_WIDTH,
-          height: LOGO_HEIGHT,
-          alignSelf: 'center',
-          marginTop: theme.spacing.space4,
-          zIndex: 1,
-          transform: [
-            { translateY: range(introMiddle - (top + theme.spacing.space4 + LOGO_HEIGHT / 2), 0) },
-            { scale: range((clipWidth * CLIP_LOGO_WIDTH) / LOGO_WIDTH, 1) },
-          ],
-        }}
-      />
+      <View style={{ alignItems: 'center', marginTop: theme.spacing.space4, zIndex: 1 }}>
+        <Logo
+          label={t('shell.wordmark')}
+          accessibilityRole="header"
+          width={LOGO_WIDTH}
+          pictureStyle={{
+            transform: [
+              { translateY: range(introMiddle - (top + theme.spacing.space4 + logoHeight(LOGO_WIDTH) / 2), 0) },
+              { scale: range((clipWidth * CLIP_LOGO_WIDTH) / LOGO_WIDTH, 1) },
+            ],
+          }}
+        />
+      </View>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <View style={{ flex: 1, justifyContent: 'center', gap: theme.spacing.space6 }}>
         <Animated.View style={rise(0, 0.45)}>
@@ -129,7 +130,7 @@ export function WelcomeScreen() {
         </Animated.View>
       </View>
       <Animated.View style={rise(0.5, 1)}>
-        <GlowButton label={t('nav.signIn')} glint={step >= 3} still={still} onPress={() => router.push('/sign-in')} />
+        <GlowButton label={t('nav.signIn')} glint={step >= 3} still={still} onPress={signIn} />
       </Animated.View>
       <Animated.View style={[{ flexDirection: 'row', justifyContent: 'center' }, rise(0.5, 1)]}>
         <TextButton label={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />

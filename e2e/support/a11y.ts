@@ -61,7 +61,7 @@ export async function chooseByKeyboard(page: Page, group: Locator, option: strin
 
 /** Sign in by emailed code with the keyboard only. */
 export async function signInByKeyboard(page: Page, email: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intră cu e-mailul' })).toBeVisible();
   await typeInto(page, page.getByLabel('Adresa de e-mail'), email);
   await activate(page, page.getByRole('button', { name: 'Trimite codul' }));
   await expect(page.getByText(`Am trimis un e-mail la ${email}.`, { exact: false })).toBeVisible();

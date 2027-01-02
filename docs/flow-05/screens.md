@@ -518,7 +518,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** see and correct one journal day of food entries with its logged-energy total (F-017).
 - **Features:** F-017, F-032 (copy entry point), F-033 (add entry point), F-091 (water section), F-092 (fasting
-  section), F-093 (goal progress), F-094 (nutrient totals), F-095 (target progress). **Route:** RT-07. **Entry:** nav "Mâncare"
+  section), F-093 (goal progress), F-094 (nutrient totals), F-095 (target progress), F-124 (meals section). **Route:** RT-07. **Entry:** nav "Mâncare"
   (today); SCR-010 "Vezi ziua"; after save in SCR-012/013; date links.
 - **Layout:**
 
@@ -546,6 +546,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ 250 ml                  [⋮]  │ row menu: Șterge
 │ h2 Post                      │ fasting section (F-092)
 │ [ Începe postul ]            │ or the open fast with its elapsed time + [ Încheie postul ]
+│ h2 Mese                      │ meals section (F-124)
+│ Mic dejun · Prânz · Cină     │ the person's meals in order
+│ [ Editează mesele ]          │ form: name, move up or down, remove, "Adaugă o masă", one save (Task 1078)
 └──────────────────────────────┘
 ```
 
@@ -556,6 +559,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `undoDeleteFoodEntry({ entryId; baseRevision })` (C-FO-04, Undo). Water: `getWaterDay({ date })` (C-FO-15),
   `saveWaterEntry` (C-FO-13), `deleteWaterEntry` (C-FO-14), `validateWaterAmount` (C-FO-16). Fasting: `getFasts`
   (C-FO-20), `startFast` (C-FO-17), `endFast` (C-FO-18), `reviseFast` (C-FO-19), `fastDuration` (C-FO-21).
+- **Meals:** the form saves the whole set once with `saveMealSlots` (C-FO-68). A saved meal left out is asked about first,
+  because its target goes with it; its entries and plan items stay under "Fără masă". At least one meal and at most 50.
 - **State ownership:** URL `:data`; server query `['food','day',date]` (invalidated by saves, deletes, date changes for
   both old and new dates); local — the pending Undo token.
 - **Actions:** previous/next day (`k:date.prevDay` "Ziua anterioară" (Previous day) [P], `k:date.nextDay` "Ziua

@@ -13,6 +13,9 @@ export const roPlanTemplates = {
   'planTemplates.goal.gain': 'Creștere în masă',
   'planTemplates.detail': 'Obiectiv: {goal} · Mese pe zi: {meals}',
   'planTemplates.meals': 'Mese pe zi: {meals}',
+  'planTemplates.order.3': 'Mesele șablonului, în ordine: mic dejun, prânz, cină.',
+  'planTemplates.order.4': 'Mesele șablonului, în ordine: mic dejun, prânz, gustare, cină.',
+  'planTemplates.order.5': 'Mesele șablonului, în ordine: mic dejun, gustare, prânz, gustare, cină.',
   'planTemplates.scaled': 'Porțiile vor fi ajustate la obiectivul tău de {energy} pe zi.',
   'planTemplates.unscaled': 'Nu ai un obiectiv în kcal. Porțiile rămân cele din șablon.',
   'planTemplates.submit': 'Creează ciorna',
@@ -24,7 +27,8 @@ export const roPlanTemplates = {
   'planTemplates.trainer':
     'Săptămâna aleasă are planul antrenorului, care nu poate fi înlocuit. Alege cealaltă săptămână.',
   'planTemplates.changed': 'Între timp, planul săptămânii s-a schimbat. Nu am înlocuit nimic. Încearcă din nou.',
-  'planTemplates.slots': 'Șablonul are {meals} mese pe zi, iar tu ai {slots}. Alege un șablon cu mai puține mese.',
+  'planTemplates.slots':
+    'Șablonul are {meals} mese pe zi, iar tu ai {slots}. Adaugă mesele lipsă în jurnal, la „Mese”, în ordinea șablonului, sau alege un șablon cu mai puține mese.',
   'planTemplates.slotsLink': 'Vezi mesele din jurnal',
   'planTemplates.gone': 'Șablonul nu mai există. Alege altul.',
   'planTemplates.unconfirmed': 'Nu am primit confirmarea. Apasă din nou „Creează ciorna”.',

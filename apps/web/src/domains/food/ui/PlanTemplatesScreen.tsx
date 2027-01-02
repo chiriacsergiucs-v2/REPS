@@ -5,7 +5,14 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { formatCivilDate, t } from '@reps/i18n';
 import { tPlan } from '@reps/i18n/food-plan';
 import { tPlanTemplates } from '@reps/i18n/plan-templates';
-import { hasPlanFoods, planWeekLines, templateDetail, templateFailure, templateTarget } from '@reps/app-core/plan';
+import {
+  hasPlanFoods,
+  planWeekLines,
+  templateDetail,
+  templateFailure,
+  templateOrder,
+  templateTarget,
+} from '@reps/app-core/plan';
 import { pendingKey, runWithPending } from '@reps/backend';
 import {
   weekStartOf,
@@ -217,7 +224,9 @@ function TemplateForm(
           options={list.map((template) => ({ value: template.id as string, label: template.name }))}
           onChange={(value) => choose(() => setTemplateId(value))}
         />
-        {chosen ? <p role="status">{templateDetail(chosen)}</p> : null}
+        {chosen ? (
+          <p role="status">{[templateDetail(chosen), templateOrder(chosen)].filter(Boolean).join('. ')}</p>
+        ) : null}
         <ChoiceGroup
           legend={tPlan('food.plan.generate.week')}
           value={week}

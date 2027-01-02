@@ -11,6 +11,7 @@ export type TextFieldProps = Pick<
   | 'autoCapitalize'
   | 'autoComplete'
   | 'autoCorrect'
+  | 'autoFocus'
   | 'secureTextEntry'
   | 'editable'
   | 'maxLength'

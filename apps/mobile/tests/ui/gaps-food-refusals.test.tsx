@@ -138,11 +138,11 @@ describe('a refused meal-slot save', () => {
     await press(tMeals('food.meals.rename'));
     await press(tMeals('food.meals.renameSave'));
     await waitFor(() =>
-      expect(field(tMeals('food.meals.renameField', { n: '2' }))).toHaveProp(
+      expect(field(tMeals('food.meals.renameField', { n: '1' }))).toHaveProp(
         'accessibilityHint',
         tMeals('food.meals.renameTooLong'),
       ),
     );
-    expect(field(tMeals('food.meals.renameField', { n: '1' })).props.accessibilityHint).toBeUndefined();
+    expect(field(tMeals('food.meals.renameField', { n: '2' })).props.accessibilityHint).toBeUndefined();
   });
 });

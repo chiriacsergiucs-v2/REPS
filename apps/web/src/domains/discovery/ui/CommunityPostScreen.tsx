@@ -11,10 +11,12 @@ import {
   REPORT_REASON_MAX,
   type CommunityViewer,
   type OwnPost,
+  type PageCursor,
   type PostComment,
   type PublishedPost,
 } from '@reps/domain-discovery/model';
 import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 import { ok } from '@reps/shared/result';
 import {
   Button,
@@ -31,6 +33,7 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import { useCommunityCommand } from './use-community-command.ts';
+import { MoreRows, usePaged } from './use-paged.tsx';
 import './discovery.css';
 
 export interface CommunityPostScreenProps {
@@ -44,7 +47,6 @@ export interface CommunityPostScreenProps {
 
 type Shown = {
   post: PublishedPost | null;
-  comments: PostComment[];
   viewer: CommunityViewer | null;
   own: OwnPost | null;
 };
@@ -57,18 +59,12 @@ export function CommunityPostScreen(props: CommunityPostScreenProps): ReactEleme
   const read = useCallback(async () => {
     const post = await data.getPost({ postId });
     if (!post.ok) return post;
-    if (!accountId) return ok<Shown>({ post: post.value, comments: [], viewer: null, own: null });
-    const [comments, viewer, own] = await Promise.all([
-      data.listComments({ postId }),
-      data.getViewer({ accountId }),
-      data.listOwnPosts({ accountId }),
-    ]);
-    if (!comments.ok) return comments;
+    if (!accountId) return ok<Shown>({ post: post.value, viewer: null, own: null });
+    const [viewer, own] = await Promise.all([data.getViewer({ accountId }), data.listOwnPosts({ accountId })]);
     if (!viewer.ok) return viewer;
     if (!own.ok) return own;
     return ok<Shown>({
       post: post.value,
-      comments: comments.value,
       viewer: viewer.value,
       own: own.value.find((p) => p.postId === postId) ?? null,
     });
@@ -100,8 +96,20 @@ function Post({
   shown,
   reload,
 }: CommunityPostScreenProps & { post: PublishedPost; shown: Shown; reload: () => void }): ReactElement {
-  const { viewer, own, comments } = shown;
+  const { viewer, own } = shown;
   const { postId, authorHandle } = post;
+  const readComments = useCallback(
+    async (after: PageCursor | null, size: number) =>
+      accountId ? data.listComments({ postId, after, size }) : ok({ rows: [] as PostComment[], next: null }),
+    [data, postId, accountId],
+  );
+  const [comments, commentList] = usePaged(readComments, (c) => c.commentId);
+  // Comments sent from here, shown until a loaded page holds them: a new one sorts last, past the first pages.
+  const [sent, setSent] = useState<PostComment[]>([]);
+  const loaded = comments.state.status === 'ready' ? comments.state : null;
+  const rows = loaded
+    ? [...loaded.rows, ...sent.filter((s) => !loaded.rows.some((c) => c.commentId === s.commentId))]
+    : [];
   const toast = useToast();
   const { run, running, failure } = useCommunityCommand(accountId);
   const [comment, setComment] = useState('');
@@ -149,8 +157,16 @@ function Post({
     const result = await run('comment', 'discovery_comment_post', input, (operationId) =>
       data.comment(input, { operationId }),
     );
-    if (result?.ok) setComment('');
-    if (result) reload();
+    if (result?.ok) {
+      const { commentId } = result.value;
+      const createdAt = new Date().toISOString() as Instant;
+      setSent((prev) => [...prev, { commentId, body: input.body, createdAt, mine: true, byAuthor: own !== null }]);
+      setComment('');
+    }
+    if (result) {
+      reload();
+      comments.reload();
+    }
   };
   const report = async () => {
     const checked = checkShortText(reason, REPORT_REASON_MAX, false);
@@ -231,16 +247,30 @@ function Post({
             </p>
           ) : null}
           <section ref={commentBox} className="discovery__section">
-            <h2>{tCommunity('community.comments.title', { count: formatCount(comments.length) })}</h2>
-            {comments.length === 0 ? <p>{tCommunity('community.comments.empty')}</p> : null}
-            <ul className="discovery__list">
-              {comments.map((c) => (
-                <li key={c.commentId}>
-                  <p className="field__hint">{[commenter(c), formatDateTime(c.createdAt)].join(' · ')}</p>
-                  <p className="discovery__text">{c.body}</p>
-                </li>
-              ))}
-            </ul>
+            {comments.state.status === 'loading' ? <LoadingState rows={2} /> : null}
+            {comments.state.status === 'error' ? (
+              <ReadError text={readFailureText(comments.state.error)} onRetry={comments.reload} />
+            ) : null}
+            {loaded ? (
+              <>
+                {/* With more to load the total is not known: "20+". */}
+                <h2>
+                  {tCommunity('community.comments.title', {
+                    count: formatCount(rows.length) + (loaded.next ? '+' : ''),
+                  })}
+                </h2>
+                {rows.length === 0 ? <p>{tCommunity('community.comments.empty')}</p> : null}
+                <ul ref={commentList} className="discovery__list">
+                  {rows.map((c) => (
+                    <li key={c.commentId} tabIndex={-1}>
+                      <p className="field__hint">{[commenter(c), formatDateTime(c.createdAt)].join(' · ')}</p>
+                      <p className="discovery__text">{c.body}</p>
+                    </li>
+                  ))}
+                </ul>
+                <MoreRows paged={comments} />
+              </>
+            ) : null}
             <TextField
               label={tCommunity('community.comments.label')}
               value={comment}

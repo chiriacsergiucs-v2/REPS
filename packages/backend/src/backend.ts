@@ -743,20 +743,26 @@ export const MAX_ROWS = 1000;
 /** A read reached `MAX_ROWS`: the server may have left rows out, so the list is not returned as complete. */
 export type Truncated = { kind: 'truncated' };
 
+/** One column of a server-side sort. */
+export type Order = Readonly<{ column: string; ascending: boolean }>;
+
 /**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026), or is one of a list (`column=in.(…)`); it
  * only asks for less, never for more than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
- * for a read over a span of civil dates; it too only asks for less. `order` sorts on the server. The read runs under
- * the D-451 timeout (`Unconfirmed` when no answer comes), and a read that reaches `MAX_ROWS` answers `Truncated`.
+ * for a read over a span of civil dates; it too only asks for less. `order` sorts on the server, by several columns in
+ * turn for a list. `after` starts behind one row of such an order (keyset paging): rows past `value` in `column`, or
+ * equal to it and past `keyValue` in `key`; it too only asks for less. The read runs under the D-451 timeout
+ * (`Unconfirmed` when no answer comes), and a read that reaches `MAX_ROWS` answers `Truncated`.
  */
 export async function query<Row>(
   table: string,
   columns: string,
   equals: Readonly<Record<string, string | readonly string[]>> = {},
   between?: Readonly<{ column: string; from: string; to: string }>,
-  order?: Readonly<{ column: string; ascending: boolean }>,
+  order?: Order | readonly Order[],
   page?: Readonly<{ from: number; size: number }>,
+  after?: Readonly<{ column: string; value: string; key: string; keyValue: string; ascending: boolean }>,
 ): Promise<Result<Row[], ReadFault>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
@@ -767,7 +773,15 @@ export async function query<Row>(
       request = typeof value === 'string' ? request.eq(column, value) : request.in(column, value);
     }
     if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
-    const ordered = order ? request.order(order.column, { ascending: order.ascending }) : request;
+    if (after) {
+      const { column, key, ascending } = after;
+      const past = ascending ? 'gt' : 'lt';
+      // Quoted: a timestamp holds characters the filter syntax reserves.
+      const [value, keyValue] = [JSON.stringify(after.value), JSON.stringify(after.keyValue)];
+      request = request.or(`${column}.${past}.${value},and(${column}.eq.${value},${key}.${past}.${keyValue})`);
+    }
+    let ordered = request;
+    for (const by of order ? [order].flat() : []) ordered = ordered.order(by.column, { ascending: by.ascending });
     const sorted = page ? ordered.range(page.from, page.from + page.size - 1) : ordered;
     const answered = await withTimeout((signal) => sorted.abortSignal(signal));
     if (answered.timedOut) return err({ kind: 'unconfirmed' });

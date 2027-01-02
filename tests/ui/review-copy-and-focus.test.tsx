@@ -261,7 +261,7 @@ describe('a refused field takes focus', () => {
     };
     const data = {
       getPost: async () => ok(post),
-      listComments: async () => ok([]),
+      listComments: async () => ok({ rows: [], next: null }),
       getViewer: async () => ok(null),
       listOwnPosts: async () => ok([]),
     } as unknown as CommunityData;

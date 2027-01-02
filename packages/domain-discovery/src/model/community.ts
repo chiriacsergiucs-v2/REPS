@@ -93,3 +93,12 @@ const FAILURE_KEYS: Readonly<Record<string, CommunityFailureKey>> = {
 /** The message of a refused or failed command; every other kind has the general one. */
 export const communityFailureKey = (kind: string): CommunityFailureKey =>
   FAILURE_KEYS[kind] ?? 'community.error.failed';
+
+/** A post as the feed lists it: without the text. */
+export type PostSummary = Omit<PublishedPost, 'body'>;
+
+/** Where the next page starts: the last row's time and id. */
+export type PageCursor = { at: Instant; id: Uuid };
+
+/** One page of a list; `next` is null at the end. */
+export type Page<T> = { rows: T[]; next: PageCursor | null };

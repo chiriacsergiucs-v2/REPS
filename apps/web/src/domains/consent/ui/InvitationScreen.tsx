@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId } from '@reps/shared/ids';
-import { Button, Checkbox, LoadingState, ReadError, ScreenTitle } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, HeroImage, LoadingState, ReadError, ScreenTitle } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import {
   invitationViewKey,
@@ -178,10 +178,15 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const name = inviterName(preview);
   return (
     <div className="screen consent consent--card">
-      <ScreenTitle>{t('inv.title', { trainer: name })}</ScreenTitle>
-      <p className="consent__identity">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</p>
-      <p>{t('inv.intro', { trainer: name })}</p>
-      <fieldset className="consent__choices">
+      <div className="screen-header screen-header--stacked">
+        <HeroImage art="cod-de-invitatie" variant="thumb" />
+        <div className="screen-header__text">
+          <ScreenTitle>{t('inv.title', { trainer: name })}</ScreenTitle>
+          <p className="consent__identity">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</p>
+          <p>{t('inv.intro', { trainer: name })}</p>
+        </div>
+      </div>
+      <fieldset className="card consent__choices">
         <legend>{t('inv.nothingShared')}</legend>
         <Checkbox
           label={t('inv.shareWorkouts')}
@@ -201,7 +206,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
           {acceptError}
         </p>
       ) : null}
-      <div className="consent__actions">
+      <div className="consent__actions consent__actions--stacked">
         <Button variant="primary" busy={busy} onPress={() => void accept()}>
           {acceptError === t('state.unconfirmed') ? t('action.retry') : t('inv.accept')}
         </Button>

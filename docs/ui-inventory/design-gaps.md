@@ -15,4 +15,10 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 | Cod de invitație | Mobile | Cod de invitație (Watercolor) | Drawing placeholder "Ex: REPS-2025" (sample code, no data source) | Skipped: invented sample. |
 | Cod de invitație | Mobile | Cod de invitație (Watercolor) | Drawing bottom nav bar and top brand bar | Skipped: app shell, not this screen. |
 
+| Invitație (Acceptă invitația) | Web | Acceptă invitația (Watercolor), Stitch 9898912887621357857 | Drawing shows an envelope painting above the title; none in `packages/tokens/art/` for this view. | Reused `cod-de-invitatie.jpg` (same envelope painting). No new painting generated. |
+| Invitație (Acceptă invitația) | Web | Acceptă invitația (Watercolor) | Drawing shows Accept and Refuz as full-width stacked pills. | Added `consent__actions--stacked` (`apps/web/src/domains/consent/ui/consent.css`); Accept primary, Refuz secondary unchanged. |
+| Invitație (Acceptă invitația) | Mobile | Acceptă invitația (Watercolor) | Mobile used switch toggles; drawing and web use checkboxes. | Replaced `ToggleRow` with `Checkbox` in a `Card` titled "Nimic nu se partajează dacă nu bifezi."; still unticked by default, same handlers and `locked` state. |
+| Invitație (Acceptă invitația) | Mobile | Acceptă invitația (Watercolor) | Drawing has no back control; mobile screen has one (`BackControl`). | Kept the existing back control; not removed (restyling removes nothing). |
+| Invitație de la … | Web, Mobile | Stitch list: no separate "Invitație de la …" drawing; its title and sample name match the view above. | Drawn sample name "Andrei Pop" and email "andrei@exemplu.ro" are mock content. | Not shipped; the app shows the stored trainer name and email via `inv.title` / `inv.identity`. |
+
 Cod de invitație: open 1, skipped 4, fixed 1.

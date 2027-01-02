@@ -2,7 +2,7 @@
 // copy so no plural agreement is needed (RV3-012). Reached only after the server confirmed (here or for an import resent at
 // launch); a direct visit without a result goes back to step 1.
 import { t } from '@reps/i18n';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, Button, Card } from '@reps/ui-native';
 import { useEffect, useRef } from 'react';
 import { useStepRedirect, useTransferContext, WizardPage, type TransferContext } from './shared.tsx';
 import { dropSentImport } from '@reps/domain-transfer';
@@ -39,14 +39,16 @@ function ResultStep({ ctx }: { ctx: TransferContext }) {
 
   return (
     <WizardPage step={5} heading={t('import.doneTitle')} back={() => ctx.nav.go(ctx.nav.home, { replace: true })}>
-      <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-        {t('import.doneSummary', { sets: String(result.importedCount), sessions: String(result.sessionIds.length) })}
-      </AppText>
-      <AppText>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</AppText>
-      <AppText>{t('import.dupSkipped', { n: String(result.duplicateCount) })}</AppText>
-      {result.unresolvedLabels.length > 0 ? (
-        <AppText>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</AppText>
-      ) : null}
+      <Card>
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('import.doneSummary', { sets: String(result.importedCount), sessions: String(result.sessionIds.length) })}
+        </AppText>
+        <AppText>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</AppText>
+        <AppText>{t('import.dupSkipped', { n: String(result.duplicateCount) })}</AppText>
+        {result.unresolvedLabels.length > 0 ? (
+          <AppText>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</AppText>
+        ) : null}
+      </Card>
       <Button label={t('import.seeWorkouts')} onPress={() => ctx.nav.go(ctx.nav.workouts, { replace: true })} />
     </WizardPage>
   );

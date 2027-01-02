@@ -2,7 +2,7 @@
 // from the build settings, with a link to the privacy notice (SCR-058); the same text keys as
 // apps/web/src/app/legal/About.tsx. Open signed in and signed out.
 import { t } from '@reps/i18n';
-import { AppText, BackControl, ListRow, Screen, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Card, ListRow, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { config } from '../../platform/config.ts';
@@ -21,23 +21,29 @@ export function AboutScreen() {
       <AppText variant="title" accessibilityRole="header">
         {t('legal.about.title')}
       </AppText>
-      <View style={{ gap: theme.spacing.space2 }}>
-        <AppText variant="caption" color="muted">
-          {t('legal.about.app')}
-        </AppText>
-        <AppText>{t('legal.about.appName')}</AppText>
-        <AppText variant="caption" color="muted">
-          {t('legal.about.build')}
-        </AppText>
-        <AppText>
-          {t('legal.about.buildValue', { build: String(config.clientBuild), sha: buildSha.slice(0, 12) })}
-        </AppText>
-      </View>
-      <AppText accessibilityRole="header">{t('legal.about.controller')}</AppText>
-      <ControllerDetails controller={controller} />
-      <AppText accessibilityRole="header">{t('legal.about.sources')}</AppText>
-      <AppText>{t('legal.about.sourcesFood')}</AppText>
-      <AppText>{t('legal.about.sourcesExercises')}</AppText>
+      <Card>
+        <View style={{ gap: theme.spacing.space2 }}>
+          <AppText variant="caption" color="muted">
+            {t('legal.about.app')}
+          </AppText>
+          <AppText>{t('legal.about.appName')}</AppText>
+          <AppText variant="caption" color="muted">
+            {t('legal.about.build')}
+          </AppText>
+          <AppText>
+            {t('legal.about.buildValue', { build: String(config.clientBuild), sha: buildSha.slice(0, 12) })}
+          </AppText>
+        </View>
+      </Card>
+      <Card>
+        <AppText accessibilityRole="header">{t('legal.about.controller')}</AppText>
+        <ControllerDetails controller={controller} />
+      </Card>
+      <Card>
+        <AppText accessibilityRole="header">{t('legal.about.sources')}</AppText>
+        <AppText>{t('legal.about.sourcesFood')}</AppText>
+        <AppText>{t('legal.about.sourcesExercises')}</AppText>
+      </Card>
       <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
     </Screen>
   );

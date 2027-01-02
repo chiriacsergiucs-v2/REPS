@@ -26,9 +26,14 @@
 .import > .link {
   align-self: flex-start;
 }
-.import__resume,
-.import__card {
+.import__resume {
   padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+}
+.import__card {
+  padding: var(--card-padding);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
   background: var(--surface-200);

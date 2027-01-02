@@ -40,21 +40,28 @@ import {
   ChoiceGroup,
   Screen,
   StatusBanner,
+  Surface,
   TextButton,
   TextField,
   useFormFocus,
+  useTheme,
 } from '@reps/ui-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
-import { LoadingLine, Section } from '../ui.tsx';
+import { LoadingLine, Section as PlainSection, SectionCard } from '../ui.tsx';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { useLoad } from '../useLoad.ts';
 import { decimalText, energyText, shortDate, WEEKDAY_KEY } from './shared.ts';
 import { usePlanWeeks } from './use-plan-weeks.ts';
+
+/** A titled block is a card (watercolor rules); an untitled one stays plain. */
+function Section({ title, children }: { title?: string; children: ReactNode }) {
+  return title ? <SectionCard title={title}>{children}</SectionCard> : <PlainSection>{children}</PlainSection>;
+}
 
 export interface PlanBuilderScreenProps {
   /** `goal`: the targets are the goal's and are not edited; `training`: the day types come from the schedule. */
@@ -135,6 +142,7 @@ function Builder(
   },
 ) {
   const { accountId, variant, grid, loaded, goal, readTrainingWeek } = props;
+  const theme = useTheme();
   const { today, online } = useJournalContext();
   const [week, setWeek] = useState<'this' | 'next'>('this');
   const start = week === 'this' ? today : addDays(weekStartOf(today), 7);
@@ -259,25 +267,27 @@ function Builder(
   return (
     <>
       {/* While a save is in flight or unconfirmed the inputs are disabled, so they do not look editable. */}
-      <ChoiceGroup
-        legend={tPlan('food.plan.generate.week')}
-        value={week}
-        disabled={held}
-        options={[
-          { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
-          { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
-        ]}
-        onChange={(value) =>
-          edit(() => {
-            setWeek(value);
-            // Day types read from the schedule belong to the week they were read for.
-            if (readTrainingWeek && value !== week) {
-              setDayTypes({});
-              setSchedule('loading');
-            }
-          })
-        }
-      />
+      <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2 }}>
+        <ChoiceGroup
+          legend={tPlan('food.plan.generate.week')}
+          value={week}
+          disabled={held}
+          options={[
+            { value: 'this', label: tPlan('food.plan.generate.thisWeek') },
+            { value: 'next', label: tPlan('food.plan.generate.nextWeek') },
+          ]}
+          onChange={(value) =>
+            edit(() => {
+              setWeek(value);
+              // Day types read from the schedule belong to the week they were read for.
+              if (readTrainingWeek && value !== week) {
+                setDayTypes({});
+                setSchedule('loading');
+              }
+            })
+          }
+        />
+      </Surface>
 
       <Section title={tPlan('food.plan.generate.targets')}>
         {variant === 'goal' ? (

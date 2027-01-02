@@ -320,3 +320,22 @@ Batch restyle (this batch's rows): open 10, skipped 3, fixed 3, kept 1.
 | Creare plan de antrenament (SCR-126 builder) | mobile | same | Drawing puts exercises in one card with dividers; mobile uses a nested card per exercise. Not changed. | Remove-exercise and Cancel are blue text buttons (features/coaching/plans-screen.tsx). Every field and action kept. |
 | Atribuie planul (SCR-126) | web | Stitch "Atribuie planul (Watercolor)", project 9898912887621357857, screen ca3b53b7c1414596a7a2dc4a6f62f98f (780×1768, mobile) | Drawing has no painting; drawing subtitle (plan name) already shown as the plan name. No gap in data. | Assign form is a card (coaching__section in AssignPlanScreen.tsx). List, remove and dialog kept. |
 | Atribuie planul (SCR-126) | mobile | same | Drawing's "Retrage" is blue ghost text; mobile uses danger tone. | Kept danger tone (destructive, same tone as its confirm dialog). Client choice changed from a stacked column to wrapped chips (layout "pills"). |
+
+## Batch restyle
+
+Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workout detail (SCR-022), not the food prep session.
+
+| Screen | Platform | Drawing | Gap | What was done |
+|---|---|---|---|---|
+| Plan după antrenament (SCR-083, food plan training) | web | Stitch "Plan după antrenament (Watercolor)", screen b5d7325ff76048f4bcd798894da1d6a0 (780×3694, mobile) | Week, targets, day types and each meal's recipe list were bare headings over bare controls. | Each titled group wrapped in a `card` (apps/web/src/domains/food/ui/PlanBuilderScreen.tsx); recipe fieldsets carry `card`. Controls, labels and logic unchanged. |
+| Plan după antrenament (SCR-083, food plan training) | web | same | Drawn day rows sit inside one card; app keeps each day as its own `card card--compact` disclosure, so cards nest. | Kept. Flattening would change the disclosure styling (not done). |
+| Plan după antrenament (SCR-083, food plan training) | web | same | Drawn section gap 32px; `.food__edit` gap is the 8px token. | Not changed: no 32px token in `packages/tokens`. |
+| Plan după antrenament (SCR-083, food plan training) | mobile | same | Week choice and titled groups were plain. | Week choice in a `Surface`; titled groups now `SectionCard` via a local `Section` wrapper (apps/mobile/src/features/food/PlanBuilderScreen.tsx). Untitled preview stays plain. |
+| Plan după antrenament (SCR-083, food plan training) | mobile | same | Drawn 18px 600 heading size has no token. | Not changed; `SectionCard` title style kept. |
+| Sesiune (SCR-022, workout detail) | web | Stitch "Sesiune (Watercolor)", screen 8eb24126668d42fc9c1820ed264fae45 (780×2774, mobile) | Drawn hero picture (barbell) has no bundled art. | Skipped; existing `antrenament-incheiat` thumb kept. |
+| Sesiune (SCR-022, workout detail) | web | same | Drawn "Notițele antrenorului" and "Comentariile tale" cards are the coaching slot, not this screen's markup. | Not changed here; coaching slot kept as is. |
+| Sesiune (SCR-022, workout detail) | web | same | Exercise blocks already render as bordered cards. | No change needed. |
+| Sesiune (SCR-022, workout detail) | mobile | same | Exercise rows already sit in `List` surfaces. | No change needed. Coaching slot not restyled here. |
+| Sesiune (SCR-022, workout detail) | mobile | same | Drawn "Ramat cu haltera" card header and trash/pencil icons. | Existing icon buttons kept (44 px targets unchanged). |
+| Redenumește exercițiul (rename sheet) | web | Stitch "Redenumește exercițiul (Watercolor)", screen a06c072ecac54b68866467ef4f445a1e (780×1768, mobile) | None found: title, "Nume nou" field, history hint and primary save all present. | No change needed (apps/web/src/domains/strength/ui/dialogs.tsx). |
+| Redenumește exercițiul (rename sheet) | mobile | same | None found: RenamePanel has title, field, hint and save. | No change needed (apps/mobile/src/features/strength/ExercisePanels.tsx). |

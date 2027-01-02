@@ -396,11 +396,11 @@ export function FoodEntryScreen({
       onMealLabel={setMealLabel}
     />
   ) : null;
-  // The energy-only form is one card (drawing doar-energie); the label form stays on the page.
+  // The energy-only form is one card (drawing doar-energie); the label form draws its groups in cards (drawing
+  // editeaza-intrarea, and the web's form card when adding).
   const FormFrame = isLabel ? Fragment : Card;
-  // Editing a label entry draws its fields in cards (drawing editeaza-intrarea).
   const editMode = sourceKind === 'edit' && isLabel;
-  const Group = editMode ? Card : Fragment;
+  const Group = isLabel ? Card : Fragment;
   const step = (direction: 1 | -1) => () =>
     update({ portionQuantity: stepPortion(label.portionQuantity, label.basis, direction) });
   const nutrientFields = (
@@ -728,7 +728,7 @@ export function FoodEntryScreen({
                   {preview ?? t('food.form.previewEmpty')}
                 </AppText>
               </Group>
-              {editMode ? null : nutrientFields}
+              {editMode ? null : <Group>{nutrientFields}</Group>}
             </>
           ) : (
             <Checkbox

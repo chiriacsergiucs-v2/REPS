@@ -12,6 +12,7 @@ export function SessionCard({
   exercises,
   sets,
   detail,
+  tag = null,
   onPress,
 }: {
   /** The place in the list: it picks the colour of the duration pill. */
@@ -22,6 +23,8 @@ export function SessionCard({
   exercises: string;
   sets: string;
   detail: string;
+  /** Already translated mark of the session, e.g. a new trainer note. */
+  tag?: string | null;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -31,7 +34,7 @@ export function SessionCard({
     <Surface>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[title, when, duration, exercises, sets, detail].filter(Boolean).join(', ')}
+        accessibilityLabel={[title, when, duration, exercises, sets, detail, tag].filter(Boolean).join(', ')}
         onPress={onPress}
         style={({ pressed }) => ({
           padding: theme.spacing.space4,
@@ -76,6 +79,11 @@ export function SessionCard({
             <AppText variant="caption">{sets}</AppText>
           </View>
         </View>
+        {tag ? (
+          <AppText variant="caption" color="focus" weight="700">
+            {tag}
+          </AppText>
+        ) : null}
         {detail ? (
           <AppText size={14} color="muted">
             {detail}

@@ -134,6 +134,11 @@ export function AssignPlanScreen({ data, accountId, planId, clients }: AssignPla
             {mine.map((a) => (
               <div key={a.id} data-row={a.id} className="coaching__item">
                 <p className="clients__name">{rowText(a)}</p>
+                {a.dueDate !== a.originalDueDate ? (
+                  <p className="coaching__meta">
+                    {tS4('assigned.moved', { date: formatCivilDate(a.originalDueDate) })}
+                  </p>
+                ) : null}
                 <Button
                   variant="text"
                   accessibleName={tS4('assign.removeAccessible', { row: rowText(a) })}

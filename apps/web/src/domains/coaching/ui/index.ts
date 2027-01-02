@@ -10,3 +10,5 @@ export { QuestionnairePanel, type QuestionnairePanelProps } from './Questionnair
 export { PlansScreen, type PlansScreenProps } from './PlansScreen.tsx';
 export { AssignPlanScreen, type AssignPlanScreenProps } from './AssignPlanScreen.tsx';
 export { AssignedWorkoutsScreen } from './AssignedWorkoutsScreen.tsx';
+export { StarterRoutineScreen } from './StarterRoutineScreen.tsx';
+export { PlansWithStarterLinks } from './PlansWithStarterLinks.tsx';

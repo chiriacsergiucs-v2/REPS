@@ -1,7 +1,7 @@
 // SCR-126 Trainer plans (Task 1021, F-011): the trainer's plans and the builder (name, note, exercises with sets, reps and
 // an optional load). Saving an edited plan makes a new version; what was assigned keeps the version it had. The
 // database decides who reads and writes (ADR-009). No client data is read here. All text through t() and tS4 (QG-07).
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import {
   checkPlanDraft,
   EMPTY_PLAN_EXERCISE,
@@ -43,11 +43,13 @@ export interface PlansScreenProps {
   data: CoachingPlans;
   accountId: AccountId;
   assignHref(planId: Uuid): string;
+  /** What a build with starter links adds (F-066): a note above the list and each plan's link controls. */
+  share?: { notice: ReactNode; of(plan: CoachingPlan): ReactNode };
 }
 
 const EMPTY: PlanDraft = { name: '', note: '', exercises: [EMPTY_PLAN_EXERCISE] };
 
-export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): ReactElement {
+export function PlansScreen({ data, accountId, assignHref, share }: PlansScreenProps): ReactElement {
   const read = useCallback(() => data.listPlans({ trainerId: accountId }), [data, accountId]);
   const [plans, reload] = useLoad(read);
   // The plan being edited; 'new' for a create; null while the form is closed.
@@ -105,59 +107,63 @@ export function PlansScreen({ data, accountId, assignHref }: PlansScreenProps): 
       {plans.status === 'error' ? <ReadError text={readFailureText(plans.error)} onRetry={reload} /> : null}
       {plans.status === 'ready' && plans.value.length === 0 ? <EmptyState text={tS4('plans.empty')} /> : null}
       {plans.status === 'ready' && plans.value.length > 0 ? (
-        <ul className="clients__list coaching__cards">
-          {plans.value.map((plan) => (
-            <li key={plan.id} data-row={plan.id} className="card coaching__composer">
-              <div className="plan-card__head">
-                <div className="coaching__composer">
-                  {plan.updatedAt ? (
+        <>
+          {share?.notice}
+          <ul className="clients__list coaching__cards">
+            {plans.value.map((plan) => (
+              <li key={plan.id} data-row={plan.id} className="card coaching__composer">
+                <div className="plan-card__head">
+                  <div className="coaching__composer">
+                    {plan.updatedAt ? (
+                      <p className="coaching__meta">
+                        {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
+                      </p>
+                    ) : null}
+                    <h2 className="clients__name">{plan.name}</h2>
                     <p className="coaching__meta">
-                      {tS4('plans.updated', { datetime: formatDateTime(plan.updatedAt) })}
+                      {tS4('plans.summary', {
+                        count: String(plan.content.exercises.length),
+                        version: String(plan.version),
+                      })}
                     </p>
-                  ) : null}
-                  <h2 className="clients__name">{plan.name}</h2>
-                  <p className="coaching__meta">
-                    {tS4('plans.summary', {
-                      count: String(plan.content.exercises.length),
-                      version: String(plan.version),
-                    })}
-                  </p>
+                  </div>
+                  <span className="row__icon">
+                    <Icon name="list" />
+                  </span>
                 </div>
-                <span className="row__icon">
-                  <Icon name="list" />
-                </span>
-              </div>
-              <div className="coaching__actions">
-                <a
-                  className="btn btn--secondary plan-card__assign"
-                  href={assignHref(plan.id)}
-                  aria-label={tS4('plans.assignAccessible', { plan: plan.name })}
-                >
-                  <Icon name="person" />
-                  {tS4('plans.assign')}
-                </a>
-                <Button
-                  variant="secondary"
-                  icon="pencil"
-                  accessibleName={tS4('plans.editAccessible', { plan: plan.name })}
-                  onPress={() => {
-                    openAsking(plan);
-                  }}
-                >
-                  {tS4('plans.edit')}
-                </Button>
-                <Button
-                  variant="danger"
-                  icon="trash"
-                  accessibleName={tS4('plans.deleteAccessible', { plan: plan.name })}
-                  onPress={() => setRemoving(plan)}
-                >
-                  {tS4('plans.delete')}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div className="coaching__actions">
+                  <a
+                    className="btn btn--secondary plan-card__assign"
+                    href={assignHref(plan.id)}
+                    aria-label={tS4('plans.assignAccessible', { plan: plan.name })}
+                  >
+                    <Icon name="person" />
+                    {tS4('plans.assign')}
+                  </a>
+                  <Button
+                    variant="secondary"
+                    icon="pencil"
+                    accessibleName={tS4('plans.editAccessible', { plan: plan.name })}
+                    onPress={() => {
+                      openAsking(plan);
+                    }}
+                  >
+                    {tS4('plans.edit')}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    icon="trash"
+                    accessibleName={tS4('plans.deleteAccessible', { plan: plan.name })}
+                    onPress={() => setRemoving(plan)}
+                  >
+                    {tS4('plans.delete')}
+                  </Button>
+                </div>
+                {share?.of(plan)}
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
       <CommandMessage message={command.message} />
       {editing === null ? (

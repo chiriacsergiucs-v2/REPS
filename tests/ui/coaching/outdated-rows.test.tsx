@@ -77,7 +77,16 @@ describe('the trainer’s plans', () => {
   test('removing an assignment already gone reads the assignments again', async () => {
     const user = userEvent.setup();
     const listAssignments = vi.fn(async () =>
-      ok([{ id: 'a1', planId: plan.id, clientId: CLIENT_ID, version: 1, dueDate: '2026-12-10' }]),
+      ok([
+        {
+          id: 'a1',
+          planId: plan.id,
+          clientId: CLIENT_ID,
+          version: 1,
+          dueDate: '2026-12-10',
+          originalDueDate: '2026-12-10',
+        },
+      ]),
     );
     const data = { listPlans: async () => ok([plan]), listAssignments, unassignPlan: gone } as unknown as CoachingPlans;
     render(

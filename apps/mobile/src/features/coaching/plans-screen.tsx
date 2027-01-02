@@ -7,6 +7,7 @@ import {
   EMPTY_PLAN_EXERCISE,
   PLAN_EXERCISES_MAX,
   planDraft,
+  starterLinks,
   type CoachingPlan,
   type PlanDraft,
   type PlanExerciseDraft,
@@ -14,6 +15,7 @@ import {
 } from '@reps/domain-coaching';
 import { formatDateTime, t } from '@reps/i18n';
 import { tS4, type ScreensS4Key } from '@reps/i18n/screens-s4';
+import { tStarterRoutine } from '@reps/i18n/starter-routine';
 import type { AccountId } from '@reps/shared/ids';
 import {
   AppText,
@@ -32,11 +34,15 @@ import { router, usePreventRemove } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { confirmDiscard } from '../confirm-discard.ts';
+import { FEATURE_F_018, FEATURE_F_066 } from '../feature-constants.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { planAssignHref } from '../routes.ts';
 import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { usePlanCommand } from './plan-run.ts';
+import { StarterLinkControls } from './starter-link-controls.tsx';
+
+const STARTER_LINKS = FEATURE_F_066 && FEATURE_F_018;
 
 const EMPTY: PlanDraft = { name: '', note: '', exercises: [EMPTY_PLAN_EXERCISE] };
 
@@ -49,6 +55,9 @@ export function PlansScreen() {
 function Plans({ accountId }: { accountId: AccountId }) {
   const read = useCallback(() => coachingPlans.listPlans({ trainerId: accountId }), [accountId]);
   const [plans, reload] = useLoad(read);
+  const [links, reloadLinks] = useLoad(() => starterLinks.listStarterLinks({ trainerId: accountId }), {
+    key: STARTER_LINKS ? accountId : null,
+  });
   // The plan being edited; 'new' for a create; null while the form is closed.
   const [editing, setEditing] = useState<CoachingPlan | 'new' | null>(null);
   const [removing, setRemoving] = useState<CoachingPlan | null>(null);
@@ -108,6 +117,12 @@ function Plans({ accountId }: { accountId: AccountId }) {
       {plans.status === 'loading' ? <LoadingLine /> : null}
       {plans.status === 'error' ? <RetryBlock error={plans.error} onRetry={reload} /> : null}
       {plans.status === 'ready' && plans.value.length === 0 ? <AppText>{tS4('plans.empty')}</AppText> : null}
+      {links.status === 'error' ? <RetryBlock error={links.error} onRetry={reloadLinks} /> : null}
+      {STARTER_LINKS && plans.status === 'ready' && plans.value.length > 0 ? (
+        <AppText variant="caption" color="muted">
+          {tStarterRoutine('starter.link.shows')}
+        </AppText>
+      ) : null}
       {plans.status === 'ready'
         ? plans.value.map((plan) => (
             <Card key={plan.id}>
@@ -161,6 +176,14 @@ function Plans({ accountId }: { accountId: AccountId }) {
                   onPress={() => setRemoving(plan)}
                 />
               </View>
+              {links.status === 'ready' ? (
+                <StarterLinkControls
+                  plan={plan}
+                  token={links.value.find((link) => link.planId === plan.id)?.token}
+                  accountId={accountId}
+                  onChanged={reloadLinks}
+                />
+              ) : null}
             </Card>
           ))
         : null}

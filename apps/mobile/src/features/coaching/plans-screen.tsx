@@ -24,6 +24,7 @@ import {
   HeroImage,
   Screen,
   StatusBanner,
+  TextButton,
   TextField,
   useTheme,
 } from '@reps/ui-native';
@@ -290,8 +291,7 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
               {...error('loadKg', index)}
             />
             {draft.exercises.length > 1 ? (
-              <Button
-                variant="danger"
+              <TextButton
                 label={tS4('plans.removeExercise', { n })}
                 onPress={() => {
                   setProblems([]);
@@ -318,7 +318,7 @@ function PlanForm({ plan, accountId, onClose, onSaved, onDirty, onOutdated }: Fo
       />
       {command.message ? <StatusBanner tone={command.message.tone} message={command.message.text} /> : null}
       <Button label={tS4('plans.save')} disabled={command.busy} onPress={() => void submit()} />
-      <Button variant="secondary" label={tS4('plans.cancel')} onPress={onClose} />
+      <TextButton label={tS4('plans.cancel')} onPress={onClose} />
     </Card>
   );
 }

@@ -297,7 +297,7 @@ function PlanForm({ plan, data, accountId, onClose, onSaved, onDirty, onOutdated
           const title = tS4('plans.exercise', { n });
           return (
             // Rows have no id of their own; they are added at the end and removed by position.
-            <fieldset key={index} className="coaching__composer">
+            <fieldset key={index} className="coaching__composer coaching__item">
               <legend>{title}</legend>
               <TextField
                 label={tS4('plans.exerciseName')}

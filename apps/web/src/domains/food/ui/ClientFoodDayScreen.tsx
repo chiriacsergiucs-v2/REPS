@@ -79,13 +79,15 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
   }, [data, clientId, date, nutritionShared, online, attempt]);
 
   return (
-    <div className="screen food">
+    <div className="screen food food--client">
       {/* The denied state brings its own way back. */}
       {nutritionShared ? <BackControl label={t('action.back')} onPress={props.onBack} /> : null}
       <h1 tabIndex={-1} className="screen__title">
         {title}
       </h1>
-      <DateStepper mode="day" value={date} today={today} onChange={onDate} />
+      <div className="food__stepper">
+        <DateStepper mode="day" value={date} today={today} onChange={onDate} />
+      </div>
       {props.reviews && nutritionShared && online ? (
         <ClientDayReviewMark key={[clientId, date].join('|')} reviews={props.reviews} clientId={clientId} date={date} />
       ) : null}
@@ -100,19 +102,21 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
       ) : load.entries.length === 0 ? (
         <EmptyState text={t('food.day.empty')} />
       ) : (
-        <ul className="food__list">
-          {load.entries.map((entry) => (
-            <li key={entry.id} className="food__entry">
-              <ListRow
-                title={entryName(entry)}
-                meta={[entryTime(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
-                  .filter(Boolean)
-                  .join(' · ')}
-              />
-              {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
-            </li>
-          ))}
-        </ul>
+        <div className="food__card">
+          <ul className="food__list">
+            {load.entries.map((entry) => (
+              <li key={entry.id} className="food__entry">
+                <ListRow
+                  title={entryName(entry)}
+                  meta={[entryTime(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                />
+                {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {props.GoalSlot && props.accountId && nutritionShared && online ? (
         <props.GoalSlot data={data} accountId={props.accountId} clientId={clientId} today={today} online={online} />

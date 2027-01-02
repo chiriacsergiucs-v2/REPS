@@ -725,13 +725,16 @@ p > .food__energy {
 }
 
 /* Food day (Canonic drawing): a larger title, the date in a card, meal icons at 44 px, macros stacked, the add button full width. */
-.food--day > .screen__title {
+.food--day > .screen__title,
+.food--client > .screen__title,
+.food--routine > .screen__title {
   font-size: 2rem;
   line-height: 2.375rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.food--day .food__stepper {
+.food--day .food__stepper,
+.food--client .food__stepper {
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
@@ -757,4 +760,22 @@ p > .food__energy {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
+}
+/* Client food day (Watercolor drawing): the entries sit in one card. */
+.food__card {
+  padding: var(--card-padding);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+/* Routine list (Watercolor drawing): each edit link takes the row's full width at 44 px; the add button is a full-width pill. */
+.food--routine .food__entry > .btn {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+.food--routine > section > .btn--primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
 }

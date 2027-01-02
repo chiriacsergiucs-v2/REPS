@@ -16,6 +16,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   Checkbox,
   ChoiceGroup,
   ErrorCaption,
@@ -140,8 +141,9 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
           {load.status === 'ready' && load.value.items.length === 0 ? (
             <AppText color="muted">{t('food.routine.empty')}</AppText>
           ) : null}
-          {load.status === 'ready'
-            ? load.value.items.map((item) => {
+          {load.status === 'ready' && load.value.items.length > 0 ? (
+            <Card>
+              {load.value.items.map((item) => {
                 const name = item.foodName ?? t('food.entry.unnamed');
                 const days = item.weekdays.map((d) => t(WEEKDAY_KEY[d])).join(', ');
                 return (
@@ -163,8 +165,9 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                     }
                   />
                 );
-              })
-            : null}
+              })}
+            </Card>
+          ) : null}
           <Button
             label={t('food.routine.add')}
             onPress={() => {

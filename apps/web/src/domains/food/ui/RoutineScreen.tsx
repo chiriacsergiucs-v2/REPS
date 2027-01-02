@@ -140,7 +140,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const days = (item: RoutineItem): string => item.weekdays.map((d) => t(WEEKDAY_KEY[d])).join(', ');
 
   return (
-    <div ref={screen} className="screen food">
+    <div ref={screen} className="screen food food--routine">
       <h1 tabIndex={-1} className="screen__title">
         {t('food.routine.title')}
       </h1>

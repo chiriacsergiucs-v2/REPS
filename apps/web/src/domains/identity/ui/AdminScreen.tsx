@@ -14,7 +14,7 @@ import {
 import { newOperationId } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { ChoiceGroup, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { Card, ChoiceGroup, LoadingState, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
 import './identity.css';
@@ -95,27 +95,33 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
         {t('admin.title')}
       </h1>
       <p>{t('admin.intro')}</p>
-      <ChoiceGroup<Mode>
-        legend={t('admin.defaultMode')}
-        value={defaults.mode}
-        options={MODES.map((value) => ({ value, label: t(`appearance.mode.${value}`) }))}
-        onChange={(value) => void change('default_mode', value)}
-      />
-      <ChoiceGroup<Surface>
-        legend={t('admin.defaultSurface')}
-        value={defaults.surface}
-        options={SURFACES.map((value) => ({ value, label: t(`appearance.surface.${value}`) }))}
-        onChange={(value) => void change('default_surface', value)}
-      />
-      <ChoiceGroup<'true' | 'false'>
-        legend={t('admin.glassAllowed')}
-        value={defaults.glassAllowed ? 'true' : 'false'}
-        options={[
-          { value: 'true', label: t('admin.yes') },
-          { value: 'false', label: t('admin.no') },
-        ]}
-        onChange={(value) => void change('glass_allowed', value)}
-      />
+      <Card>
+        <ChoiceGroup<Mode>
+          legend={t('admin.defaultMode')}
+          value={defaults.mode}
+          options={MODES.map((value) => ({ value, label: t(`appearance.mode.${value}`) }))}
+          onChange={(value) => void change('default_mode', value)}
+        />
+      </Card>
+      <Card>
+        <ChoiceGroup<Surface>
+          legend={t('admin.defaultSurface')}
+          value={defaults.surface}
+          options={SURFACES.map((value) => ({ value, label: t(`appearance.surface.${value}`) }))}
+          onChange={(value) => void change('default_surface', value)}
+        />
+      </Card>
+      <Card>
+        <ChoiceGroup<'true' | 'false'>
+          legend={t('admin.glassAllowed')}
+          value={defaults.glassAllowed ? 'true' : 'false'}
+          options={[
+            { value: 'true', label: t('admin.yes') },
+            { value: 'false', label: t('admin.no') },
+          ]}
+          onChange={(value) => void change('glass_allowed', value)}
+        />
+      </Card>
       <p role="status">
         {status === null
           ? ''

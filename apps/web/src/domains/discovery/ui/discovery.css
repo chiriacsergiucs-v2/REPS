@@ -30,3 +30,8 @@
   gap: var(--space-4);
   min-width: 0;
 }
+
+/* Visitor link page (SCR-128): the one primary action spans the card, as drawn. */
+.share-landing .btn {
+  width: 100%;
+}

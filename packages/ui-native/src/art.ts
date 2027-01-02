@@ -34,6 +34,7 @@ import exportCsv from '../../tokens/art/export-csv.jpg';
 import importCsv from '../../tokens/art/import-csv.jpg';
 import intraInCont from '../../tokens/art/intra-in-cont.jpg';
 import invitaUnClient from '../../tokens/art/invita-un-client.jpg';
+import linkPrimit from '../../tokens/art/link-primit.jpg';
 import listaDeAzi from '../../tokens/art/lista-de-azi.jpg';
 import mancare from '../../tokens/art/mancare.jpg';
 import planuriDeAntrenament from '../../tokens/art/planuri-de-antrenament.jpg';
@@ -57,6 +58,7 @@ export const ART = {
   'doar-energie': doarEnergie,
   'idei-de-mese': ideiDeMese,
   istoric,
+  'link-primit': linkPrimit,
   'locuri-de-antrenament': locuriDeAntrenament,
   'mese-salvate': meseSalvate,
   mancare,

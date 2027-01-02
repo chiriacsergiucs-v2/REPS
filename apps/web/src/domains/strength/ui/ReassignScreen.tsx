@@ -11,6 +11,7 @@ import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
 import {
   Button,
+  Card,
   Checkbox,
   ChoiceGroup,
   EmptyState,
@@ -134,8 +135,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
           )}
         </p>
         {flagged.length > 0 ? (
-          <>
-            <h2>{tReassign('strength.reassign.notesTitle')}</h2>
+          <Card title={tReassign('strength.reassign.notesTitle')}>
             <ul>
               {flagged.map((s) => (
                 <li key={s.sessionId}>
@@ -149,7 +149,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
                 </li>
               ))}
             </ul>
-          </>
+          </Card>
         ) : null}
         <a className="link" href={nav.href(nav.exerciseHistory ? nav.exerciseHistory(stage.targetId) : nav.workouts)}>
           {tReassign(nav.exerciseHistory ? 'strength.reassign.toHistory' : 'strength.reassign.toWorkouts')}
@@ -207,68 +207,70 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     return (
       <section className="strength strength__reassign">
         {title}
-        <h2>{tReassign('strength.reassign.previewTitle')}</h2>
-        <p>
-          {pluralText(
-            tReassign('strength.reassign.summary', {
-              n: String(n),
-              from: source?.name ?? '',
-              to: nameOf(stage.targetId),
-            }),
-            n,
-          )}
-        </p>
-        <p>{tReassign('strength.reassign.unchanged')}</p>
-        {preview.alreadyOnTarget > 0 ? (
+        <Card title={tReassign('strength.reassign.previewTitle')}>
           <p>
             {pluralText(
-              tReassign('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
-              preview.alreadyOnTarget,
+              tReassign('strength.reassign.summary', {
+                n: String(n),
+                from: source?.name ?? '',
+                to: nameOf(stage.targetId),
+              }),
+              n,
             )}
           </p>
-        ) : null}
-        <ol className="strength__sets">
-          {preview.moving.map(({ session, set }) => (
-            <li key={set.id} className="strength__set strength__set--history">
-              <span>{shortDate(session.sessionDate, today)}</span>
-              <span>{setSummary(set)}</span>
-            </li>
-          ))}
-        </ol>
-        <h2>{tReassign('strength.reassign.notesTitle')}</h2>
-        {notes === 'loading' ? (
-          <LoadingState rows={1} />
-        ) : notes === 'failed' ? (
-          <ReadError
-            text={tReassign('strength.reassign.notesFailed')}
-            onRetry={() => {
-              setNotes('loading');
-              setNoteAttempt((k) => k + 1);
-            }}
-          />
-        ) : flagged.length === 0 ? (
-          <p>{tReassign('strength.reassign.notesNone')}</p>
-        ) : (
-          <>
-            <p>{tReassign('strength.reassign.notesIntro')}</p>
-            <ul>
-              {flagged.map((s) => {
-                const count = notes.get(s.id) ?? 0;
-                return (
-                  <li key={s.id}>
-                    {pluralText(
-                      tReassign('strength.reassign.notesItem', {
-                        date: shortDate(s.sessionDate, today),
-                        n: String(count),
-                      }),
-                      count,
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
+          <p>{tReassign('strength.reassign.unchanged')}</p>
+          {preview.alreadyOnTarget > 0 ? (
+            <p>
+              {pluralText(
+                tReassign('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
+                preview.alreadyOnTarget,
+              )}
+            </p>
+          ) : null}
+          <ol className="strength__sets">
+            {preview.moving.map(({ session, set }) => (
+              <li key={set.id} className="strength__set strength__set--history">
+                <span>{shortDate(session.sessionDate, today)}</span>
+                <span>{setSummary(set)}</span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+        <Card title={tReassign('strength.reassign.notesTitle')}>
+          {notes === 'loading' ? (
+            <LoadingState rows={1} />
+          ) : notes === 'failed' ? (
+            <ReadError
+              text={tReassign('strength.reassign.notesFailed')}
+              onRetry={() => {
+                setNotes('loading');
+                setNoteAttempt((k) => k + 1);
+              }}
+            />
+          ) : flagged.length === 0 ? (
+            <p>{tReassign('strength.reassign.notesNone')}</p>
+          ) : (
+            <>
+              <p>{tReassign('strength.reassign.notesIntro')}</p>
+              <ul>
+                {flagged.map((s) => {
+                  const count = notes.get(s.id) ?? 0;
+                  return (
+                    <li key={s.id}>
+                      {pluralText(
+                        tReassign('strength.reassign.notesItem', {
+                          date: shortDate(s.sessionDate, today),
+                          n: String(count),
+                        }),
+                        count,
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </Card>
         <Problem text={problem} />
         <div className="strength__actions">
           <Button
@@ -303,27 +305,29 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
         <EmptyState text={tReassign('strength.reassign.noSets')} />
       ) : (
         <>
-          <fieldset>
-            <legend>{tReassign('strength.reassign.pick')}</legend>
-            {rows.map(({ session, set }) => (
-              <Checkbox
-                key={set.id}
-                label={pickLabel(session.sessionDate, set)}
-                checked={chosen.has(set.id)}
-                onChange={(on) => toggle(set.id, on)}
-              />
-            ))}
-          </fieldset>
-          <ChoiceGroup
-            legend={tReassign('strength.reassign.target')}
-            appearance="radios"
-            value={targetId}
-            options={targets}
-            onChange={(v) => {
-              setProblem(null);
-              setTargetId(v as Uuid);
-            }}
-          />
+          <Card>
+            <fieldset>
+              <legend>{tReassign('strength.reassign.pick')}</legend>
+              {rows.map(({ session, set }) => (
+                <Checkbox
+                  key={set.id}
+                  label={pickLabel(session.sessionDate, set)}
+                  checked={chosen.has(set.id)}
+                  onChange={(on) => toggle(set.id, on)}
+                />
+              ))}
+            </fieldset>
+            <ChoiceGroup
+              legend={tReassign('strength.reassign.target')}
+              appearance="radios"
+              value={targetId}
+              options={targets}
+              onChange={(v) => {
+                setProblem(null);
+                setTargetId(v as Uuid);
+              }}
+            />
+          </Card>
           <Problem text={problem} />
           <Button variant="primary" onPress={showPreview}>
             {tReassign('strength.reassign.preview')}

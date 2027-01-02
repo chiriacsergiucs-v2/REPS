@@ -17,10 +17,12 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   Checkbox,
   ChoiceGroup,
   ErrorCaption,
   Screen,
+  TextButton,
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
@@ -127,8 +129,7 @@ export function ReassignScreen({
           )}
         </AppText>
         {flagged.length > 0 ? (
-          <>
-            <AppText accessibilityRole="header">{tReassign('strength.reassign.notesTitle')}</AppText>
+          <Card title={tReassign('strength.reassign.notesTitle')}>
             {flagged.map((s) => (
               <AppText key={s.sessionId}>
                 {pluralText(
@@ -140,7 +141,7 @@ export function ReassignScreen({
                 )}
               </AppText>
             ))}
-          </>
+          </Card>
         ) : null}
         <Button
           label={tReassign('strength.reassign.toHistory')}
@@ -192,61 +193,63 @@ export function ReassignScreen({
           : null;
     return (
       <Layout>
-        <AppText accessibilityRole="header">{tReassign('strength.reassign.previewTitle')}</AppText>
-        <AppText>
-          {pluralText(
-            tReassign('strength.reassign.summary', {
-              n: String(n),
-              from: source?.name ?? '',
-              to: nameOf(stage.targetId),
-            }),
-            n,
-          )}
-        </AppText>
-        <AppText>{tReassign('strength.reassign.unchanged')}</AppText>
-        {preview.alreadyOnTarget > 0 ? (
+        <Card title={tReassign('strength.reassign.previewTitle')}>
           <AppText>
             {pluralText(
-              tReassign('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
-              preview.alreadyOnTarget,
+              tReassign('strength.reassign.summary', {
+                n: String(n),
+                from: source?.name ?? '',
+                to: nameOf(stage.targetId),
+              }),
+              n,
             )}
           </AppText>
-        ) : null}
-        {preview.moving.map(({ session, set }) => (
-          <AppText key={set.id}>{[shortDate(session.sessionDate, today), setSummary(set)].join(' · ')}</AppText>
-        ))}
-        <AppText accessibilityRole="header">{tReassign('strength.reassign.notesTitle')}</AppText>
-        {notes === 'loading' ? (
-          <LoadingLine />
-        ) : notes === 'failed' ? (
-          <RetryBlock
-            text={tReassign('strength.reassign.notesFailed')}
-            onRetry={() => {
-              setNotes('loading');
-              setNoteAttempt((k) => k + 1);
-            }}
-          />
-        ) : flagged.length === 0 ? (
-          <AppText>{tReassign('strength.reassign.notesNone')}</AppText>
-        ) : (
-          <>
-            <AppText>{tReassign('strength.reassign.notesIntro')}</AppText>
-            {flagged.map((s) => {
-              const count = notes.get(s.id) ?? 0;
-              return (
-                <AppText key={s.id}>
-                  {pluralText(
-                    tReassign('strength.reassign.notesItem', {
-                      date: shortDate(s.sessionDate, today),
-                      n: String(count),
-                    }),
-                    count,
-                  )}
-                </AppText>
-              );
-            })}
-          </>
-        )}
+          <AppText>{tReassign('strength.reassign.unchanged')}</AppText>
+          {preview.alreadyOnTarget > 0 ? (
+            <AppText>
+              {pluralText(
+                tReassign('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
+                preview.alreadyOnTarget,
+              )}
+            </AppText>
+          ) : null}
+          {preview.moving.map(({ session, set }) => (
+            <AppText key={set.id}>{[shortDate(session.sessionDate, today), setSummary(set)].join(' · ')}</AppText>
+          ))}
+        </Card>
+        <Card title={tReassign('strength.reassign.notesTitle')}>
+          {notes === 'loading' ? (
+            <LoadingLine />
+          ) : notes === 'failed' ? (
+            <RetryBlock
+              text={tReassign('strength.reassign.notesFailed')}
+              onRetry={() => {
+                setNotes('loading');
+                setNoteAttempt((k) => k + 1);
+              }}
+            />
+          ) : flagged.length === 0 ? (
+            <AppText>{tReassign('strength.reassign.notesNone')}</AppText>
+          ) : (
+            <>
+              <AppText>{tReassign('strength.reassign.notesIntro')}</AppText>
+              {flagged.map((s) => {
+                const count = notes.get(s.id) ?? 0;
+                return (
+                  <AppText key={s.id}>
+                    {pluralText(
+                      tReassign('strength.reassign.notesItem', {
+                        date: shortDate(s.sessionDate, today),
+                        n: String(count),
+                      }),
+                      count,
+                    )}
+                  </AppText>
+                );
+              })}
+            </>
+          )}
+        </Card>
         {problem ? <ErrorCaption text={problem} /> : null}
         {blocked ? (
           <AppText variant="caption" color="muted">
@@ -263,7 +266,7 @@ export function ReassignScreen({
             {tReassign('strength.reassign.sending')}
           </AppText>
         ) : null}
-        <Button variant="secondary" label={tReassign('strength.reassign.edit')} disabled={busy} onPress={toPick} />
+        <TextButton tone="link" label={tReassign('strength.reassign.edit')} disabled={busy} onPress={toPick} />
       </Layout>
     );
   }
@@ -327,16 +330,18 @@ export function ReassignScreen({
         )}
         ListFooterComponent={
           <View style={{ gap: theme.spacing.space4 }}>
-            <ChoiceGroup<Uuid>
-              legend={tReassign('strength.reassign.target')}
-              layout="stack"
-              value={targetId}
-              options={exercises.filter((e) => e.id !== exerciseId).map((e) => ({ value: e.id, label: e.name }))}
-              onChange={(v) => {
-                setProblem(null);
-                setTargetId(v);
-              }}
-            />
+            <Card>
+              <ChoiceGroup<Uuid>
+                legend={tReassign('strength.reassign.target')}
+                layout="stack"
+                value={targetId}
+                options={exercises.filter((e) => e.id !== exerciseId).map((e) => ({ value: e.id, label: e.name }))}
+                onChange={(v) => {
+                  setProblem(null);
+                  setTargetId(v);
+                }}
+              />
+            </Card>
             {problem ? <ErrorCaption text={problem} /> : null}
             <Button label={tReassign('strength.reassign.preview')} onPress={showPreview} />
           </View>

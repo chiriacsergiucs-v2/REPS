@@ -680,3 +680,7 @@ section.strength__superset {
 .resume-dialog__body {
   text-align: center;
 }
+/* Reassign sets (SCR-070): each block is a card; the one primary action spans the width, the text action sits below it. */
+.strength__reassign .btn--primary {
+  width: 100%;
+}

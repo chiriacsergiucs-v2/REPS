@@ -105,7 +105,11 @@ function Prep({ accountId, today }: { accountId: AccountId; today: CivilDate }) 
               <ListRow
                 key={line.foodId}
                 title={line.name}
-                subtitle={[decimalText(line.grams), t('food.measure.g')].join(' ')}
+                trailing={
+                  <AppText variant="caption" color="muted">
+                    {[decimalText(line.grams), t('food.measure.g')].join(' ')}
+                  </AppText>
+                }
               />
             ))}
           </Card>

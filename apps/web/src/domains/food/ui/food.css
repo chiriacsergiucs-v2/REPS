@@ -75,6 +75,11 @@
 .food--form {
   overflow-wrap: anywhere;
 }
+.food__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 .food__section,
 .food__suggestions {
   padding: var(--card-padding);

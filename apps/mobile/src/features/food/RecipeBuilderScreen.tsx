@@ -40,6 +40,7 @@ import {
   BackControl,
   BottomSheet,
   Button,
+  Card,
   ChoiceGroup,
   ErrorCaption,
   ListRow,
@@ -263,117 +264,122 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
 
   return (
     <>
-      <TextField
-        label={tRecipe('food.recipe.builder.name')}
-        ref={fieldRef('name')}
-        value={draft.name}
-        editable={!locked}
-        onChangeText={(name) => update({ name })}
-        {...withError(errors.name)}
-      />
-      <AppText accessibilityRole="header">{tRecipe('food.recipe.ingredients')}</AppText>
-      {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
-      {loaded.recipe?.copiedLines?.length ? (
-        <>
-          <AppText color="muted" accessibilityRole="header">
-            {tRecipe('food.recipe.copiedLines')}
-          </AppText>
-          {loaded.recipe.copiedLines.map((text, index) => (
-            <ListRow key={index} title={text} />
-          ))}
-        </>
-      ) : null}
-      {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
-        <>
-          <AppText color="muted">{t('food.recipe.storedLines')}</AppText>
-          {loaded.recipe.ingredientLines.map((text, index) => (
-            <ListRow key={index} title={text} />
-          ))}
-        </>
-      ) : null}
-      {draft.lines.map((line, index) => {
-        const food = foods.get(line.foodId);
-        const name = loaded.names.get(line.foodId) ?? food?.name ?? t('food.entry.unnamed');
-        return (
-          <ListRow
-            key={index}
-            title={name}
-            subtitle={recipeLineText(food, line.grams)}
-            trailing={
-              <Button
-                variant="secondary"
-                label={t('action.delete')}
-                accessibilityLabel={t('a11y.itemAction', { action: t('action.delete'), item: name })}
-                disabled={locked}
-                onPress={() => update({ lines: draft.lines.filter((_, at) => at !== index) })}
-              />
-            }
-          />
-        );
-      })}
-      {errors.ingredients ? <ErrorCaption text={recipeText(errors.ingredients)} /> : null}
-      <Button
-        variant="secondary"
-        label={tRecipe('food.recipe.builder.addIngredient')}
-        ref={fieldRef('ingredients')}
-        disabled={locked}
-        onPress={() => setPicking(true)}
-      />
-      <IngredientLines
-        typed={draft.typed}
-        pending={draft.pending}
-        foods={own}
-        disabled={locked}
-        onTyped={(typed) => update({ typed })}
-        onPropose={propose}
-        onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
-        onConfirm={(row, foodId) =>
-          update({
-            lines: [...draft.lines, { foodId, grams: row.grams.trim(), text: row.text }],
-            pending: draft.pending.filter((r) => r.key !== row.key),
-          })
-        }
-        onDiscard={(key) => update({ pending: draft.pending.filter((r) => r.key !== key) })}
-      />
-      <TextField
-        label={tRecipe('food.recipe.builder.weight')}
-        hint={t('food.measure.g')}
-        keyboardType="decimal-pad"
-        ref={fieldRef('weight')}
-        value={draft.weight}
-        editable={!locked}
-        onChangeText={(weight) => update({ weight })}
-        {...withError(errors.weight)}
-      />
-      <TextField
-        label={tRecipe('food.recipe.builder.portions')}
-        keyboardType="number-pad"
-        ref={fieldRef('portions')}
-        value={draft.portions}
-        editable={!locked}
-        onChangeText={(portions) => update({ portions })}
-        {...withError(errors.portions)}
-      />
-      <TextField
-        label={tRecipe('food.recipe.builder.cookMinutes')}
-        keyboardType="number-pad"
-        ref={fieldRef('cookMinutes')}
-        value={draft.cookMinutes}
-        editable={!locked}
-        onChangeText={(cookMinutes) => update({ cookMinutes })}
-        {...withError(errors.cookMinutes)}
-      />
-      <ChoiceGroup<string>
-        legend={tRecipe('food.recipe.builder.cost')}
-        value={draft.costLevel}
-        options={[
-          { value: '', label: tRecipe('food.recipe.builder.noCost') },
-          ...RECIPE_COST_LEVELS.map((level) => ({ value: level as string, label: t(`food.ideas.cost.${level}`) })),
-        ]}
-        disabled={locked}
-        onChange={(level) => update({ costLevel: level as Draft['costLevel'] })}
-      />
-      {perPortion ? <AppText>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</AppText> : null}
+      <Card>
+        <TextField
+          label={tRecipe('food.recipe.builder.name')}
+          ref={fieldRef('name')}
+          value={draft.name}
+          editable={!locked}
+          onChangeText={(name) => update({ name })}
+          {...withError(errors.name)}
+        />
+      </Card>
+      <Card title={tRecipe('food.recipe.ingredients')}>
+        {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
+        {loaded.recipe?.copiedLines?.length ? (
+          <>
+            <AppText color="muted" accessibilityRole="header">
+              {tRecipe('food.recipe.copiedLines')}
+            </AppText>
+            {loaded.recipe.copiedLines.map((text, index) => (
+              <ListRow key={index} title={text} />
+            ))}
+          </>
+        ) : null}
+        {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
+          <>
+            <AppText color="muted">{t('food.recipe.storedLines')}</AppText>
+            {loaded.recipe.ingredientLines.map((text, index) => (
+              <ListRow key={index} title={text} />
+            ))}
+          </>
+        ) : null}
+        {draft.lines.map((line, index) => {
+          const food = foods.get(line.foodId);
+          const name = loaded.names.get(line.foodId) ?? food?.name ?? t('food.entry.unnamed');
+          return (
+            <ListRow
+              key={index}
+              title={name}
+              subtitle={recipeLineText(food, line.grams)}
+              trailing={
+                <Button
+                  variant="secondary"
+                  label={t('action.delete')}
+                  accessibilityLabel={t('a11y.itemAction', { action: t('action.delete'), item: name })}
+                  disabled={locked}
+                  onPress={() => update({ lines: draft.lines.filter((_, at) => at !== index) })}
+                />
+              }
+            />
+          );
+        })}
+        {errors.ingredients ? <ErrorCaption text={recipeText(errors.ingredients)} /> : null}
+        <Button
+          variant="secondary"
+          label={tRecipe('food.recipe.builder.addIngredient')}
+          ref={fieldRef('ingredients')}
+          disabled={locked}
+          onPress={() => setPicking(true)}
+        />
+        <IngredientLines
+          typed={draft.typed}
+          pending={draft.pending}
+          foods={own}
+          disabled={locked}
+          onTyped={(typed) => update({ typed })}
+          onPropose={propose}
+          onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
+          onConfirm={(row, foodId) =>
+            update({
+              lines: [...draft.lines, { foodId, grams: row.grams.trim(), text: row.text }],
+              pending: draft.pending.filter((r) => r.key !== row.key),
+            })
+          }
+          onDiscard={(key) => update({ pending: draft.pending.filter((r) => r.key !== key) })}
+        />
+      </Card>
+      <Card>
+        <TextField
+          label={tRecipe('food.recipe.builder.weight')}
+          hint={t('food.measure.g')}
+          keyboardType="decimal-pad"
+          ref={fieldRef('weight')}
+          value={draft.weight}
+          editable={!locked}
+          onChangeText={(weight) => update({ weight })}
+          {...withError(errors.weight)}
+        />
+        <TextField
+          label={tRecipe('food.recipe.builder.portions')}
+          keyboardType="number-pad"
+          ref={fieldRef('portions')}
+          value={draft.portions}
+          editable={!locked}
+          onChangeText={(portions) => update({ portions })}
+          {...withError(errors.portions)}
+        />
+        <TextField
+          label={tRecipe('food.recipe.builder.cookMinutes')}
+          keyboardType="number-pad"
+          ref={fieldRef('cookMinutes')}
+          value={draft.cookMinutes}
+          editable={!locked}
+          onChangeText={(cookMinutes) => update({ cookMinutes })}
+          {...withError(errors.cookMinutes)}
+        />
+        <ChoiceGroup<string>
+          legend={tRecipe('food.recipe.builder.cost')}
+          value={draft.costLevel}
+          options={[
+            { value: '', label: tRecipe('food.recipe.builder.noCost') },
+            ...RECIPE_COST_LEVELS.map((level) => ({ value: level as string, label: t(`food.ideas.cost.${level}`) })),
+          ]}
+          disabled={locked}
+          onChange={(level) => update({ costLevel: level as Draft['costLevel'] })}
+        />
+        {perPortion ? <AppText>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</AppText> : null}
+      </Card>
       {failure ? <StatusBanner tone="error" message={failure} /> : null}
       {stale ? <Button variant="secondary" label={t('conflict.drop')} onPress={props.onDrop} /> : null}
       <Button

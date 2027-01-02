@@ -264,131 +264,141 @@ function Form(props: RecipeBuilderScreenProps & { loaded: Loaded; onDrop(): void
           submit();
         }}
       >
-        <fieldset disabled={unconfirmed} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-          <TextField
-            id="recipe-name"
-            label={tRecipe('food.recipe.builder.name')}
-            value={draft.name}
-            onChange={(name) => update({ name })}
-            {...withError(errors.name)}
-          />
-          <section className="food__edit" aria-labelledby="recipe-lines">
-            <h2 ref={linesHeading} id="recipe-lines" tabIndex={-1}>
-              {tRecipe('food.recipe.ingredients')}
-            </h2>
-            {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
-            {loaded.recipe?.copiedLines?.length ? (
-              <>
-                <h3>{tRecipe('food.recipe.copiedLines')}</h3>
+        <fieldset
+          disabled={unconfirmed}
+          className="food__stack"
+          style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}
+        >
+          <div className="card">
+            <TextField
+              id="recipe-name"
+              label={tRecipe('food.recipe.builder.name')}
+              value={draft.name}
+              onChange={(name) => update({ name })}
+              {...withError(errors.name)}
+            />
+          </div>
+          <div className="card">
+            <section className="food__edit" aria-labelledby="recipe-lines">
+              <h2 ref={linesHeading} id="recipe-lines" tabIndex={-1}>
+                {tRecipe('food.recipe.ingredients')}
+              </h2>
+              {/* The text of a copied recipe, for reference while the rows are typed; no save sends it. */}
+              {loaded.recipe?.copiedLines?.length ? (
+                <>
+                  <h3>{tRecipe('food.recipe.copiedLines')}</h3>
+                  <ul className="food__list">
+                    {loaded.recipe.copiedLines.map((line, index) => (
+                      <li key={index} className="food__entry">
+                        <span className="food__entry-text">{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {/* Stored texts that no longer match the rows (ERR-10): cleared once the rows change. */}
+              {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
                 <ul className="food__list">
-                  {loaded.recipe.copiedLines.map((line, index) => (
+                  {loaded.recipe.ingredientLines.map((line, index) => (
                     <li key={index} className="food__entry">
                       <span className="food__entry-text">{line}</span>
                     </li>
                   ))}
                 </ul>
-              </>
-            ) : null}
-            {/* Stored texts that no longer match the rows (ERR-10): cleared once the rows change. */}
-            {start.staleLines && loaded.recipe?.ingredientLines?.length ? (
+              ) : null}
               <ul className="food__list">
-                {loaded.recipe.ingredientLines.map((line, index) => (
-                  <li key={index} className="food__entry">
-                    <span className="food__entry-text">{line}</span>
-                  </li>
-                ))}
+                {draft.lines.map((line, index) => {
+                  const food = foods.get(line.foodId);
+                  const name = loaded.names.get(line.foodId) ?? food?.name ?? t('food.entry.unnamed');
+                  return (
+                    <li key={index} className="food__entry">
+                      <span className="food__entry-text">{name}</span>
+                      <span className="food__meta">{recipeLineText(food, line.grams)}</span>
+                      <Button
+                        variant="text"
+                        icon="close"
+                        accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: name })}
+                        onPress={() => {
+                          // Rows are keyed by position, so only the last one leaves the page.
+                          watchRemoval(document.activeElement?.closest('li') ?? null, () => linesHeading.current);
+                          update({ lines: draft.lines.filter((_, at) => at !== index) });
+                        }}
+                      >
+                        {''}
+                      </Button>
+                    </li>
+                  );
+                })}
               </ul>
-            ) : null}
-            <ul className="food__list">
-              {draft.lines.map((line, index) => {
-                const food = foods.get(line.foodId);
-                const name = loaded.names.get(line.foodId) ?? food?.name ?? t('food.entry.unnamed');
-                return (
-                  <li key={index} className="food__entry">
-                    <span className="food__entry-text">{name}</span>
-                    <span className="food__meta">{recipeLineText(food, line.grams)}</span>
-                    <Button
-                      variant="text"
-                      icon="close"
-                      accessibleName={t('a11y.itemAction', { action: t('action.delete'), item: name })}
-                      onPress={() => {
-                        // Rows are keyed by position, so only the last one leaves the page.
-                        watchRemoval(document.activeElement?.closest('li') ?? null, () => linesHeading.current);
-                        update({ lines: draft.lines.filter((_, at) => at !== index) });
-                      }}
-                    >
-                      {''}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-            {errors.ingredients ? (
-              <p role="alert" className="field__error">
-                {text(errors.ingredients)}
-              </p>
-            ) : null}
-            <Button variant="secondary" onPress={() => setPicking(true)}>
-              {tRecipe('food.recipe.builder.addIngredient')}
-            </Button>
-            {__INGREDIENT_BUILDER__ ? (
-              <IngredientLines
-                typed={draft.typed}
-                pending={draft.pending}
-                foods={loaded.foods.filter((f) => f.basis === 'per_100_g')}
-                onTyped={(typed) => update({ typed })}
-                onDictated={dictated}
-                onPropose={propose}
-                onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
-                onConfirm={(row, foodId) =>
-                  update({
-                    lines: [...draft.lines, { foodId, grams: row.grams.trim(), text: row.text }],
-                    pending: draft.pending.filter((r) => r.key !== row.key),
-                  })
-                }
-                onDiscard={(key) => update({ pending: draft.pending.filter((r) => r.key !== key) })}
-              />
-            ) : null}
-          </section>
-          <NumberField
-            id="recipe-weight"
-            label={tRecipe('food.recipe.builder.weight')}
-            unitSuffix={t('food.measure.g')}
-            value={draft.weight}
-            onChange={(weight) => update({ weight })}
-            {...withError(errors.weight)}
-          />
-          <NumberField
-            id="recipe-portions"
-            label={tRecipe('food.recipe.builder.portions')}
-            integer
-            value={draft.portions}
-            onChange={(portions) => update({ portions })}
-            {...withError(errors.portions)}
-          />
-          <NumberField
-            id="recipe-cook-minutes"
-            label={tRecipe('food.recipe.builder.cookMinutes')}
-            integer
-            value={draft.cookMinutes}
-            onChange={(cookMinutes) => update({ cookMinutes })}
-            {...withError(errors.cookMinutes)}
-          />
-          <label className="field">
-            <span className="field__label">{tRecipe('food.recipe.builder.cost')}</span>
-            <select
-              value={draft.costLevel}
-              onChange={(event) => update({ costLevel: event.target.value as CostLevel | '' })}
-            >
-              <option value="">{tRecipe('food.recipe.builder.noCost')}</option>
-              {RECIPE_COST_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {t(`food.ideas.cost.${level}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {perPortion ? <p>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</p> : null}
+              {errors.ingredients ? (
+                <p role="alert" className="field__error">
+                  {text(errors.ingredients)}
+                </p>
+              ) : null}
+              <Button variant="secondary" onPress={() => setPicking(true)}>
+                {tRecipe('food.recipe.builder.addIngredient')}
+              </Button>
+              {__INGREDIENT_BUILDER__ ? (
+                <IngredientLines
+                  typed={draft.typed}
+                  pending={draft.pending}
+                  foods={loaded.foods.filter((f) => f.basis === 'per_100_g')}
+                  onTyped={(typed) => update({ typed })}
+                  onDictated={dictated}
+                  onPropose={propose}
+                  onRow={(row) => update({ pending: draft.pending.map((r) => (r.key === row.key ? row : r)) })}
+                  onConfirm={(row, foodId) =>
+                    update({
+                      lines: [...draft.lines, { foodId, grams: row.grams.trim(), text: row.text }],
+                      pending: draft.pending.filter((r) => r.key !== row.key),
+                    })
+                  }
+                  onDiscard={(key) => update({ pending: draft.pending.filter((r) => r.key !== key) })}
+                />
+              ) : null}
+            </section>
+          </div>
+          <div className="card">
+            <NumberField
+              id="recipe-weight"
+              label={tRecipe('food.recipe.builder.weight')}
+              unitSuffix={t('food.measure.g')}
+              value={draft.weight}
+              onChange={(weight) => update({ weight })}
+              {...withError(errors.weight)}
+            />
+            <NumberField
+              id="recipe-portions"
+              label={tRecipe('food.recipe.builder.portions')}
+              integer
+              value={draft.portions}
+              onChange={(portions) => update({ portions })}
+              {...withError(errors.portions)}
+            />
+            <NumberField
+              id="recipe-cook-minutes"
+              label={tRecipe('food.recipe.builder.cookMinutes')}
+              integer
+              value={draft.cookMinutes}
+              onChange={(cookMinutes) => update({ cookMinutes })}
+              {...withError(errors.cookMinutes)}
+            />
+            <label className="field">
+              <span className="field__label">{tRecipe('food.recipe.builder.cost')}</span>
+              <select
+                value={draft.costLevel}
+                onChange={(event) => update({ costLevel: event.target.value as CostLevel | '' })}
+              >
+                <option value="">{tRecipe('food.recipe.builder.noCost')}</option>
+                {RECIPE_COST_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`food.ideas.cost.${level}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {perPortion ? <p>{tLines('food.recipe.lines.perPortion', { energy: perPortion })}</p> : null}
+          </div>
         </fieldset>
         {failure ? (
           <p role="alert" className="field__error">

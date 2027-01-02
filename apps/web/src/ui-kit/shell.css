@@ -270,7 +270,8 @@ main.screen {
   margin-inline-start: calc(var(--space-4) * -1);
 }
 
-/* From 1024 px the navigation is a rail: the top bar lies over it and puts the wordmark at its head and "Cont" at its foot. */
+/* From 1024 px the navigation is a rail: the top bar lies over it and puts the back arrow and the wordmark on one line at its
+   head and "Cont" at its foot. The rail's own padding keeps its links clear of both. */
 @media (min-width: 1024px) {
   .shell--nav {
     padding-inline-start: calc(var(--nav-gap) * 2 + var(--rail-width));
@@ -291,8 +292,8 @@ main.screen {
   }
   .shell--nav .topbar {
     z-index: 21;
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: wrap;
+    align-content: space-between;
     padding: var(--space-4) calc(var(--nav-gap) + var(--space-4));
     border: 0;
     background: none;
@@ -300,6 +301,9 @@ main.screen {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     pointer-events: none;
+  }
+  .shell--nav .topbar__account {
+    flex: 1 0 100%;
   }
   .topbar > * {
     pointer-events: auto;

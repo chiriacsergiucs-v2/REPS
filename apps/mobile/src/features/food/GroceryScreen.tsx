@@ -32,6 +32,7 @@ import {
   BackControl,
   BottomSheet,
   Button,
+  Card,
   Checkbox,
   ChoiceGroup,
   ConfirmDialog,
@@ -207,8 +208,7 @@ function Grocery({ accountId, online, today }: Props) {
     const shown = items.filter((item) => item.checked === checked);
     if (shown.length === 0) return null;
     return (
-      <>
-        <AppText accessibilityRole="header">{tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy')}</AppText>
+      <Card title={tGrocery(checked ? 'food.grocery.bought' : 'food.grocery.toBuy')}>
         {shown.map((item) => {
           const name = item.label ?? t('food.entry.unnamed');
           return (
@@ -232,7 +232,7 @@ function Grocery({ accountId, online, today }: Props) {
             </View>
           );
         })}
-      </>
+      </Card>
     );
   };
 

@@ -652,3 +652,17 @@ section.strength__superset {
 .strength__header-lead {
   justify-content: flex-start;
 }
+
+/* Ai un antrenament în desfășurare (Watercolor drawing): full-width actions, primary above discard; centred text. */
+.resume-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.resume-actions > .btn {
+  width: 100%;
+}
+.resume-dialog__body {
+  text-align: center;
+}

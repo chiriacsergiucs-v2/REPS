@@ -68,6 +68,16 @@ export const roScreensS3 = {
   'discovery.inquiry.invite.tooMany': 'Prea multe încercări. Încearcă mai târziu.',
   'discovery.inquiry.failed': 'Acțiunea nu a reușit. Încearcă din nou.',
   'discovery.inquiry.gone': 'Cererea nu mai există.',
+  'discovery.inquiry.block': 'Blochează persoana',
+  'discovery.inquiry.blockConfirm': 'Blochezi această persoană?',
+  'discovery.inquiry.blockBody':
+    'Nu îți va mai putea trimite cereri, iar cererile ei dispar din listă. Dacă sunteți prieteni sau în grupurile tale, legătura se încheie și nu revine la deblocare. O poți debloca din „Prieteni și grupuri”.',
+  'discovery.inquiry.blockedDone': 'Persoana a fost blocată.',
+  'discovery.inquiry.open.title': 'Deschide profilul unui antrenor',
+  'discovery.inquiry.open.link': 'Linkul profilului',
+  'discovery.inquiry.open.hint': 'Lipește linkul primit de la antrenor.',
+  'discovery.inquiry.open.submit': 'Deschide profilul',
+  'discovery.inquiry.open.invalid': 'Linkul nu este al unui profil de antrenor.',
 } as const;
 
 export type ScreensS3Key = keyof typeof roScreensS3;

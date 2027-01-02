@@ -182,6 +182,9 @@ importers:
       '@reps/domain-consent':
         specifier: workspace:*
         version: link:../../packages/domain-consent
+      '@reps/domain-discovery':
+        specifier: workspace:*
+        version: link:../../packages/domain-discovery
       '@reps/domain-food':
         specifier: workspace:*
         version: link:../../packages/domain-food
@@ -191,6 +194,9 @@ importers:
       '@reps/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
+      '@reps/domain-social':
+        specifier: workspace:*
+        version: link:../../packages/domain-social
       '@reps/domain-strength':
         specifier: workspace:*
         version: link:../../packages/domain-strength

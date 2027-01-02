@@ -89,8 +89,10 @@ function Send({
     inFlight.current = true;
     setBusy(true);
     const input = { profileId, message: text };
-    const result = await runWithPending(pendingKey(accountId, 'discovery_send_inquiry'), input, (operationId) =>
-      data.sendInquiry(input, { operationId, accountId }),
+    const result = await runWithPending(
+      pendingKey(accountId, 'discovery_send_inquiry', profileId),
+      input,
+      (operationId) => data.sendInquiry(input, { operationId, accountId }),
     );
     inFlight.current = false;
     setBusy(false);

@@ -63,3 +63,6 @@ export const FEATURE_F_011: boolean = on('F-011');
 export const FEATURE_F_021: boolean = on('F-021');
 export const FEATURE_F_064: boolean = on('F-064');
 export const FEATURE_F_073: boolean = on('F-073');
+export const FEATURE_F_076: boolean = on('F-076');
+export const FEATURE_F_078: boolean = on('F-078');
+export const FEATURE_F_139: boolean = on('F-139');

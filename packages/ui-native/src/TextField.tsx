@@ -10,6 +10,7 @@ export type TextFieldProps = Pick<
   | 'keyboardType'
   | 'autoCapitalize'
   | 'autoComplete'
+  | 'autoCorrect'
   | 'secureTextEntry'
   | 'editable'
   | 'maxLength'

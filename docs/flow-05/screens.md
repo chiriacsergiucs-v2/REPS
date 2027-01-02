@@ -3202,8 +3202,8 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 
 - **Objective:** send an inquiry from a published profile (SCR-122), answer the received ones, and see the status of the sent ones; the entry is a link on SCR-002 (Task 504, Epic 78). Designed from the existing components (owner decision 2026-12-30).
 - **Features:** F-078. **Route:** RT-107 (signed in).
-- **Data dependencies:** `listInquiries`, `sendInquiry`, `declineInquiry`, `acceptInquiry`, `acceptInvitation`.
-- **States:** loading, read error with retry, empty per section; received: waiting (accept with a label, decline with confirm), accepted, declined; sent: waiting, declined, accepted with the invitation open (share choices unticked), accepted, expired or closed.
+- **Data dependencies:** `listInquiries`, `sendInquiry`, `declineInquiry`, `blockInquirer`, `acceptInquiry`, `acceptInvitation`.
+- **States:** loading, read error with retry, empty per section; received: waiting (accept with a label, decline with confirm), accepted, declined, and in each of them block the sender with confirm; sent: waiting, declined, accepted with the invitation open (share choices unticked), accepted, expired or closed.
 
 ## SCR-151 Trainer search
 

@@ -357,6 +357,9 @@ insert into tap.exposed_function values
   ('public.discovery_send_inquiry(uuid,uuid,text)'),
   ('public.discovery_decline_inquiry(uuid,uuid)'),
   ('public.discovery_accept_inquiry(uuid,uuid,text)');
+-- Task 1046: block the sender of an inquiry.
+insert into tap.exposed_function values
+  ('public.discovery_block_inquirer(uuid,uuid)');          -- C-DI-17
 
 -- Task 1020: coaching plan commands.
 insert into tap.exposed_function values

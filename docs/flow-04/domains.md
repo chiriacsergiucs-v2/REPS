@@ -69,6 +69,9 @@
 - **Revision 2026-12-30 (Task 503, ADR-057; change class C4, Question 49):** adds the SQL edge `discovery --> consent`:
   `discovery_accept_inquiry` calls `consent_create_invitation`, and an accepted inquiry references the invitation. No
   direct write to a consent table and no TypeScript edge. It also reads `social_blocks`, over the edge of Task 502.
+- **Revision 2027-01-02 (Task 1046):** over the same edge, `discovery_block_inquirer` also writes: it adds the
+  `social_blocks` rows and ends the pair's friendship and group memberships as `social_block_friend` does. No
+  TypeScript edge.
 
 - **Revision 2026-12-30 (Task 392, owner answers to Questions 49 and 59; change class C4):** the `community` domain
   folder is created (`packages/domain-community`, `apps/web/src/domains/community`), separate from discovery. It is a

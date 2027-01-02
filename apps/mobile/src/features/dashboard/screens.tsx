@@ -3,10 +3,11 @@
 // refetch (AC-F098-07). The role is not a switch: the trainer home is linked from Connections once the account has a client
 // or a pending invitation (UI-D01).
 import { consentData } from '@reps/domain-consent';
-import { t } from '@reps/i18n';
+import { LOCALE, t } from '@reps/i18n';
 import { presetLayout } from '@reps/shared/dashboard-presets';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, BackControl, Screen, Card, HeroImage, IconListRow } from '@reps/ui-native';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, BackControl, Screen, Card, HeroImage, IconListRow, useDesign } from '@reps/ui-native';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
@@ -21,17 +22,30 @@ import { DashboardHost } from './Host.tsx';
 import { PresetList } from './PresetList.tsx';
 import { ALL_ENABLED, CLIENT_HOME_REGISTRY, homeTitle, TRAINER_HOME_REGISTRY } from './registries.ts';
 import { CLIENT_HOME_VIEWS, TRAINER_HOME_VIEWS } from './views.tsx';
+import { useJournalContext } from '../journal-context.ts';
 
 const HOME_DEFAULT = presetLayout('daily', CLIENT_HOME_REGISTRY);
 
+/** "vineri, 1 ian.": today's date under the title, as on the web (Watercolor Jurnal). */
+function dayLine(date: CivilDate): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
 export function JournalScreen() {
   const guard = useAccountGuard();
+  const { today } = useJournalContext();
+  const design = useDesign();
   if ('redirect' in guard) return guard.redirect;
   return (
     <Screen scroll>
+      <HeroImage art={design === 'femeie' ? 'original-f-today' : 'original-b-today'} variant="banner" />
       <AppText accessibilityRole="header" variant="title">
         {t('nav.journal')}
       </AppText>
+      <AppText color="muted">{dayLine(today)}</AppText>
       <DashboardHost
         surface="client_home"
         accountId={guard.accountId}

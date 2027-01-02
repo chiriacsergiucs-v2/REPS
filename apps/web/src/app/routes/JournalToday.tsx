@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
 import { tS1 } from '@reps/i18n/screens-s1';
 import { type CivilDate } from '@reps/shared/time';
-import { IconListRow } from '../../ui-kit/index.ts';
+import { HeroImage, IconListRow } from '../../ui-kit/index.ts';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { href, useRouter } from '../router.tsx';
 import { PATHS } from '../routes.ts';
@@ -51,6 +51,10 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
   if (checking) return null;
   return (
     <div className="screen">
+      <HeroImage
+        art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-today' : 'original-b-today'}
+        variant="banner"
+      />
       <div className="journal__head">
         <h1 tabIndex={-1} className="screen__title">
           {t('journal.title')}

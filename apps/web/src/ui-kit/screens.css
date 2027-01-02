@@ -1,13 +1,12 @@
 /* The screens the shell itself composes (Task 890): journal, weekly summary, history, a client's page and session, the legal
    pages and the dashboard's messages. A domain's own screens are styled in the domain. */
 
-/* The date sits at the end of the title's line (Watercolor Astăzi). */
+/* The date sits under the title (Watercolor Jurnal). */
 .journal__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
 }
 .journal__head > p {
   margin: 0;

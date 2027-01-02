@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import { AppText, BackControl, Button, Screen, TextField, Card, HeroImage } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { holdFound, holdSecret } from './held.ts';
 
@@ -68,8 +68,12 @@ export function InvitationCodeScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={() => router.back()} />
-      <HeroImage art="cod-de-invitatie" variant="thumb" />
-      <AppText variant="title">{t('code.title')}</AppText>
+      <View style={{ alignSelf: 'center' }}>
+        <HeroImage art="cod-de-invitatie" variant="thumb" />
+      </View>
+      <AppText variant="title" align="center">
+        {t('code.title')}
+      </AppText>
       <Card>
         <TextField
           label={t('code.label')}

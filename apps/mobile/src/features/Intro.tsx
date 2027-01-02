@@ -1,4 +1,4 @@
-// The launch intro (Task 1071): the owner's clip, 2.5 s and a 0.2 s fade, over the app while it restores the session behind
+// The launch intro (Task 1072): the owner's clip, 2.5 s and a 0.2 s fade, over the app while it restores the session behind
 // it. The splash stays until the first frame is drawn. The clip has no sound track, so music that plays goes on. It is
 // decoration: screen readers go straight to the app. Its top and bottom edges fade to black, so `contain` shows no bars
 // and keeps the line under the wordmark whole on tall phones.

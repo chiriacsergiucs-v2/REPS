@@ -209,7 +209,7 @@ Also owner decisions that are not made here: the minimum supported OS versions (
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
-## Launch intro (Task 1071)
+## Launch intro (Task 1072)
 
 - `src/features/Intro.tsx` plays `assets/intro.mp4` over the app on every cold start, while the session is restored behind
   it. The splash stays until the clip's first frame. With Reduce Motion on, the intro is left out. If the player fails or

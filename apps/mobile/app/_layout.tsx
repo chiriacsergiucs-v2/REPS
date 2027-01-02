@@ -1,5 +1,5 @@
 // The root layout (ADR-032, Tasks 705 and 707): the platform is set up first (the packages get their native
-// implementations, platform/setup.ts), the splash stays until that is done and the intro (Task 1071; not with Reduce Motion)
+// implementations, platform/setup.ts), the splash stays until that is done and the intro (Task 1072; not with Reduce Motion)
 // has its first frame, then the theme (the device's appearance choice, Task 721), the session and the routes.
 // Signed out: the welcome and sign-in routes; signed in: the app routes. While the device's session is restored a loading
 // state shows; a build older than the server's minimum shows "Actualizare necesară" and nothing else (C-PL-05, D-450).

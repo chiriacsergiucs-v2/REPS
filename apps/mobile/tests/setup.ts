@@ -37,7 +37,7 @@ jest.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { DATE: 'date' },
 }));
 
-// Task 1071: the intro's player has no native view under Jest; the clip never ends by itself there.
+// Task 1072: the intro's player has no native view under Jest; the clip never ends by itself there.
 jest.mock('expo-video', () => ({
   useVideoPlayer: () => ({ addListener: () => ({ remove: () => undefined }) }),
   VideoView: () => null,

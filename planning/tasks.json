@@ -50892,6 +50892,34 @@
       "was": [],
       "alsoEpics": [],
       "sources": []
+    },
+    {
+      "number": 1076,
+      "title": "Welcome screen after the intro: the logo, the loaded barbell and one animated way in",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "After the intro the same logo goes from the middle of the screen to the top, the barbell loads its coloured plates and the sign-in button rises with a light running over it.",
+          "The coloured word Reps and the heading \"Intră în cont sau creează unul\" are gone from this screen.",
+          "With Reduce Motion everything is in place at once."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch task/welcome-screen-2027-01-02; seen in a development build after the intro on the iPhone 17 simulator, light and dark, and on the iPhone SE simulator, dark, with larger text too; one independent review; 125 affected phone tests pass; not run on Android or on a real phone (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: the page after the intro is useless; put the logo on top and animated buttons, with \"creează un cont\" only if a sign-up page exists. None exists (the e-mail code creates the account of a new address), so there is one button."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
     }
   ]
 }

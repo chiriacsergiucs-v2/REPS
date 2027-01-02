@@ -214,7 +214,7 @@ export function SignInScreen() {
         <AppText align="center" color="muted">
           {t('auth.product')}
         </AppText>
-        <View style={{ alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
           <TextButton label={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
         </View>
       </Screen>

@@ -220,6 +220,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
         confirmLabel={confirming ? actionLabel(confirming.to) : ''}
         cancelLabel={t('action.cancel')}
         tone={confirming?.to === 'not_shared' ? 'danger' : 'neutral'}
+        stacked
         onConfirm={() => {
           if (!confirming) return;
           setChanging({ category: confirming.category });

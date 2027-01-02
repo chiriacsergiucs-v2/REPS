@@ -17,6 +17,15 @@
   grid-row: auto;
 }
 
+/* Panoul antrenorului (Watercolor drawing): one column, one card per widget, as on the progress hub. */
+.trainer-home .dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trainer-home .dashboard-grid .widget {
+  grid-column: auto;
+  grid-row: auto;
+}
+
 /* A widget is a card (drawing UI-004: each block of the home screen is one); what it renders brings no card of its own. */
 .widget {
   display: flex;

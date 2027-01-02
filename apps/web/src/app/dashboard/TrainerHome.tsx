@@ -19,7 +19,7 @@ export function TrainerHome(): ReactElement | null {
   }, [data.consent]);
   if (!account) return null;
   return (
-    <div className="screen">
+    <div className="screen trainer-home">
       <ScreenTitle>{tWidgets('trainerHome.title')}</ScreenTitle>
       <DashboardHost
         key={account.id}

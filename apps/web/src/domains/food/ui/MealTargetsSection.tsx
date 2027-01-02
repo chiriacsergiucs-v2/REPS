@@ -162,7 +162,7 @@ export function MealTargetsSection(props: MealTargetsSectionProps): ReactElement
     failed && !offline ? <ReadError text={readFailureText(failed)} onRetry={() => setAttempt((n) => n + 1)} /> : null;
   if (!loaded && !readError) return null;
   return (
-    <section className="food__section" aria-labelledby="food-meal-targets-title">
+    <section className="food__section food__section--meal-targets" aria-labelledby="food-meal-targets-title">
       <h2 id="food-meal-targets-title" className="food__section-title">
         {tMealTargets('food.mealTargets.title')}
       </h2>

@@ -486,7 +486,7 @@ export function PlatesDialog(props: {
             {...errorAt('collarMass')}
           />
         ) : null}
-        <fieldset ref={pairList}>
+        <fieldset ref={pairList} className="strength__card">
           <legend>{t('plates.pairs')}</legend>
           {pairs.map((pair, index) => (
             <div className="strength__pair" key={index}>

@@ -24,7 +24,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Card, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -209,76 +209,77 @@ export function MealTargetsSection({
     ) : null;
   if (!loaded) return readError;
   return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header">{tMealTargets('food.mealTargets.title')}</AppText>
-      {readError}
-      {loaded.slots.map((slot) => {
-        const target = resolveMealTarget({ targets: loaded.targets, mealSlotId: slot.id, date: today });
-        const macros = target ? macrosText(target) : '';
-        return (
-          <AppText key={slot.id}>
-            {[mealTargetText({ targets: loaded.targets, slot, date: today, entries: loaded.entries }), macros]
-              .filter(Boolean)
-              .join(' · ')}
-          </AppText>
-        );
-      })}
-      <ChoiceGroup
-        legend={tSlot('food.meals.slot')}
-        value={draft.mealSlotId}
-        disabled={busy}
-        options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
-        onChange={(mealSlotId) => update({ mealSlotId })}
-        {...refused('mealSlotId', tAuditW4('form.choiceNeeded'))}
-      />
-      <TextField
-        label={tMealTargets('food.mealTargets.energy')}
-        value={draft.energy}
-        keyboardType="decimal-pad"
-        editable={!busy}
-        onChangeText={(energy) => update({ energy })}
-        {...refused('energyKcal', tAuditW4('form.positive'))}
-      />
-      <TextField
-        label={tAuditW4('food.goals.proteinOptional')}
-        value={draft.proteinG}
-        keyboardType="decimal-pad"
-        editable={!busy}
-        onChangeText={(proteinG) => update({ proteinG })}
-        {...refused('proteinG', tAuditW4('form.zeroOrMore'))}
-      />
-      <TextField
-        label={tAuditW4('food.goals.carbsOptional')}
-        value={draft.carbohydrateG}
-        keyboardType="decimal-pad"
-        editable={!busy}
-        onChangeText={(carbohydrateG) => update({ carbohydrateG })}
-        {...refused('carbohydrateG', tAuditW4('form.zeroOrMore'))}
-      />
-      <TextField
-        label={tAuditW4('food.goals.fatOptional')}
-        value={draft.fatG}
-        keyboardType="decimal-pad"
-        editable={!busy}
-        onChangeText={(fatG) => update({ fatG })}
-        {...refused('fatG', tAuditW4('form.zeroOrMore'))}
-      />
-      <DateField
-        label={t('food.goals.from')}
-        initial={today}
-        disabled={busy}
-        value={draft.effectiveFrom}
-        onChange={(effectiveFrom) => update({ effectiveFrom })}
-        {...refused('effectiveFrom', tAuditW4('form.dateNeeded'))}
-      />
-      {message ? <StatusBanner tone="error" message={message} /> : null}
-      {saved ? <StatusBanner message={tMealTargets('food.mealTargets.saved')} /> : null}
-      <Button
-        variant="secondary"
-        label={busy ? t('state.saving') : tMealTargets('food.mealTargets.save')}
-        disabled={busy}
-        onPress={() => void submit()}
-      />
-    </View>
+    <Card title={tMealTargets('food.mealTargets.title')}>
+      <View style={{ gap: theme.spacing.space2 }}>
+        {readError}
+        {loaded.slots.map((slot) => {
+          const target = resolveMealTarget({ targets: loaded.targets, mealSlotId: slot.id, date: today });
+          const macros = target ? macrosText(target) : '';
+          return (
+            <AppText key={slot.id}>
+              {[mealTargetText({ targets: loaded.targets, slot, date: today, entries: loaded.entries }), macros]
+                .filter(Boolean)
+                .join(' · ')}
+            </AppText>
+          );
+        })}
+        <ChoiceGroup
+          legend={tSlot('food.meals.slot')}
+          value={draft.mealSlotId}
+          disabled={busy}
+          options={loaded.slots.map((slot) => ({ value: slot.id, label: slot.label }))}
+          onChange={(mealSlotId) => update({ mealSlotId })}
+          {...refused('mealSlotId', tAuditW4('form.choiceNeeded'))}
+        />
+        <TextField
+          label={tMealTargets('food.mealTargets.energy')}
+          value={draft.energy}
+          keyboardType="decimal-pad"
+          editable={!busy}
+          onChangeText={(energy) => update({ energy })}
+          {...refused('energyKcal', tAuditW4('form.positive'))}
+        />
+        <TextField
+          label={tAuditW4('food.goals.proteinOptional')}
+          value={draft.proteinG}
+          keyboardType="decimal-pad"
+          editable={!busy}
+          onChangeText={(proteinG) => update({ proteinG })}
+          {...refused('proteinG', tAuditW4('form.zeroOrMore'))}
+        />
+        <TextField
+          label={tAuditW4('food.goals.carbsOptional')}
+          value={draft.carbohydrateG}
+          keyboardType="decimal-pad"
+          editable={!busy}
+          onChangeText={(carbohydrateG) => update({ carbohydrateG })}
+          {...refused('carbohydrateG', tAuditW4('form.zeroOrMore'))}
+        />
+        <TextField
+          label={tAuditW4('food.goals.fatOptional')}
+          value={draft.fatG}
+          keyboardType="decimal-pad"
+          editable={!busy}
+          onChangeText={(fatG) => update({ fatG })}
+          {...refused('fatG', tAuditW4('form.zeroOrMore'))}
+        />
+        <DateField
+          label={t('food.goals.from')}
+          initial={today}
+          disabled={busy}
+          value={draft.effectiveFrom}
+          onChange={(effectiveFrom) => update({ effectiveFrom })}
+          {...refused('effectiveFrom', tAuditW4('form.dateNeeded'))}
+        />
+        {message ? <StatusBanner tone="error" message={message} /> : null}
+        {saved ? <StatusBanner message={tMealTargets('food.mealTargets.saved')} /> : null}
+        <Button
+          variant="secondary"
+          label={busy ? t('state.saving') : tMealTargets('food.mealTargets.save')}
+          disabled={busy}
+          onPress={() => void submit()}
+        />
+      </View>
+    </Card>
   );
 }

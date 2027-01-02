@@ -157,3 +157,9 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Distribuie ca imagine (SCR-114) | mobile | same | Drawn "Intrarea distribuită" row and "4:5 • HD" label: same as web. | Skipped. |
 | Distribuie ca imagine (SCR-114) | mobile | same | Drawn "Descarcă imaginea" secondary button: code has no download on mobile (`sharePicture` only). | Not added. Share button kept. |
 | Distribuie ca imagine (SCR-114) | mobile | same | Drawn fields card title: existing header text kept as card title. | Field list in `Card` with that title. |
+| Discuri pe fiecare parte (Watercolor) | web | Stitch 30e722abfdd2444483719e0561ee18d2 | Dialog only (no standalone route). Unit, bar, collars, plate pairs, target, result line and footer already match the drawing. | Pairs block is a card (strength__card); pair remove button 44px. |
+| Discuri pe fiecare parte (Watercolor) | mobile | Stitch 30e722abfdd2444483719e0561ee18d2 | Not restyled: PlatesPanel (apps/mobile/src/features/strength/ExercisePanels.tsx) still plain. | Not changed. |
+| Plan pe obiectiv (Watercolor) | web | Stitch 74312678009c48adb9ecce186bdfdbc1 | Not restyled: PlanBuilderScreen goal variant (apps/web/src/domains/food/ui/PlanBuilderScreen.tsx). Drawing's day-type, recipe and proposal blocks not mapped to data yet. | Not changed. |
+| Plan pe obiectiv (Watercolor) | mobile | Stitch 74312678009c48adb9ecce186bdfdbc1 | Not restyled: apps/mobile/src/features/food/PlanBuilderScreen.tsx. Same data mapping open as web. | Not changed. |
+| Ținte pe mese (Watercolor) | web | Stitch 6123f3f5f03242da991b2c59891138c1 | Drawing's back link and page title belong to GoalsScreen shared with other sections: not changed. | Section is a card (food__section--meal-targets); title 18px 600; disclosure 44px. |
+| Ținte pe mese (Watercolor) | mobile | Stitch 6123f3f5f03242da991b2c59891138c1 | Section heading is not yet the 18px 600 role; body uses the shared Card. | Wrapped in Card with the title; fields and actions kept. |

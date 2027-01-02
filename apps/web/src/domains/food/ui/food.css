@@ -585,6 +585,24 @@ p > .food__energy {
   flex-direction: column;
   gap: var(--space-4);
 }
+/* Watercolor card: the meal targets block of the goals screen (watercolor-rules.md, Surfaces). */
+.food__section--meal-targets {
+  padding: var(--space-6);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.food__section--meal-targets > .food__section-title {
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
+}
+.food__section--meal-targets > .food__disclosure > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
 
 /* The save of a long form stays in reach above the tab bar. */
 .food__submit {

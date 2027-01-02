@@ -222,6 +222,15 @@ export const clientSessionHref = (relationshipId: string, sessionId: string): Hr
   params: { relationshipId, sessionId },
 });
 
+/** Task 1070: friends and support groups (web RT-92 to RT-94). */
+export const FRIENDS_HREF = '/friends' as const satisfies Href;
+export const FRIEND_REQUEST_HREF = '/friends/request' as const satisfies Href;
+export const groupHref = (groupId: string): Href => ({ pathname: '/friends/group/[groupId]', params: { groupId } });
+/** Task 1069: the own public trainer profile, a published one and the inquiries (web RT-96, RT-97, RT-107). */
+export const TRAINER_PROFILE_HREF = '/trainer-profile' as const satisfies Href;
+export const INQUIRIES_HREF = '/inquiries' as const satisfies Href;
+export const trainerHref = (profileId: string): Href => ({ pathname: '/trainer/[profileId]', params: { profileId } });
+
 /** Where the import wizard goes when it ends: the Food tab and the Workouts tab. */
 export const FEATURE_EXITS = { home: ROUTE_PATHS.foodDay, workouts: ROUTE_PATHS.workouts } as const satisfies Record<
   string,

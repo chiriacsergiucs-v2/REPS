@@ -10,16 +10,28 @@ import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { FEATURE_F_009, FEATURE_F_124, FEATURE_F_126, FEATURE_F_140, FEATURE_F_141 } from '../feature-constants.ts';
+import {
+  FEATURE_F_009,
+  FEATURE_F_076,
+  FEATURE_F_078,
+  FEATURE_F_124,
+  FEATURE_F_126,
+  FEATURE_F_139,
+  FEATURE_F_140,
+  FEATURE_F_141,
+} from '../feature-constants.ts';
 import { CYCLE_HREF, NOTIFICATIONS_HREF } from '../routes.ts';
 import {
   ABOUT_HREF,
   ACTIVITIES_HREF,
   ADMIN_HREF,
   EXPORT_HREF,
+  FRIENDS_HREF,
   IMPORT_HREF,
+  INQUIRIES_HREF,
   MEASUREMENTS_HREF,
   PRIVACY_HREF,
+  TRAINER_PROFILE_HREF,
 } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { AccentSection } from './AccentSection.tsx';
@@ -86,6 +98,13 @@ export function AccountScreen({
       <RestAlertSetting />
       <List>
         <ListRow title={t('nav.connections')} onPress={() => router.navigate('/connections')} />
+        {FEATURE_F_139 ? <ListRow title={t('account.social')} onPress={() => router.push(FRIENDS_HREF)} /> : null}
+        {FEATURE_F_076 ? (
+          <ListRow title={t('account.trainerProfile')} onPress={() => router.push(TRAINER_PROFILE_HREF)} />
+        ) : null}
+        {FEATURE_F_076 && FEATURE_F_078 ? (
+          <ListRow title={t('account.inquiries')} onPress={() => router.push(INQUIRIES_HREF)} />
+        ) : null}
         {setupWizard && consent.view.status === 'given' ? (
           <ListRow title={t('onboarding.again')} onPress={() => setWizard(true)} />
         ) : null}

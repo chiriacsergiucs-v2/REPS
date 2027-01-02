@@ -76,6 +76,14 @@ export interface InquiryData {
     input: { inquiryId: Uuid },
     opts: DiscoveryCommandOpts,
   ): Promise<Result<InquiryResult, InquiryCommandError>>;
+  /**
+   * The trainer blocks the person who sent the inquiry, in any status (Task 1046). Their inquiries leave the trainer's
+   * list and later ones are refused; it is undone with `unblock` of the social domain.
+   */
+  blockInquirer(
+    input: { inquiryId: Uuid },
+    opts: DiscoveryCommandOpts,
+  ): Promise<Result<{ inquiryId: Uuid }, InquiryCommandError>>;
   /** The trainer accepts: an invitation is made that only the inquirer can accept. `label` is the trainer's own. */
   acceptInquiry(
     input: { inquiryId: Uuid; label: string },
@@ -202,6 +210,14 @@ export const inquiryData: InquiryData = {
   declineInquiry({ inquiryId }, opts) {
     return retryCommand<InquiryResult, Invalid | NotFound>(
       'discovery_decline_inquiry',
+      { p_inquiry_id: inquiryId },
+      opts.operationId,
+    );
+  },
+
+  blockInquirer({ inquiryId }, opts) {
+    return retryCommand<{ inquiryId: Uuid }, Invalid | NotFound>(
+      'discovery_block_inquirer',
       { p_inquiry_id: inquiryId },
       opts.operationId,
     );

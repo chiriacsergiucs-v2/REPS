@@ -222,6 +222,7 @@ export type CommandName =
   // discovery inquiries (Task 504, F-078)
   | 'discovery_send_inquiry'
   | 'discovery_decline_inquiry'
+  | 'discovery_block_inquirer'
   | 'discovery_accept_inquiry'
   | 'discovery_accept_invitation'
   // community recipe posts (Tasks 463, 464)

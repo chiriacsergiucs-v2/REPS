@@ -103,27 +103,33 @@ function Search(props: RecipeLibraryScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {tRecipe('food.library.title')}
       </h1>
-      <form
-        ref={form}
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          search();
-        }}
-      >
-        <TextField
-          label={tRecipe('food.library.search')}
-          value={text}
-          onChange={setText}
-          search
-          maxLength={200}
-          {...(missing ? { error: tRecipe('food.library.queryRequired') } : {})}
-        />
-        <Button variant="primary" onPress={search}>
-          {tRecipe('food.library.searchAction')}
-        </Button>
-      </form>
-      {Filters ? <Filters value={choice} onChange={(next) => onSearch(query, next)} /> : null}
+      <div className="card">
+        <form
+          ref={form}
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            search();
+          }}
+        >
+          <TextField
+            label={tRecipe('food.library.search')}
+            value={text}
+            onChange={setText}
+            search
+            maxLength={200}
+            {...(missing ? { error: tRecipe('food.library.queryRequired') } : {})}
+          />
+          <Button variant="primary" onPress={search}>
+            {tRecipe('food.library.searchAction')}
+          </Button>
+        </form>
+      </div>
+      {Filters ? (
+        <div className="card">
+          <Filters value={choice} onChange={(next) => onSearch(query, next)} />
+        </div>
+      ) : null}
       {/* Keyed by what was asked, so the answer to an earlier query is never shown for this one. */}
       <Results
         key={JSON.stringify([query, maxCookMinutes, maxCostLevel])}
@@ -179,7 +185,7 @@ function Results({
       <p role="status">{found ? count(found.length) : ''}</p>
       {found && found.length === 0 ? <EmptyState text={tRecipe('food.library.empty')} /> : null}
       {found && found.length > 0 ? (
-        <>
+        <div className="card">
           <ul className="list">
             {shown.map((recipe) => (
               <li key={recipe.id}>
@@ -188,7 +194,7 @@ function Results({
             ))}
           </ul>
           {more}
-        </>
+        </div>
       ) : null}
     </>
   );

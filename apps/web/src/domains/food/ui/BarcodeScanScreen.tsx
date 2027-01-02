@@ -14,7 +14,7 @@ import {
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import { loadDecoder, openCamera, startScan } from '../../../platform/camera/index.ts';
-import { afterDialogClosed, BackControl, Button, readFailureText, ReadError } from '../../../ui-kit/index.ts';
+import { afterDialogClosed, BackControl, Button, Card, readFailureText, ReadError } from '../../../ui-kit/index.ts';
 import { ScanFallbackSheet, type ScanFallbackReason } from './ScanFallbackSheet.tsx';
 import { LogAmount, personalLogSource } from './LogAmount.tsx';
 import { BASIS_KEY, energyText, type FoodContext } from './shared.ts';
@@ -131,11 +131,19 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       {state.kind === 'scanning' ? (
         <>
           <p>{t('food.scan.hint')}</p>
-          <div className="food__viewfinder">
-            <video ref={video} className="food__camera" aria-label={t('food.scan.video')} autoPlay muted playsInline />
-            <span className="food__viewfinder-marks" aria-hidden="true" />
-          </div>
-          <span className="badge">{t('food.scan.active')}</span>
+          <Card title={t('food.scan.video')} action={<span className="badge">{t('food.scan.active')}</span>}>
+            <div className="food__viewfinder">
+              <video
+                ref={video}
+                className="food__camera"
+                aria-label={t('food.scan.video')}
+                autoPlay
+                muted
+                playsInline
+              />
+              <span className="food__viewfinder-marks" aria-hidden="true" />
+            </div>
+          </Card>
         </>
       ) : null}
       {/* Always mounted: a status that arrives with its text is not reliably read out. */}

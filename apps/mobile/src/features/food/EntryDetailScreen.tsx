@@ -244,14 +244,16 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           />
         </View>
       ) : null}
-      <Detail label={t('food.detail.labelValue')} value={labelValue} />
-      {entry.preparationState ? (
-        <Detail label={t('food.detail.state')} value={t(PREP_KEY[entry.preparationState])} />
-      ) : null}
-      {portion ? <Detail label={t('food.detail.portion')} value={portion} /> : null}
-      <Detail label={t('food.form.date')} value={formatCivilDate(entry.journalDate, 'short')} />
-      <Detail label={t('food.detail.savedAt')} value={instantText(entry.recordedAt, entry.entryZone)} />
-      <Detail label={t('food.detail.route')} value={t(ROUTE_KEY[entry.route])} />
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <Detail label={t('food.detail.labelValue')} value={labelValue} />
+        {entry.preparationState ? (
+          <Detail label={t('food.detail.state')} value={t(PREP_KEY[entry.preparationState])} />
+        ) : null}
+        {portion ? <Detail label={t('food.detail.portion')} value={portion} /> : null}
+        <Detail label={t('food.form.date')} value={formatCivilDate(entry.journalDate, 'short')} />
+        <Detail label={t('food.detail.savedAt')} value={instantText(entry.recordedAt, entry.entryZone)} />
+        <Detail label={t('food.detail.route')} value={t(ROUTE_KEY[entry.route])} />
+      </Surface>
       {source ? (
         <>
           <Detail label={t('food.detail.copiedFrom')} value={shortDate(source.journalDate, today)} />
@@ -290,7 +292,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
       {deleted ? null : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
           <View style={half}>
-            <Button variant="secondary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
+            <Button variant="primary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
           </View>
           <View style={half}>
             <Button variant="secondary" label={t('food.entry.copy')} onPress={() => foodRoutes.copy(entry.id)} />

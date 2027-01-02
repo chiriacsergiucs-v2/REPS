@@ -15,7 +15,7 @@ import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tFoodExtras } from '@reps/i18n/food-extras';
 import { tRunC } from '@reps/i18n/run-c';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, Checkbox, TextField } from '@reps/ui-native';
+import { AppText, Button, Card, Checkbox, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { FEATURE_F_100, FEATURE_F_105 } from '../feature-constants.ts';
@@ -38,9 +38,12 @@ const NO_MARKS = async () => ({ ok: true as const, value: [] });
 export function CatalogSearch({
   onPick,
   marks,
+  framed = false,
 }: {
   onPick: (product: CatalogProduct) => void;
   marks?: CatalogMarks | undefined;
+  /** Frames the lists in cards (Watercolor screen SCR-116); off on the shared pickers. */
+  framed?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [problem, setProblem] = useState<ReturnType<typeof catalogQueryProblem>>(null);
@@ -107,6 +110,7 @@ export function CatalogSearch({
         }
       />
     ));
+  const frame = (title: string, node: ReactNode) => (framed ? <Card title={title}>{node}</Card> : node);
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
     products.length > 0 ? (
       <AppText variant="caption" color="muted">
@@ -145,7 +149,7 @@ export function CatalogSearch({
           {marked.status === 'ready' && shownFavourites.length === 0 ? (
             <AppText color="muted">{tFoodMarks('food.favourite.none')}</AppText>
           ) : null}
-          {results(shownFavourites)}
+          {frame(tFoodMarks('food.favourite.list'), results(shownFavourites))}
           {attribution(shownFavourites)}
         </>
       ) : (
@@ -171,7 +175,7 @@ export function CatalogSearch({
           {load.kind === 'ready' && load.products.length === 0 ? (
             <AppText color="muted">{t('food.catalog.search.none')}</AppText>
           ) : null}
-          {load.kind === 'ready' ? results(load.products) : null}
+          {load.kind === 'ready' ? frame(t('food.catalog.search.results'), results(load.products)) : null}
           {load.kind === 'ready' && load.products.length === CATALOG_PAGE ? (
             <AppText color="muted">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</AppText>
           ) : null}

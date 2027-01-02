@@ -25,6 +25,7 @@ export function CatalogSearchScreen({ date, mealSlotId }: { date: CivilDate | nu
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <ScreenHeader title={t('food.catalog.search.title')} art="cauta-un-produs" />
       <CatalogSearch
+        framed
         onPick={setProduct}
         marks={FEATURE_F_008 && accountId !== null ? { accountId, online } : undefined}
       />

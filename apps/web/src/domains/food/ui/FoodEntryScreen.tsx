@@ -280,7 +280,9 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           name={title}
         />
       ) : null}
-      <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      <div className="card">
+        <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      </div>
       {props.RatingSlot && entry.catalogProductId && !deleted ? (
         <props.RatingSlot key={entry.id} {...props} reference={{ catalogProductId: entry.catalogProductId }} />
       ) : null}
@@ -298,7 +300,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       ) : null}
       {deleted ? null : (
         <div className="food__actions food__actions--grid">
-          <a className="btn btn--secondary" href={nav.href(nav.edit(entry.id))}>
+          <a className="btn btn--primary" href={nav.href(nav.edit(entry.id))}>
             <span className="btn__label">{t('action.edit')}</span>
           </a>
           {props.canCopy ? (

@@ -18,6 +18,7 @@ import {
 import type { AccountId } from '@reps/shared/ids';
 import {
   Button,
+  Card,
   Checkbox,
   EmptyState,
   focusFirstInvalid,
@@ -45,6 +46,8 @@ export interface CatalogSearchProps {
   marks?: CatalogFavourites | undefined;
   /** Keeps the last search in memory under this key, and shows it again on return. */
   memoryKey?: string;
+  /** Frames the search field and the lists in cards (Watercolor screen SCR-116); off on the shared pickers. */
+  framed?: boolean;
 }
 
 type Kept = { query: string; verifiedOnly: boolean };
@@ -69,7 +72,7 @@ export function NutriScoreBadge({ product }: { product: CatalogProduct }): React
   );
 }
 
-export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearchProps): ReactElement {
+export function CatalogSearch({ reads, onPick, marks, memoryKey, framed = false }: CatalogSearchProps): ReactElement {
   const [kept] = useState(() => (memoryKey ? recallSearch<Kept>(memoryKey) : undefined));
   const [query, setQuery] = useState(kept?.query ?? '');
   // A new object on every refusal, so the same problem twice moves the focus again.
@@ -167,6 +170,7 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
       ))}
     </ul>
   );
+  const frame = (title: string, node: ReactElement) => (framed ? <Card title={title}>{node}</Card> : node);
   const attribution = (products: ReadonlyArray<CatalogProduct>) =>
     products.length > 0 ? <p className="food__meta">{t('food.catalog.attribution')}</p> : null;
   return (
@@ -175,7 +179,7 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
       {onlyFavourites ? null : (
         <form
           ref={form}
-          className="food"
+          className={framed ? 'card food' : 'food'}
           role="search"
           noValidate
           onSubmit={(event) => {
@@ -231,7 +235,9 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
           {marked.status === 'ready' && shownFavourites.length === 0 ? (
             <EmptyState announced text={tFoodMarks('food.favourite.none')} />
           ) : null}
-          {shownFavourites.length > 0 ? results(shownFavourites, tFoodMarks('food.favourite.list')) : null}
+          {shownFavourites.length > 0
+            ? frame(tFoodMarks('food.favourite.list'), results(shownFavourites, tFoodMarks('food.favourite.list')))
+            : null}
           {attribution(shownFavourites)}
         </>
       ) : (
@@ -247,7 +253,7 @@ export function CatalogSearch({ reads, onPick, marks, memoryKey }: CatalogSearch
           ) : null}
           {load.kind === 'ready' && load.products.length > 0 ? (
             <>
-              {results(load.products, t('food.catalog.search.results'))}
+              {frame(t('food.catalog.search.results'), results(load.products, t('food.catalog.search.results')))}
               {load.products.length === CATALOG_PAGE ? (
                 <p role="status">{t('food.catalog.search.more', { count: String(CATALOG_PAGE) })}</p>
               ) : null}

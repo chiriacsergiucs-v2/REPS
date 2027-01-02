@@ -13,7 +13,7 @@ import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Screen, useAnnounce, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, useAnnounce, useTheme } from '@reps/ui-native';
 import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -126,19 +126,21 @@ export function ScanScreen({ date, mealSlotId }: { date: CivilDate | null; mealS
           <AppText>{t('food.scan.hint')}</AppText>
           {/* The camera runs only while this screen is the one in front. */}
           {focused ? (
-            <View
-              accessible
-              accessibilityLabel={t('food.scan.video')}
-              style={{ aspectRatio: 3 / 4, borderRadius: theme.radius.lg, overflow: 'hidden' }}
-            >
-              <CameraView
-                style={{ flex: 1 }}
-                facing="back"
-                barcodeScannerSettings={{ barcodeTypes: FORMATS }}
-                onBarcodeScanned={({ data }) => void lookUp(data)}
-                onMountError={() => setState({ kind: 'error', message: t('camera.unavailable') })}
-              />
-            </View>
+            <Card title={t('food.scan.video')}>
+              <View
+                accessible
+                accessibilityLabel={t('food.scan.video')}
+                style={{ aspectRatio: 3 / 4, borderRadius: theme.radius.lg, overflow: 'hidden' }}
+              >
+                <CameraView
+                  style={{ flex: 1 }}
+                  facing="back"
+                  barcodeScannerSettings={{ barcodeTypes: FORMATS }}
+                  onBarcodeScanned={({ data }) => void lookUp(data)}
+                  onMountError={() => setState({ kind: 'error', message: t('camera.unavailable') })}
+                />
+              </View>
+            </Card>
           ) : null}
         </>
       ) : null}

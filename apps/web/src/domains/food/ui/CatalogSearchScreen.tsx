@@ -41,7 +41,7 @@ export function CatalogSearchScreen(props: CatalogSearchScreenProps): ReactEleme
         </h1>
         <HeroImage art="cauta-un-produs" variant="thumb" />
       </div>
-      <CatalogSearch reads={reads} onPick={onPick} marks={marks} memoryKey="catalog" />
+      <CatalogSearch reads={reads} onPick={onPick} marks={marks} memoryKey="catalog" framed />
       <ul className="food__menu-items">
         {scanPath ? (
           <li>

@@ -50044,19 +50044,25 @@
       "title": "Let a trainer block the sender of an inquiry",
       "epic": 78,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
         "legal": [],
-        "acceptance": [],
+        "acceptance": [
+          "The trainer an inquiry was sent to blocks its sender; later inquiries from that account are refused as for an absent profile."
+        ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built on branch task/next-batch-2027-01-02: database command discovery_block_inquirer (C-DI-17), the block action on the web and phone inquiries. New tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2027-01-01",
           "note": "Security audit of run 9: after declining, the same account can send another inquiry without limit, and a block needs an existing friendship."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "The block is the social one: it ends a friendship and group membership of the pair, and is undone in the friends screen. An inquiry names no account, so a trainer who is a friend of the sender can tell who it was from the link that ends."
         }
       ],
       "was": [],
@@ -50068,19 +50074,29 @@
       "title": "Page the community feed and its comments before the feature is turned on",
       "epic": 174,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
         "legal": [],
-        "acceptance": [],
+        "acceptance": [
+          "The feed and the comments of a post are read one page at a time, without the post bodies in the list."
+        ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built on branch task/next-batch-2027-01-02: the feed and its comments are read 20 at a time; the feature stays off. Not run against a real server; new tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2027-01-01",
           "note": "Performance audit of run 9: the post list reads every post with its body, and comments are one unpaged read. Community is off today."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Paging continues after the last row shown (time and id), so a post added or removed meanwhile neither repeats nor hides a row."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Known limit, before the feature is turned on: a reload reads at most 500 rows, so a list grown past 500 shrinks back to 500."
         }
       ],
       "was": [],
@@ -50659,7 +50675,7 @@
       "title": "Trainer profile and inquiries on the phone",
       "epic": 78,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50669,11 +50685,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built on branch task/next-batch-2027-01-02; static checks pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). The link of the own profile can be shared from the phone only in a build with EXPO_PUBLIC_WEB_ORIGIN (Question 176).",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. Drawn and built on web; the phone has no trainer profile screen and does not use the discovery domain yet."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Trainer search is not selected (F-077), so the phone opens a profile from a pasted link."
         }
       ],
       "was": [],
@@ -50688,7 +50708,7 @@
       "title": "Friends, groups and community on the phone",
       "epic": 177,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50698,11 +50718,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built on branch task/next-batch-2027-01-02; static checks pass locally; not run on a device; new tests in planning/test-gaps.md (D-729). Left: the community screens, because the community feed is off in every build and has no feature id.",
       "history": [
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: compare the web design with the phone and adapt the phone to it. Built on web without a Watercolor drawing."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Friends, friend requests and groups are built; the community part waits for the owner to select the feature."
         }
       ],
       "was": [],

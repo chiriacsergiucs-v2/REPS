@@ -97,7 +97,7 @@ describe('ConnectionsScreen after an acceptance', () => {
 });
 
 describe('inputs held while an operation id is held', () => {
-  it('holds the invite label and drops the saved name field after an unconfirmed create', async () => {
+  it('holds the invite label and the saved name after an unconfirmed create', async () => {
     mockConsent.createInvitation = jest.fn(async () => err({ kind: 'unconfirmed' }));
     await open(<InviteScreen />, {
       getMyProfile: async () => ok({ displayName: '' }),
@@ -111,8 +111,9 @@ describe('inputs held while an operation id is held', () => {
     await fireEvent.press(button(t('invite.create')));
     await screen.findByRole('button', { name: t('action.retry') });
     expect(screen.getByLabelText(t('invite.label')).props.editable).toBe(false);
-    // The name was saved before the create, so its field is gone and cannot be changed.
-    expect(screen.queryByLabelText(t('invite.displayName'))).toBeNull();
+    // The name was saved before the create; its field shows it and cannot be changed.
+    expect(screen.getByLabelText(t('invite.displayName')).props.value).toBe('Ana');
+    expect(screen.getByLabelText(t('invite.displayName')).props.editable).toBe(false);
   });
 
   it('locks the shares while an accept is unconfirmed; after a definitive answer a changed share sends a new id', async () => {

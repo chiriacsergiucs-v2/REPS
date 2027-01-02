@@ -26,6 +26,7 @@ export function JournalExportSection({ ctx, share }: { ctx: TransferContext; sha
       <AppText>{tJournal('exportJournal.scope')}</AppText>
       {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
       <Button
+        variant="secondary"
         icon="download"
         label={t('export.sendJournal')}
         onPress={() => void send(build)}

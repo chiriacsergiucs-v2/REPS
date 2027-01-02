@@ -171,7 +171,8 @@ describe('removing a planned meal', () => {
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
     expect(mockPorts.foodPlans.savePlan).toHaveBeenCalledTimes(1);
     expect(mockPorts.foodPlans.savePlan?.mock.calls[0]?.[0]).toMatchObject({ items: [] });
-    expect(screen.getByText('Terci')).toBeTruthy();
+    // The meal keeps its row and its menu (the recipe is also named in the "Plan nou" form below).
+    expect(screen.getByRole('button', { name: t('food.entry.menu', { name }) })).toBeTruthy();
   });
 });
 

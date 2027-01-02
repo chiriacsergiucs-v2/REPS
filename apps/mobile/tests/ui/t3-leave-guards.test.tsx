@@ -13,11 +13,30 @@ const mockGuard: { on: boolean; leave: (event: { data: { action: unknown } }) =>
   on: false,
   leave: () => undefined,
 };
+const mockGuards = new Map<string, typeof mockGuard>();
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn(), navigate: jest.fn(), canGoBack: () => true },
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
   useNavigation: () => ({ dispatch: mockDispatch }),
-  usePreventRemove: (on: boolean, leave: typeof mockGuard.leave) => Object.assign(mockGuard, { on, leave }),
+  // As in React Navigation, each call is its own guard and the screen is held while any of them is on: a part inside a
+  // LeaveScope calls it with false next to the screen's one.
+  usePreventRemove: (on: boolean, leave: typeof mockGuard.leave) => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    const id = React.useId();
+    const apply = () => {
+      const held = [...mockGuards.values()].find((guard) => guard.on);
+      Object.assign(mockGuard, { on: held !== undefined, leave: held?.leave ?? leave });
+    };
+    mockGuards.set(id, { on, leave });
+    apply();
+    React.useEffect(
+      () => () => {
+        mockGuards.delete(id);
+        apply();
+      },
+      [id],
+    );
+  },
   useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
   Redirect: () => null,
 }));

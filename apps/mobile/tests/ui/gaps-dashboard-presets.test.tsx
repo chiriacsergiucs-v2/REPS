@@ -106,7 +106,11 @@ describe('dashboard presets on the phone', () => {
         'workout_calendar',
         'exercise_progress',
         'estimated_1rm',
+        'water_today',
+        t('journal.food.heading'),
+        'goals_summary',
         'workout_start',
+        'trainer_note',
       ]),
     );
     expect(await screen.findByText(tWidgets('widgets.oneRm.unset'))).toBeTruthy();

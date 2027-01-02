@@ -63,6 +63,7 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
       </View>
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
+        variant="secondary"
         icon="download"
         label={t('export.sendFood')}
         onPress={() => void send(build)}

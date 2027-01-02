@@ -23,6 +23,7 @@ import {
   ChoiceGroup,
   ConfirmDialog,
   HeroImage,
+  Icon,
   Screen,
   Surface,
   TextButton,
@@ -239,13 +240,21 @@ function PersonalFoods({
                     flexShrink: 1,
                     flexBasis: 120,
                     minHeight: MIN_TARGET,
-                    justifyContent: 'center',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: theme.spacing.space2,
                   }}
                 >
-                  <AppText weight="700">{food.name}</AppText>
-                  <AppText variant="caption" color="muted">
-                    {meta}
-                  </AppText>
+                  <View style={{ flex: 1 }}>
+                    <AppText weight="700">{food.name}</AppText>
+                    <AppText variant="caption" color="muted">
+                      {meta}
+                    </AppText>
+                  </View>
+                  {/* The cue that the row opens, as on the web. */}
+                  {FEATURE_F_030 ? (
+                    <Icon name={open ? 'chevron-up' : 'chevron-down'} color={theme.colors.muted} />
+                  ) : null}
                 </Pressable>
                 <Button
                   label={t('food.personal.edit')}

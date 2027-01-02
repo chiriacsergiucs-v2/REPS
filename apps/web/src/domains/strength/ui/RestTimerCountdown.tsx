@@ -58,7 +58,7 @@ export function RestTimerCountdown({
                   </Button>
                 </>
               )}
-              <Button variant="secondary" onPress={onStop}>
+              <Button variant="primary" onPress={onStop}>
                 {t('timer.stop')}
               </Button>
             </>

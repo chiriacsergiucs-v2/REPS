@@ -188,3 +188,13 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Antrenament încheiat (SCR-022 Session) | Mobile | Antrenament încheiat (Watercolor) | Drawing bottom nav bar and top brand bar | Skipped: app shell, not this screen. |
 
 Batch restyle: open 11, skipped 3, fixed 3, kept 1.
+| Cronometru de pauză (Pickers) | Web | Cronometru de pauză (Pickers), project 9898912887621357857 | Drawn sheet title "Cronometru de pauză · Genuflexiuni" with the exercise name. `RestTimerCountdown` gets only `run` (exerciseId, no name); `timer.title` not used. | Skipped: no exercise name in the component's props or data. Open. |
+| Cronometru de pauză (Pickers) | Web | same | Drawn "Durata pauzei" card with presets 30 s, 60 s, 90 s, 2 min, 3 min. App has no preset-duration behaviour. | Not built: new behaviour. Open (owner decision). |
+| Cronometru de pauză (Pickers) | Web | same | Drawn stepper pair "− 15 s / + 15 s" inside the duration card. Same behaviour as the ±15 pills above. | Not duplicated: existing ±15 pills kept and restyled. |
+| Cronometru de pauză (Pickers) | Web | same | Drawn checkbox "Pornește cronometrul după fiecare set nou". App has no such setting (`timer.enable` key only). | Not built: new setting. Open (owner decision). |
+| Cronometru de pauză (Pickers) | Web | same | Drawn "Pauză" label above the big mm:ss. App renders one line, `timer.running` ("Pauză {time}"). | Not split: single text key kept. Styled as heading size, tabular numbers, centred. |
+| Cronometru de pauză (Pickers) | Mobile | Cronometru de pauză (Pickers), project 9898912887621357857 | Drawn sheet title with the exercise name. `RestCountdown` gets only `run` (exerciseId, no name). | Skipped: no exercise name in props or data. Open. |
+| Cronometru de pauză (Pickers) | Mobile | same | Drawn "Durata pauzei" card with presets 30 s to 3 min. App has no preset-duration behaviour. | Not built: new behaviour. Open (owner decision). |
+| Cronometru de pauză (Pickers) | Mobile | same | Drawn stepper pair "− 15 s / + 15 s" inside the duration card. | Not duplicated: existing ±15 buttons kept and restyled. |
+| Cronometru de pauză (Pickers) | Mobile | same | Drawn checkbox "Pornește cronometrul după fiecare set nou". No such setting in the app. | Not built: new setting. Open (owner decision). |
+| Cronometru de pauză (Pickers) | Mobile | same | Drawn "Pauză" label above the big mm:ss. App renders one line, `timer.running`. | Not split: single text key kept. Title variant, centred. Tabular numbers not applied (AppText has no style prop). |

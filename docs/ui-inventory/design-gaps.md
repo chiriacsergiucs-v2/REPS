@@ -42,3 +42,11 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Progres (progress tab, SCR-117) | mobile | same | Drawn hero eyebrow and trending icon chip: no source. | Skipped. |
 | Progres (progress tab, SCR-117) | mobile | same | Drawn card padding 24px and section gap 32px; code used 16px and 8px. Design gap 32px has no token: space6 (24px) used. | One column and 24px card padding and gap for this screen only (apps/mobile/src/features/dashboard/PresetList.tsx, `column` prop from screens.tsx). |
 | Progres (progress tab, SCR-117) | mobile | same | Drawn heading 18px 600 Plus Jakarta Sans; card header uses AppText body bold. | Not changed. Needs a headline token in packages/tokens; not added here. |
+| Conexiuni (SCR-030) | web | Stitch "Conexiuni (Watercolor)", project 9898912887621357857, screen c6e88374f51849d1bc922b71831fe0f4 (800×2446, mobile); HTML read | Kicker chip "Comunitate & Antrenament": no data source | Skipped, not drawn. |
+| Conexiuni (SCR-030) | web | same | Demo trainer "Antrenor Demo" and demo clients "Client 1", "Client 2": mock content | Skipped; real connection rows kept. |
+| Conexiuni (SCR-030) | web | same | Drawn single-column stack; web uses two panes on wide screens | Kept two panes (layout, not a design change). Phone stacks. No change. |
+| Conexiuni (SCR-030) | web | same | Drawn bottom navigation bar | Not on this screen; app shell, out of scope. |
+| Conexiuni (SCR-030) | mobile | same | "Am un cod de invitație" drawn as primary pill; web has it as a row | Made a row with chevron (navigation, same route). Primary kept for "Invită un client". |
+| Conexiuni (SCR-030) | mobile | same | "Invită un client" was secondary; no primary button on screen | Now the one primary button. |
+| Conexiuni (SCR-030) | mobile | same | Pending-invitations row stood bare, outside a card | Wrapped in a card. |
+| Conexiuni (SCR-030) | mobile | same | Drawn "Vezi tot ce partajezi" ghost link | Not added: the existing overview row (SCR-137, flag-gated) already opens it. |

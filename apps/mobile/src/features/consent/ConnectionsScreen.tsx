@@ -97,6 +97,7 @@ export function ConnectionsScreen() {
             onClick={() => router.push(`/sharing/${c.relationshipId}`)}
           />
         ))}
+        <IconListRow icon="plus" label={t('conn.haveCode')} onClick={() => router.push('/invitation-code')} />
       </Card>
       {FEATURE_F_021 && FEATURE_F_064 && trainers.length > 0 ? (
         <Card>
@@ -108,7 +109,6 @@ export function ConnectionsScreen() {
           <IconListRow icon="dumbbell" label={tS4('assigned.link')} onClick={() => router.push(ASSIGNED_HREF)} />
         </Card>
       ) : null}
-      <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>
           <Card>
@@ -141,13 +141,15 @@ export function ConnectionsScreen() {
         </>
       ) : null}
       {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}
-      <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
+      <Button label={t('conn.invite')} onPress={() => router.push('/invite')} />
       {pendingCount > 0 ? (
-        <IconListRow
-          icon="clock"
-          label={t('conn.pending', { n: String(pendingCount) })}
-          onClick={() => router.push('/pending')}
-        />
+        <Card>
+          <IconListRow
+            icon="clock"
+            label={t('conn.pending', { n: String(pendingCount) })}
+            onClick={() => router.push('/pending')}
+          />
+        </Card>
       ) : null}
     </Screen>
   );

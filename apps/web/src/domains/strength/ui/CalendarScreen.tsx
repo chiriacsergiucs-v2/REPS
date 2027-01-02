@@ -211,24 +211,26 @@ function MonthBody({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }):
             ) : null}
             {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
             {Array.isArray(sessions) ? (
-              <ul className="list">
-                {sessions.map((s) => (
-                  <li key={s.id}>
-                    <ListRow
-                      icon="dumbbell"
-                      to={nav.href(nav.session(s.id))}
-                      title={s.routineName ?? sessionExerciseNames(s.sets)}
-                      meta={[
-                        s.routineName ? sessionExerciseNames(s.sets) : null,
-                        exercisesText(s.sets),
-                        setsText(s.sets.length),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <div className="card">
+                <ul className="list">
+                  {sessions.map((s) => (
+                    <li key={s.id}>
+                      <ListRow
+                        icon="dumbbell"
+                        to={nav.href(nav.session(s.id))}
+                        title={s.routineName ?? sessionExerciseNames(s.sets)}
+                        meta={[
+                          s.routineName ? sessionExerciseNames(s.sets) : null,
+                          exercisesText(s.sets),
+                          setsText(s.sets.length),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </>
         ) : null}

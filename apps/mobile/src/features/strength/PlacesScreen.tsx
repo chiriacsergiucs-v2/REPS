@@ -197,37 +197,39 @@ export function PlacesScreen() {
         <AppText color="muted">{tPlaces('strength.location.empty')}</AppText>
       ) : null}
       {rows.length > 0 ? (
-        <List>
-          {rows.map((place) => {
-            const count = place.equipmentTags.length;
-            const on = place.id === chosen?.id;
-            const tags = pluralText(tPlaces('strength.location.tags', { n: String(count) }), count);
-            return (
-              <ListRow
-                key={place.id}
-                title={place.name}
-                subtitle={on ? `${tPlaces('strength.location.chosen')} · ${tags}` : tags}
-                onPress={() => choose(on ? null : place.id)}
-                trailing={
-                  <View style={{ flexDirection: 'row' }}>
-                    <IconButton
-                      icon="pencil"
-                      variant="plain"
-                      label={tPlaces('strength.location.renameNamed', { name: place.name })}
-                      onPress={() => setRenaming({ place, text: place.name })}
-                    />
-                    <IconButton
-                      icon="trash"
-                      variant="danger"
-                      label={tPlaces('strength.location.deleteNamed', { name: place.name })}
-                      onPress={() => setRemoving(place)}
-                    />
-                  </View>
-                }
-              />
-            );
-          })}
-        </List>
+        <Surface style={{ padding: theme.spacing.space4 }}>
+          <List>
+            {rows.map((place) => {
+              const count = place.equipmentTags.length;
+              const on = place.id === chosen?.id;
+              const tags = pluralText(tPlaces('strength.location.tags', { n: String(count) }), count);
+              return (
+                <ListRow
+                  key={place.id}
+                  title={place.name}
+                  subtitle={on ? `${tPlaces('strength.location.chosen')} · ${tags}` : tags}
+                  onPress={() => choose(on ? null : place.id)}
+                  trailing={
+                    <View style={{ flexDirection: 'row' }}>
+                      <IconButton
+                        icon="pencil"
+                        variant="plain"
+                        label={tPlaces('strength.location.renameNamed', { name: place.name })}
+                        onPress={() => setRenaming({ place, text: place.name })}
+                      />
+                      <IconButton
+                        icon="trash"
+                        variant="danger"
+                        label={tPlaces('strength.location.deleteNamed', { name: place.name })}
+                        onPress={() => setRemoving(place)}
+                      />
+                    </View>
+                  }
+                />
+              );
+            })}
+          </List>
+        </Surface>
       ) : null}
       {renaming ? (
         <Surface style={card}>

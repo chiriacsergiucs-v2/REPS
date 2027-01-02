@@ -105,3 +105,15 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Săptămâna (Watercolor) | Mobile | same | Drawing's painting beside title; app had a banner | Painting moved beside the title. "Salvează ca imagine" primary |
 | Istoric (Watercolor) | Web | Stitch `b37195b841c641febd86165d8d748b0b` | Drawing's banner, 7/30/90 chips, charts and tables already present | No change (already matches) |
 | Istoric (Watercolor) | Mobile | same | Same as web | No change (banner, range choice and series already present) |
+|---|---|---|---|---|
+| Ștergi intrarea (Watercolor) | web | Stitch "Ștergi intrarea (Watercolor)", project 9898912887621357857, screen 00347bdbee0b48ad944aac5f51b04d33 | Drawn confirm dialog (red "Șterge", outline "Anulează", subtitle "laurt natural · 186 kcal"). Code uses the shared `ConfirmDialog` in FoodDayScreen.tsx:477 and FoodEntryScreen.tsx:351; restyling it changes every confirm in the app. | Skipped. Needs owner decision on a shared dialog restyle. |
+| Ștergi intrarea (Watercolor) | mobile | same | Code uses native `Alert.alert` (apps/mobile/src/features/food/DayScreen.tsx:250, EntryDetailScreen.tsx:165). Native alert cannot take the drawn layout. | Skipped. |
+| Calendar (Watercolor) | web | Stitch "Calendar (Watercolor)", screen c596ca01184e4d5c8352f682edb76c8b | Drawn day dots in two colours (blue, green). No data field says what each colour means. | Skipped colour variant. One dot kept (`strength__dot`). |
+| Calendar (Watercolor) | web | same | Drawn day-list heading outside the card and the list inside it. | Done: list wrapped in `card` (apps/web/src/domains/strength/ui/CalendarScreen.tsx). |
+| Calendar (Watercolor) | mobile | same | Drawn two-colour day dots. No data field. | Skipped colour variant. One dot kept (DOT_MARK). |
+| Calendar (Watercolor) | mobile | same | Drawn calendar grid and day list each in a white card. Code had no card. | Done: grid and list wrapped in `Surface` with space4 padding (apps/mobile/src/features/strength/CalendarScreen.tsx). |
+| Calendar (Watercolor) | mobile | same | 44 px touch target of day cells: `MIN_TARGET` used, not measured on device. | Not measured here. |
+| Locuri de antrenament (Watercolor) | web | Stitch "Locuri de antrenament (Watercolor)", screen 7242caf54c4043c887291d5a9b6c1485 | Drawn places list in a card. Code had a bare list. | Done: list wrapped in `card` (apps/web/src/domains/strength/ui/PlacesScreen.tsx). |
+| Locuri de antrenament (Watercolor) | web | same | Icon buttons (pencil, trash) at 44 px: `btn--icon` size not checked in a browser. | Not measured here. |
+| Locuri de antrenament (Watercolor) | mobile | same | Drawn places list in a card. Code had a bare `List`. | Done: list wrapped in `Surface` with space4 padding (apps/mobile/src/features/strength/PlacesScreen.tsx). |
+| Locuri de antrenament (Watercolor) | mobile | same | Drawn banner painting: code uses `locuri-de-antrenament` art, banner variant. Matches. | None. |

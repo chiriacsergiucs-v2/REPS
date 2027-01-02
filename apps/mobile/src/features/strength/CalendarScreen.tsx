@@ -14,6 +14,7 @@ import {
   List,
   ListRow,
   MIN_TARGET,
+  Surface,
   Screen,
   StatusBanner,
   Stepper,
@@ -135,61 +136,65 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (
-        <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
-          <View style={{ flexDirection: 'row' }}>
-            {WEEKDAYS.map((w) => (
-              <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
-                <AppText variant="caption" color="muted">
-                  {w.short}
-                </AppText>
+        <Surface style={{ padding: theme.spacing.space4 }}>
+          <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
+            <View style={{ flexDirection: 'row' }}>
+              {WEEKDAYS.map((w) => (
+                <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
+                  <AppText variant="caption" color="muted">
+                    {w.short}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+            {monthGrid(month).map((week, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
+                {week.map((date, j) => {
+                  if (!date) return <View key={j} style={{ flex: 1 }} />;
+                  const n = counts.get(date) ?? 0;
+                  const day =
+                    n > 0
+                      ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
+                      : dayName(date);
+                  const label = date === today ? [day, t('date.today')].join(', ') : day;
+                  return (
+                    <Pressable
+                      key={j}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      accessibilityState={{ selected: chosen === date }}
+                      onPress={() => void open(date, n)}
+                      style={({ pressed }) => ({
+                        flex: 1,
+                        minHeight: MIN_TARGET,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: theme.radius.md,
+                        borderWidth: date === today || chosen === date ? 2 : 0,
+                        borderColor: theme.colors.focus,
+                        backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
+                        opacity: pressed ? 0.8 : 1,
+                      })}
+                    >
+                      <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                      {/* The dot marks a day with a workout without colour; the count is in the name. */}
+                      {n > 0 ? (
+                        <AppText variant="caption" color="focus">
+                          {DOT_MARK}
+                        </AppText>
+                      ) : null}
+                      {chosen === date ? (
+                        <AppText variant="caption" color="focus">
+                          {CHECK_MARK}
+                        </AppText>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
               </View>
             ))}
           </View>
-          {monthGrid(month).map((week, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
-              {week.map((date, j) => {
-                if (!date) return <View key={j} style={{ flex: 1 }} />;
-                const n = counts.get(date) ?? 0;
-                const day =
-                  n > 0 ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n) : dayName(date);
-                const label = date === today ? [day, t('date.today')].join(', ') : day;
-                return (
-                  <Pressable
-                    key={j}
-                    accessibilityRole="button"
-                    accessibilityLabel={label}
-                    accessibilityState={{ selected: chosen === date }}
-                    onPress={() => void open(date, n)}
-                    style={({ pressed }) => ({
-                      flex: 1,
-                      minHeight: MIN_TARGET,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: theme.radius.md,
-                      borderWidth: date === today || chosen === date ? 2 : 0,
-                      borderColor: theme.colors.focus,
-                      backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
-                      opacity: pressed ? 0.8 : 1,
-                    })}
-                  >
-                    <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
-                    {/* The dot marks a day with a workout without colour; the count is in the name. */}
-                    {n > 0 ? (
-                      <AppText variant="caption" color="focus">
-                        {DOT_MARK}
-                      </AppText>
-                    ) : null}
-                    {chosen === date ? (
-                      <AppText variant="caption" color="focus">
-                        {CHECK_MARK}
-                      </AppText>
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
+        </Surface>
       ) : null}
       {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
       {chosen ? (
@@ -207,25 +212,27 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           {sessions.status === 'ready' && sessions.value.length === 0 ? (
             <AppText>{t('calendar.noLogged')}</AppText>
           ) : null}
-          <List>
-            {sessions.status === 'ready'
-              ? sessions.value.map((s) => (
-                  <ListRow
-                    icon="dumbbell"
-                    key={s.id}
-                    title={s.routineName ?? sessionExerciseNames(s.sets)}
-                    subtitle={[
-                      s.routineName ? sessionExerciseNames(s.sets) : null,
-                      exercisesText(s.sets),
-                      setsText(s.sets.length),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    onPress={() => strengthRoutes.session(s.id)}
-                  />
-                ))
-              : null}
-          </List>
+          <Surface style={{ padding: theme.spacing.space4 }}>
+            <List>
+              {sessions.status === 'ready'
+                ? sessions.value.map((s) => (
+                    <ListRow
+                      icon="dumbbell"
+                      key={s.id}
+                      title={s.routineName ?? sessionExerciseNames(s.sets)}
+                      subtitle={[
+                        s.routineName ? sessionExerciseNames(s.sets) : null,
+                        exercisesText(s.sets),
+                        setsText(s.sets.length),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      onPress={() => strengthRoutes.session(s.id)}
+                    />
+                  ))
+                : null}
+            </List>
+          </Surface>
         </View>
       ) : null}
     </Screen>

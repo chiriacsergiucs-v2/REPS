@@ -306,43 +306,45 @@ export function PlacesScreen({ ctx, server }: { ctx: StrengthContext; server: Pl
       ) : null}
       {Array.isArray(places) && places.length === 0 ? <EmptyState text={tPlaces('strength.location.empty')} /> : null}
       {Array.isArray(places) && places.length > 0 ? (
-        <ul className="list">
-          {places.map((place) => {
-            const count = place.equipmentTags.length;
-            const on = place.id === chosen?.id;
-            return (
-              <li key={place.id}>
-                <ListRow
-                  title={place.name}
-                  meta={pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
-                  pressed={on}
-                  onPress={() => choose(on ? null : place.id)}
-                  trailing={
-                    <>
-                      {on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : null}
-                      <button
-                        type="button"
-                        className="btn btn--text btn--icon"
-                        aria-label={tPlaces('strength.location.renameNamed', { name: place.name })}
-                        onClick={() => setRenaming(place)}
-                      >
-                        <Icon name="pencil" />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn--danger btn--icon"
-                        aria-label={tPlaces('strength.location.deleteNamed', { name: place.name })}
-                        onClick={() => setRemoving(place)}
-                      >
-                        <Icon name="trash" />
-                      </button>
-                    </>
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <div className="card">
+          <ul className="list">
+            {places.map((place) => {
+              const count = place.equipmentTags.length;
+              const on = place.id === chosen?.id;
+              return (
+                <li key={place.id}>
+                  <ListRow
+                    title={place.name}
+                    meta={pluralText(tPlaces('strength.location.tags', { n: String(count) }), count)}
+                    pressed={on}
+                    onPress={() => choose(on ? null : place.id)}
+                    trailing={
+                      <>
+                        {on ? <StatusTag tone="ok" text={tPlaces('strength.location.chosen')} /> : null}
+                        <button
+                          type="button"
+                          className="btn btn--text btn--icon"
+                          aria-label={tPlaces('strength.location.renameNamed', { name: place.name })}
+                          onClick={() => setRenaming(place)}
+                        >
+                          <Icon name="pencil" />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--danger btn--icon"
+                          aria-label={tPlaces('strength.location.deleteNamed', { name: place.name })}
+                          onClick={() => setRemoving(place)}
+                        >
+                          <Icon name="trash" />
+                        </button>
+                      </>
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ) : null}
       {chosen ? (
         <section className="strength__card" aria-labelledby="place-equipment">

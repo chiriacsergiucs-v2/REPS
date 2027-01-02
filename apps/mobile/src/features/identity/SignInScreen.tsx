@@ -9,6 +9,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   OfflineBanner,
   Screen,
   StatusBanner,
@@ -121,19 +122,25 @@ export function SignInScreen() {
         </>
       ) : (
         <>
-          <TextField
-            ref={fieldRef('code')}
-            label={t('auth.code.label')}
-            value={code}
-            onChangeText={setCode}
-            returnKeyType="go"
-            onSubmitEditing={() => void verify()}
-            keyboardType="number-pad"
-            autoCapitalize="none"
-            autoComplete="one-time-code"
-            {...(fieldError ? { errorText: fieldError } : {})}
-          />
-          <Button label={busy ? t('state.loading') : t('auth.verify')} disabled={busy} onPress={() => void verify()} />
+          <Card>
+            <TextField
+              ref={fieldRef('code')}
+              label={t('auth.code.label')}
+              value={code}
+              onChangeText={setCode}
+              returnKeyType="go"
+              onSubmitEditing={() => void verify()}
+              keyboardType="number-pad"
+              autoCapitalize="none"
+              autoComplete="one-time-code"
+              {...(fieldError ? { errorText: fieldError } : {})}
+            />
+            <Button
+              label={busy ? t('state.loading') : t('auth.verify')}
+              disabled={busy}
+              onPress={() => void verify()}
+            />
+          </Card>
           <Button
             label={t('auth.resend')}
             variant="secondary"

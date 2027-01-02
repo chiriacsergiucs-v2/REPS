@@ -14,11 +14,19 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 | Cod de invitație | Mobile | Cod de invitație (Watercolor) | Painting and title were not centred | Painting and title centred (`apps/mobile/src/features/consent/InvitationCodeScreen.tsx`). |
 | Cod de invitație | Mobile | Cod de invitație (Watercolor) | Drawing placeholder "Ex: REPS-2025" (sample code, no data source) | Skipped: invented sample. |
 | Cod de invitație | Mobile | Cod de invitație (Watercolor) | Drawing bottom nav bar and top brand bar | Skipped: app shell, not this screen. |
-
 | Invitație (Acceptă invitația) | Web | Acceptă invitația (Watercolor), Stitch 9898912887621357857 | Drawing shows an envelope painting above the title; none in `packages/tokens/art/` for this view. | Reused `cod-de-invitatie.jpg` (same envelope painting). No new painting generated. |
 | Invitație (Acceptă invitația) | Web | Acceptă invitația (Watercolor) | Drawing shows Accept and Refuz as full-width stacked pills. | Added `consent__actions--stacked` (`apps/web/src/domains/consent/ui/consent.css`); Accept primary, Refuz secondary unchanged. |
 | Invitație (Acceptă invitația) | Mobile | Acceptă invitația (Watercolor) | Mobile used switch toggles; drawing and web use checkboxes. | Replaced `ToggleRow` with `Checkbox` in a `Card` titled "Nimic nu se partajează dacă nu bifezi."; still unticked by default, same handlers and `locked` state. |
 | Invitație (Acceptă invitația) | Mobile | Acceptă invitația (Watercolor) | Drawing has no back control; mobile screen has one (`BackControl`). | Kept the existing back control; not removed (restyling removes nothing). |
 | Invitație de la … | Web, Mobile | Stitch list: no separate "Invitație de la …" drawing; its title and sample name match the view above. | Drawn sample name "Andrei Pop" and email "andrei@exemplu.ro" are mock content. | Not shipped; the app shows the stored trainer name and email via `inv.title` / `inv.identity`. |
+| SCR-001 Intră în cont, code step | Web | Intră în cont — Cod e-mail (Watercolor), project 9898912887621357857 | Thumb painting above the title not drawn: the drawn envelope carries baked-in text ("Intră în cont", "Cod e-mail") and is too small to crop clean | Code step fields in one white card (`card signin__card`), code centred with letter spacing. Painting to be regenerated via Stitch (watercolor-screen steps 2–5) |
+| SCR-001 Intră în cont, code step | Mobile | same | Same painting gap | Code step fields in one `Card`. Painting to be regenerated (same as web) |
+| SCR-001 Intră în cont, code step | Web | same | Drawing title "Intră în cont"; app key `auth.title` is "Intră în cont sau creează unul" | Kept `auth.title`. No copy change, no new key |
+| SCR-001 Intră în cont, code step | Mobile | same | Same title difference | Kept `auth.title` |
+| SCR-001 Intră în cont, code step | Web | same | Drawing has no privacy link, invitation context line, "Am un cod de invitație" link, error or alert areas | Kept all. Not drawn, nothing removed |
+| SCR-001 Intră în cont, code step | Mobile | same | Drawing has no privacy link, invitation context, or error areas | Kept all. Not drawn, nothing removed |
+| SCR-001 Intră în cont, code step | Web | same | Drawing placeholder "000000" and `maxlength` 6 have no i18n key | Not added. Needs key `auth.code.placeholder` in `packages/i18n/src/ro.ts` |
+| SCR-001 Intră în cont, code step | Mobile | same | Code field centring and letter spacing not verified on the native `TextField` | Not applied. Needs a check of `TextField` props in `@reps/ui-native` |
+| SCR-001 Intră în cont, code step | Web | same | Drawing stacks "Trimite alt cod" and "Schimbă adresa" in a column; app keeps the existing centred wrap | Kept existing `signin__secondary` layout |
 
 Cod de invitație: open 1, skipped 4, fixed 1.

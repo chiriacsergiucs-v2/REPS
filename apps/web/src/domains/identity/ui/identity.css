@@ -37,6 +37,16 @@
 .signin__error {
   color: var(--error);
 }
+/* Code step (Stitch "Intră în cont — Cod e-mail"): one white card, the code centred and spaced. */
+.signin__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.signin__code input {
+  text-align: center;
+  letter-spacing: 0.2em;
+}
 .signin__secondary {
   display: flex;
   flex-wrap: wrap;

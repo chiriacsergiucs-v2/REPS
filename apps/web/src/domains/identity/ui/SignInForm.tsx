@@ -70,20 +70,24 @@ export function SignInForm(props: SignInFormProps): ReactElement {
         </>
       ) : (
         <>
-          <TextField
-            key="code"
-            id={CODE_ID}
-            label={t('auth.code.label')}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            value={props.code}
-            onChange={props.onCodeChange}
-            {...(fieldError ? { error: fieldError } : {})}
-          />
-          <Button variant="primary" type="submit" busy={busy}>
-            {busy ? t('state.loading') : t('auth.verify')}
-          </Button>
+          <section className="card signin__card">
+            <div className="signin__code">
+              <TextField
+                key="code"
+                id={CODE_ID}
+                label={t('auth.code.label')}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                value={props.code}
+                onChange={props.onCodeChange}
+                {...(fieldError ? { error: fieldError } : {})}
+              />
+            </div>
+            <Button variant="primary" type="submit" busy={busy}>
+              {busy ? t('state.loading') : t('auth.verify')}
+            </Button>
+          </section>
           <div className="signin__secondary">
             <Button variant="text" onPress={props.onResend}>
               {t('auth.resend')}

@@ -24,7 +24,7 @@ import {
   useAnnounce,
   useTheme,
 } from '@reps/ui-native';
-import { useNavigation, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { confirmDiscard } from '../confirm-discard.ts';
@@ -71,7 +71,6 @@ function Editor(props: EditorProps) {
 function StepsForm(props: EditorProps & { stored: PrepStep[] }) {
   const { accountId, recipeId, online, stored } = props;
   const theme = useTheme();
-  const navigation = useNavigation();
   const [rows, setRows] = useState<StepRow[]>(() =>
     stored.map((step, index) => ({
       id: index,
@@ -87,9 +86,7 @@ function StepsForm(props: EditorProps & { stored: PrepStep[] }) {
   const [moved, setMoved] = useState<string | null>(null);
   const moves = useRef(0);
   const inFlight = useRef(false);
-  usePreventRemove(JSON.stringify(stepsInput(rows)) !== saved.steps, ({ data }) =>
-    confirmDiscard(() => navigation.dispatch(data.action)),
-  );
+  usePreventRemove(JSON.stringify(stepsInput(rows)) !== saved.steps, ({ repeat }) => confirmDiscard(repeat));
   useAnnounce(moved, { everywhere: true });
   const fail = (text: string) => setMessage({ tone: 'error', text });
 

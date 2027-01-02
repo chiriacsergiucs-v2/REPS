@@ -51,7 +51,7 @@ import {
   useSubmitErrors,
   type SubmitAttempt,
 } from '@reps/ui-native';
-import { useNavigation, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -132,7 +132,6 @@ function Builder(props: Props & { onDrop: () => void }) {
 
 function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
   const { accountId, zone, online, loaded } = props;
-  const navigation = useNavigation();
   // Read once: a focus refetch never overwrites what is being typed.
   const [start] = useState(() => ({
     draft: recipeDraftOf(loaded.recipe, loaded.portions),
@@ -157,7 +156,7 @@ function Form(props: Props & { loaded: Loaded; onDrop: () => void }) {
   const perPortion = recipePortionEnergy(draft, foods);
 
   const dirty = !saved && JSON.stringify(draft) !== JSON.stringify(start.draft);
-  usePreventRemove(dirty, ({ data }) => confirmDiscard(() => navigation.dispatch(data.action)));
+  usePreventRemove(dirty, ({ repeat }) => confirmDiscard(repeat));
   // Left after the render that clears the guard above.
   useEffect(() => {
     if (saved) foodRoutes.back();

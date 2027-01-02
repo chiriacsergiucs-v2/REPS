@@ -55,7 +55,7 @@ import {
   useSubmitErrors,
   useTheme,
 } from '@reps/ui-native';
-import { useNavigation, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
@@ -148,7 +148,6 @@ export function FoodEntryScreen({
   const { accountId, online, today, zone } = useJournalContext();
   const theme = useTheme();
   const journalDate = date ?? today;
-  const navigation = useNavigation();
   const [openedAt] = useState(() => Date.now());
   // The catalog product the form is filled from: given by the search screen, or picked in the search tab (Task 263).
   const [product, setProduct] = useState(given);
@@ -224,7 +223,7 @@ export function FoodEntryScreen({
       { text: t('food.form.discard'), style: 'destructive', onPress: () => setLeave(() => proceed) },
     ]);
   };
-  usePreventRemove(guarded, ({ data }) => askToLeave(() => navigation.dispatch(data.action)));
+  usePreventRemove(guarded, ({ repeat }) => askToLeave(repeat));
   // Declared after the guard, so the guard is already off when this navigates.
   useEffect(() => leave?.(), [leave]);
 

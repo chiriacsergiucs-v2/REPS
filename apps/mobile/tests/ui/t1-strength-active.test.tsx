@@ -8,7 +8,7 @@ import { Alert, TextInput } from 'react-native';
 import { EX, EX2, deferred, draft, draftSet, router, strength } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
-const mockGuard: { dirty: boolean; leave: (event: { data: { action: unknown } }) => void } = {
+const mockGuard: { dirty: boolean; leave: (event: { repeat: () => void }) => void } = {
   dirty: false,
   leave: () => undefined,
 };
@@ -167,7 +167,7 @@ describe('UI audit B6: leave guard of the active workout', () => {
       await view();
       await press(addSet());
       await fireEvent.changeText(field('set.load'), '80');
-      await act(async () => mockGuard.leave({ data: { action: 'back' } }));
+      await act(async () => mockGuard.leave({ repeat: () => mockDispatch('back') }));
       expect(alert).toHaveBeenCalledTimes(1);
       expect(mockDispatch).toHaveBeenCalledTimes(moved);
     },
@@ -181,7 +181,7 @@ describe('UI audit B6: leave guard of the active workout', () => {
     await fireEvent.changeText(field('set.load'), '80');
     await press(t('active.finish'));
     await waitFor(() => expect(router.replace).toHaveBeenCalledTimes(1));
-    await act(async () => mockGuard.leave({ data: { action: 'replace' } }));
+    await act(async () => mockGuard.leave({ repeat: () => mockDispatch('replace') }));
     expect(alert).not.toHaveBeenCalled();
     expect(mockDispatch).toHaveBeenCalledWith('replace');
   });

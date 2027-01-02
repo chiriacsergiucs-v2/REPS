@@ -3,7 +3,7 @@
 import { t } from '@reps/i18n';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-const mockGuard: { on: boolean; leave: (event: { data: { action: unknown } }) => void } = {
+const mockGuard: { on: boolean; leave: (event: { repeat: () => void }) => void } = {
   on: false,
   leave: () => undefined,
 };
@@ -43,6 +43,6 @@ it('holds Android back and the swipe while the import is sending', async () => {
   mockPhase = 'sending';
   await view.rerender(<Step phase="sending" />);
   expect(mockGuard.on).toBe(true);
-  mockGuard.leave({ data: { action: { type: 'GO_BACK' } } });
+  mockGuard.leave({ repeat: () => mockDispatch({ type: 'GO_BACK' }) });
   expect(mockDispatch).not.toHaveBeenCalled();
 });

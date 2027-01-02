@@ -2,7 +2,7 @@
 // screen: a second dirty guard on the same route would ask twice, so a screen with several forms passes their union. A
 // screen that mounts parts with their own `useConfirmLeave` (a slot, a widget) wraps them in a `LeaveScope`: they then
 // report to the screen's one guard instead of making their own.
-import { useNavigation, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { confirmDiscard } from './confirm-discard.ts';
 import { clearLeavingForSignIn, isLeavingForSignIn } from './routes.ts';
@@ -25,13 +25,12 @@ export function useLeaveScope(): { dirty: boolean; hold: Hold } {
 
 /** `left` is set by the screen itself before it leaves on its own (a finished or discarded workout). */
 export function useConfirmLeave(dirty: boolean, left?: { readonly current: boolean }): void {
-  const navigation = useNavigation();
   const hold = useContext(LeaveScopeContext);
   useEffect(clearLeavingForSignIn, []);
   useEffect(() => (hold && dirty ? hold() : undefined), [hold, dirty]);
-  usePreventRemove(dirty && hold === null, ({ data }) => {
-    const go = () => navigation.dispatch(data.action);
-    if (left?.current || isLeavingForSignIn()) go();
-    else confirmDiscard(go);
+  // `repeat` lifts the guard and sends the blocked action again; sending the action alone is blocked once more.
+  usePreventRemove(dirty && hold === null, ({ repeat }) => {
+    if (left?.current || isLeavingForSignIn()) repeat();
+    else confirmDiscard(repeat);
   });
 }

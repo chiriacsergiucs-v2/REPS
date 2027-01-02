@@ -9,7 +9,7 @@ import { Alert } from 'react-native';
 import { ACCOUNT_ID, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 const mockDispatch = jest.fn();
-const mockGuard: { on: boolean; leave: (event: { data: { action: unknown } }) => void } = {
+const mockGuard: { on: boolean; leave: (event: { repeat: () => void }) => void } = {
   on: false,
   leave: () => undefined,
 };
@@ -128,7 +128,7 @@ it.each([
   await fireEvent.changeText(field, '12');
   expect(mockGuard.on).toBe(true);
   const action = { type: 'GO_BACK' };
-  await act(async () => mockGuard.leave({ data: { action } }));
+  await act(async () => mockGuard.leave({ repeat: () => mockDispatch(action) }));
   expect(alert).toHaveBeenCalledTimes(1);
   expect(mockDispatch).not.toHaveBeenCalled();
   const buttons = alert.mock.calls[0]?.[2] as { style: string; onPress?: () => void }[];

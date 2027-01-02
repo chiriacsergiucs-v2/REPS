@@ -9,7 +9,7 @@ import { Alert } from 'react-native';
 import { EX, EX2, deferred, strength, workout } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
-const mockGuard: { active: boolean; leave: (event: { data: { action: unknown } }) => void } = {
+const mockGuard: { active: boolean; leave: (event: { repeat: () => void }) => void } = {
   active: false,
   leave: () => undefined,
 };
@@ -52,7 +52,7 @@ const answer = (which: string) =>
   jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
     buttons?.find((b) => b.text === which)?.onPress?.();
   });
-const back = () => act(async () => mockGuard.leave({ data: { action: 'back' } }));
+const back = () => act(async () => mockGuard.leave({ repeat: () => undefined }));
 
 beforeEach(() => {
   jest.clearAllMocks();

@@ -102,7 +102,7 @@ const answer = (style: 'destructive' | 'cancel') =>
   act(async () => (alert.mock.lastCall?.[2] as AlertButton[]).find((b) => b.style === style)?.onPress?.());
 /** The latest Android back / iOS swipe guard the screen registered. */
 const guard = () => (usePreventRemove as jest.Mock).mock.lastCall as [boolean, (e: unknown) => void];
-const back = () => act(async () => guard()[1]({ data: { action: 'back' } }));
+const back = () => act(async () => guard()[1]({ repeat: () => undefined }));
 const port = (name: string, value: unknown) => {
   mockPorts[name] = jest.fn(async () => ok(value));
 };

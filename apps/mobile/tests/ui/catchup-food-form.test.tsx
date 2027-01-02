@@ -39,7 +39,7 @@ const food = ports.foodData;
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 const action = { type: 'GO_BACK' };
 /** What Android back or the iOS swipe does: the navigator asks the guard. */
-const hardwareBack = () => act(async () => state.guard?.callback({ data: { action } }));
+const hardwareBack = () => act(async () => state.guard?.callback({ repeat: () => navigation.dispatch(action) }));
 const buttons = (alert: jest.SpyInstance) =>
   (alert.mock.calls.at(-1)?.[2] ?? []) as Array<{ text?: string; onPress?: () => void }>;
 const press = (alert: jest.SpyInstance, text: string) =>

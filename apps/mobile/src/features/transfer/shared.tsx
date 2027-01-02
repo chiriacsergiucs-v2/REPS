@@ -20,7 +20,7 @@ import {
   useTheme,
   type IconName,
 } from '@reps/ui-native';
-import { useFocusEffect, useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, usePreventRemove, useRouter, type Href } from 'expo-router';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import { Alert, FlatList, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
@@ -173,9 +173,8 @@ export function WizardPage<T>({
  * "Înapoi" (RV3-006). The live store is read: the step leaves for the result in the same tick the phase ends.
  */
 export function useHoldWhileSending(phase: WizardState['phase']): void {
-  const navigation = useNavigation();
-  usePreventRemove(phase !== 'editing', ({ data }) => {
-    if (wizardState().phase === 'editing') navigation.dispatch(data.action);
+  usePreventRemove(phase !== 'editing', ({ repeat }) => {
+    if (wizardState().phase === 'editing') repeat();
   });
 }
 

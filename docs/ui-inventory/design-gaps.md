@@ -77,7 +77,9 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Mâncare | web | same | Date row in a card. DateStepper is shared ui-kit. | Wrapped in .food__stepper (food.css, scoped to .food--day). ui-kit untouched. |
 | Mâncare | web | same | Meal icon buttons (search, barcode, plus) at least 44 px; macros stacked; add button full width. | Done in food.css under .food--day. |
 | Mâncare | mobile | same | Day totals and goal block in one card. | Done: Card from @reps/ui-native in apps/mobile/src/features/food/DayScreen.tsx. |
-
+| Cronometru de pauză (SCR-026 and rest countdown) | web | Stitch "Cronometru de pauză (Watercolor)", project 9898912887621357857, screen f7fe047aa9424ebfbf4c50dd82914a91 | Drawing's small "Pauză" label above the time. Code shows one line "Pauză {time}" (timer.running). | Open. Not changed: needs a separate label element in RestTimerCountdown. |
+| Cronometru de pauză (SCR-026 and rest countdown) | mobile | same | Same label gap: one line "Pauză {time}". | Open. Not changed. |
+| Cronometru de pauză (SCR-026 and rest countdown), Memento personal (SCR-027) | web | same, and Stitch "Memento personal (Watercolor)", screen ba6d2ab0a026448ab26e912832f7a04e | Dimmed workout screen behind the sheet (drawing background). | Skipped: app dialog has its own backdrop; the workout behind is another screen. |
 
 ## Batch restyle
 

@@ -218,7 +218,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                 meals.map((m) => itemName(data, { recipeId: m.recipeId ?? null, foodId: m.foodId ?? null })),
               );
               return (
-                <li key={weekday}>
+                <li key={weekday} className="card food__plan-day-card">
                   <span className="food__plan-day">
                     {[day, formatCivilDate(addDays(weekStart, weekday - 1), 'dayMonth')].join(', ')}
                   </span>

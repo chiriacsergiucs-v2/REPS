@@ -117,3 +117,21 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Locuri de antrenament (Watercolor) | web | same | Icon buttons (pencil, trash) at 44 px: `btn--icon` size not checked in a browser. | Not measured here. |
 | Locuri de antrenament (Watercolor) | mobile | same | Drawn places list in a card. Code had a bare `List`. | Done: list wrapped in `Surface` with space4 padding (apps/mobile/src/features/strength/PlacesScreen.tsx). |
 | Locuri de antrenament (Watercolor) | mobile | same | Drawn banner painting: code uses `locuri-de-antrenament` art, banner variant. Matches. | None. |
+| Tendințe (SCR-098) | Web | Tendințe (Watercolor), Stitch 9898912887621357857 | Drawn range chips "30 de zile / 90 de zile / 12 luni": app offers 7, 30, 90 and one year ("12 luni" wording from the drawing not used). | Not changed. Chip set and labels kept as the app defines them. |
+| Tendințe (SCR-098) | Web | same | Drawn flame and target icons on the chart cards: no icon in `packages/tokens/src/icons.ts`, no data source for a chart icon. | Skipped. |
+| Tendințe (SCR-098) | Web | same | Drawn "Vezi valorile ca tabel" as a ghost link; app uses a `details` summary. | Not changed. Already a blue text control; no behaviour change. |
+| Tendințe (SCR-098) | Web | same | Drawn "Zile înregistrate" card, sparkline with moving average, "Media mobilă" row: already in the app. | No change needed. |
+| Tendințe (SCR-098) | Mobile | same | Drawn icons (flame, target) and chart legend: same as web. | Skipped. |
+| Tendințe (SCR-098) | Mobile | same | Drawn "Vezi valorile ca tabel" and cards: app already uses `Card`, `TextButton` and `StatTile`. | No change needed. |
+| Plan săptămânal (SCR-082) | Web | Plan săptămânal (Watercolor), variant ba21…, 804×4756 (most complete of two) | Drawn thumb painting of a planner book with baked-in text "PLAN SĂPTĂMÂNAL"; no painting in `packages/tokens/art/` for the meal plan. | Skipped. Painting to be regenerated via Stitch (watercolor-screen steps 2–5); no crop shipped because the text is baked in. |
+| Plan săptămânal (SCR-082) | Web | same | Drawn "Ciornă" tag inside the header card; app shows a `StatusTag` under the title. | Not moved. Tag kept where it is. |
+| Plan săptămânal (SCR-082) | Web | same | Drawn two buttons in one row ("Revizuiește planul", "Salvează planul") and "Activează planul" as full-width primary. App makes Save primary and Activate secondary. | Not changed: which action is primary is a behaviour-facing choice; owner to decide. |
+| Plan săptămânal (SCR-082) | Web | same | Drawn day blocks each as one card. | Each day row is now `card food__plan-day-card`; 24px card padding and 24px gap between days (`apps/web/src/domains/food/ui/food.css`). |
+| Plan săptămânal (SCR-082) | Mobile | same | Drawn day blocks as cards. App day blocks were `Section` (no surface). | Day blocks now `SectionCard` (`apps/mobile/src/features/food/PlanScreen.tsx`). Add-meal form unchanged. |
+| Plan săptămânal (SCR-082) | Mobile | same | Drawn thumb painting: same gap as web. | Skipped. |
+| Plan săptămânal (SCR-082) | Both | same | Drawn add form as inline fields; app uses a dialog (web) or inline form (mobile). | Not changed. Kit dialog kept (web); no flow change. |
+| Alimente proprii (SCR-072) | Web | Alimente proprii (Watercolor), variant 0a57…, 800×2630 | Drawn "Alimente de la antrenor" link at the bottom: not checked against the web tabs in this batch. | Not changed. |
+| Alimente proprii (SCR-072) | Web | same | Drawn painting "Alimente proprii" thumb with baked-in caption text. | Existing `alimente-proprii.jpg` already used; no new art shipped. |
+| Alimente proprii (SCR-072) | Web | same | Drawn "Arată mai multe" full-width secondary and "Alimente de la antrenor" link. | Kept the app's existing "show more" control. |
+| Alimente proprii (SCR-072) | Mobile | same | Drawn thumb painting: already rendered with `alimente-proprii` art. | No change needed. |
+| Alimente proprii (SCR-072) | Mobile | same | Drawn number and unit segmented controls for "Cantitate de referință" and "Unitate": app uses ChoiceGroup. | No change needed. |

@@ -69,7 +69,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
-import { LoadingLine, Section } from '../ui.tsx';
+import { LoadingLine, Section, SectionCard } from '../ui.tsx';
 import { useConfirmLeave } from '../use-confirm-leave.ts';
 import { FoodPicker } from './FoodPicker.tsx';
 import { MEASURE_KEY, WEEKDAY_KEY } from './shared.ts';
@@ -235,7 +235,7 @@ export function PlanScreen() {
             // The same meal twice in a day gets an ordinal, so no two row menus share a name.
             const mealNames = uniqueNames(meals.map(nameOf));
             return (
-              <Section key={weekday} title={day}>
+              <SectionCard key={weekday} title={day}>
                 {meals.length === 0 ? <AppText color="muted">{tPlan('food.plan.dayEmpty')}</AppText> : null}
                 {meals.map((item, index) => {
                   const named = `${mealNames[index] ?? nameOf(item)}, ${day}`;
@@ -256,7 +256,7 @@ export function PlanScreen() {
                     />
                   );
                 })}
-              </Section>
+              </SectionCard>
             );
           })}
           {error ? <StatusBanner tone="error" message={t(error)} /> : null}

@@ -211,7 +211,7 @@ export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: 
       {schedule === 'loading' ? <LoadingState rows={3} /> : null}
       {schedule === 'failed' ? <ReadError text={t('schedule.loadFailed')} onRetry={() => void load()} /> : null}
       {view ? (
-        <ul className="list">
+        <ul className="list strength__days">
           {view.map((entry) => (
             <li key={entry.date} data-daytype={entry.day?.dayType ?? 'unset'}>
               <ListRow

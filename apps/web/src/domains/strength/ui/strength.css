@@ -552,6 +552,26 @@ section.strength__superset {
   font-weight: 700;
   white-space: nowrap;
 }
+/* Program de antrenament: one card per day (watercolor-rules, Surfaces), not rows in one list. */
+.strength .strength__days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.strength li[data-daytype] {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  box-shadow: var(--card-shadow);
+}
+.strength li[data-daytype] > .row {
+  border-top: 0;
+}
 /* Program de antrenament: the day's type as a badge with a dot, always in words. */
 .strength li[data-daytype] .row__meta {
   align-self: flex-start;

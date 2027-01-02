@@ -77,3 +77,21 @@ Cod de invitație: open 1, skipped 4, fixed 1.
 | Mâncare | web | same | Date row in a card. DateStepper is shared ui-kit. | Wrapped in .food__stepper (food.css, scoped to .food--day). ui-kit untouched. |
 | Mâncare | web | same | Meal icon buttons (search, barcode, plus) at least 44 px; macros stacked; add button full width. | Done in food.css under .food--day. |
 | Mâncare | mobile | same | Day totals and goal block in one card. | Done: Card from @reps/ui-native in apps/mobile/src/features/food/DayScreen.tsx. |
+
+## Batch restyle
+
+| Screen | Platform | Drawing | Gap | What was done |
+| --- | --- | --- | --- | --- |
+| Program de antrenament | Web | Program de antrenament (Watercolor), project 9898912887621357857, two variants (screens 2afbe80db18a4e3b8b0ffa0749ac1713 and d99b6b6270e240398297f52777322e73); variant 2afbe… used, not compared with d99b… | Drawing shows one card per day; app showed all days as rows in one card. | One card per day: `strength__days` and `li[data-daytype]` styles in `apps/web/src/domains/strength/ui/strength.css`; `ScheduleScreen.tsx` list gets `strength__days`. Logic unchanged. |
+| Program de antrenament | Web | same | Drawing week pill with chevrons and bottom sheet preview card. App uses `DateStepper` and a bottom sheet. | Skipped: component change, not a restyle of this screen. Open. |
+| Program de antrenament | Web | same | Drawn week range "12 – 18 ianuarie" and day dates. | Not changed: app computes dates from `formatCivilDate`. |
+| Program de antrenament | Web | same | Drawn top brand bar, profile button, bottom nav bar. | Skipped: app shell. |
+| Program de antrenament | Mobile | same | Drawing per-day cards with type badge and "Schimbă" button; app already has a `Surface` per day with badge and change control. | Already matches. No change. |
+| Activitate | Web | Activitate (Watercolor) | Drawing puts the runner painting in a 96px card with the title. App shows the painting as a thumb beside the title. | Not changed in this batch. Open. |
+| Activitate | Web | same | Drawn sample entries "Alergare · 30 min · 5.000 m" and "Ritm constant în parc". | Skipped: sample content, no data source. |
+| Activitate | Web | same | Drawn date stepper "Miercuri, 14 Mai". | Not changed: app uses its own date control. |
+| Activitate | Mobile | same | Not compared in this batch. | Not verified. Open. |
+| Import CSV | Web | Import CSV (Watercolor) | Drawn "Importuri anterioare" card with "Desfă importul" button. No past-import list on the file step. | Skipped: no data source on this screen. Open. |
+| Import CSV | Web | same | Drawn note "Confirmă fiecare alegere separat." and "Continuă" pill. | Not verified against `FileScreen.tsx`. Open. |
+| Import CSV | Web | same | Hero painting, file picker, three choice groups, header checkbox, preview table. | Already present (`FileScreen.tsx`, `HeroImage` `import-csv`). No change. |
+| Import CSV | Mobile | same | Not compared in this batch. | Not verified. Open. |

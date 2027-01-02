@@ -13,7 +13,8 @@ describe('counts go through pluralText', () => {
     ['domains/strength/ui/PlacesScreen.tsx', 'strength.location.tags'],
     ['domains/food/ui/RecipeScreen.tsx', 'food.recipe.perPortion.intro'],
     ['domains/food/ui/TrendsScreen.tsx', 'food.trends.loggedOf'],
-    ['domains/food/ui/RecipeLibraryScreen.tsx', 'food.measure.servingsCount'],
+    // The wording the web and the phone recipe library share (Task 1067).
+    ['../../../packages/app-core/src/recipe-library.ts', 'food.measure.servingsCount'],
     ['domains/transfer/ui/UndoImport.tsx', 'import.undo.sets'],
     ['domains/transfer/ui/ExercisesScreen.tsx', 'import.exRows'],
   ])('%s %s', (file, key) => {

@@ -23,6 +23,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
 import { useInvitationLinks } from '../src/features/consent/use-invitation-links.ts';
 import { Intro } from '../src/features/Intro.tsx';
+import { IntroContext, type IntroState } from '../src/features/intro-state.ts';
 import { AppearanceProvider, useAccountAccent, useAppDefaultsSync } from '../src/platform/appearance.tsx';
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
@@ -102,13 +103,13 @@ function Routes() {
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
-  const [intro, setIntro] = useState(false);
-  const endIntro = useCallback(() => setIntro(false), []);
+  const [intro, setIntro] = useState<IntroState>('none');
+  const endIntro = useCallback(() => setIntro('over'), []);
 
   useEffect(() => {
     const reduceMotionRead = AccessibilityInfo.isReduceMotionEnabled().catch(() => false);
     void Promise.all([setupPlatform(), reduceMotionRead]).then(([, reduceMotion]) => {
-      setIntro(!reduceMotion);
+      setIntro(reduceMotion ? 'none' : 'playing');
       setReady(true);
       if (reduceMotion) void SplashScreen.hideAsync();
     });
@@ -119,10 +120,12 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AppearanceProvider blur={GlassBlur}>
         <SessionProvider>
-          <Routes />
+          <IntroContext value={intro}>
+            <Routes />
+          </IntroContext>
         </SessionProvider>
       </AppearanceProvider>
-      {intro ? <Intro onDone={endIntro} /> : null}
+      {intro === 'playing' ? <Intro onDone={endIntro} /> : null}
     </GestureHandlerRootView>
   );
 }

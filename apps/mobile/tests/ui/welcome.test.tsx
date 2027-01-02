@@ -26,10 +26,10 @@ describe('welcome route', () => {
     mockPush.mockClear();
     mockOnline = true;
   });
-  it('shows the wordmark, the sign-in heading and a way in that opens /sign-in', async () => {
+  it('shows the logo, what the app is and one way in that opens /sign-in', async () => {
     await open();
-    expect(screen.getByText('Reps')).toBeTruthy();
-    expect(screen.getByText('Intră în cont sau creează unul')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Reps' })).toBeTruthy();
+    expect(screen.getByText(/^Reps este jurnalul tău/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Intră în cont' }));
     expect(mockPush).toHaveBeenCalledWith('/sign-in');
   });

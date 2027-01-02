@@ -16363,7 +16363,7 @@
       "title": "Show the labelled previous set on the set row",
       "epic": 57,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16388,7 +16388,7 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 4. previous set labelled with its date on web and native; no routine name (no routine entity, Question 128). F-057 is not selected, so it is off in every build.",
+      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 4. previous set labelled with its date on web and native; no routine name (no routine entity, Question 128). F-057 is not selected, so it is off in every build. 2027-01-02: routines exist and F-057 is on since PR 606, so the previous set is labelled in every build (strength_previous_sets, migration 20270102200000).",
       "history": [
         {
           "date": "2026-12-22",
@@ -23115,7 +23115,7 @@
       "title": "Add strength_update_routine_from_session with the trainer-authored refusal",
       "epic": 58,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -23141,7 +23141,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "strength_update_routine_from_session (C-ST-59), tried in a rolled-back transaction on the local database; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2026-12-17",
@@ -23150,6 +23150,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G12): one routine entity in strength; a trainer plan is a routine with author different from owner; the routine entity (Task 767, after the ADR of Task 766) comes first, then this task, then Task 337. Task 767 is added to the needs. Open: F-058 is not in docs/flow-10/selection.json; the owner did not decide its scope, reported. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
         }
       ],
       "was": [
@@ -23167,7 +23171,7 @@
       "title": "Add the routine diff model and the keep choice in the finish dialog",
       "epic": 58,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -23190,8 +23194,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Keep dialog after a confirmed finish, web and phone; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729). A finish resent from the workouts list shows no dialog. Seen on the local stack on the web and in the iPhone simulator.",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
+        }
+      ],
       "was": [
         "PT-637"
       ],
@@ -28078,7 +28087,7 @@
       "title": "Add the template choice screen and text keys",
       "epic": 168,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -28098,8 +28107,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Plan template screen, web and phone; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729). Draft, replacement and activation seen on the web, the draft also in the iPhone simulator. Migration 20270102540000 puts the dinner and the snack of a four-meal template in the starting slots with those names.",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
+        }
+      ],
       "was": [
         "PT-841"
       ],
@@ -42135,7 +42149,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR 606",
+      "evidence": "PR 606 Routine editor on web and phone: PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729). Left: the trainer's write and read of a routine (ADR-042 open questions 2 and 3). Seen on the local stack on the web and in the iPhone simulator. The phone's leave question was fixed with it: with expo-router 58 neither \"Renunță\" nor a save left the form.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42144,6 +42158,10 @@
         {
           "date": "2027-01-01",
           "note": "Built: table, save, delete, list, personal copy, list screen (migration 20270101110000, supabase/tests/strength_routines.sql). PR 606 not merged; SQL tests not run locally. Also built: delete-all routines, and on the phone the routines screen and routine deletion (not run on a device). Not built: trainer write and read paths, routine editor."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
         }
       ],
       "was": [],
@@ -46816,7 +46834,7 @@
       "title": "Phone screen: report a catalog product from the scan sheet",
       "epic": 15,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -46830,7 +46848,7 @@
         ],
         "tests": []
       },
-      "evidence": "2026-12-26: waits on the phone scan screen (Task 254).",
+      "evidence": "Built under Task 1059 (apps/mobile/src/features/food/CatalogReport.tsx); not run on a real phone.",
       "was": [],
       "history": [],
       "sources": []
@@ -49901,17 +49919,20 @@
       "title": "Add the starter routine link and personal copy command",
       "epic": 66,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           870
         ],
         "tasks": [],
         "legal": [],
-        "acceptance": [],
+        "acceptance": [
+          "Given a trainer's plan, when they make a link, then it shows the name, exercises, sets and repetitions of the latest version, without the note and the loads, and opening it writes nothing.",
+          "Given the link, when a signed-in person saves it, then they get their own routine once per operation, behind the health consent, and a newer version answers `stale_revision`."
+        ],
         "tests": []
       },
-      "evidence": "2026-12-30: not built: needs the routine entity of Task 767 (ADR-042 not accepted).",
+      "evidence": "Starter routine links of a trainer plan (C-CO-29 to C-CO-32), tried in a rolled-back transaction on the local database; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2026-12-30",
@@ -49920,6 +49941,10 @@
         {
           "date": "2026-12-30",
           "note": "not built: needs the routine entity of Task 767 (ADR-042 not accepted)."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\". Agent's choice: the link shows the plan's name, exercises, sets and repetitions, without the note and the loads."
         }
       ],
       "was": [],
@@ -49931,7 +49956,7 @@
       "title": "Add the link review and save copy screens",
       "epic": 66,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           870
@@ -49940,14 +49965,21 @@
           1041
         ],
         "legal": [],
-        "acceptance": [],
+        "acceptance": [
+          "Given a link, when a signed-in person opens it, then they review the routine and save a copy; the screen says the copy is theirs, is no assignment and lets no trainer see their journal.",
+          "Given a removed or unknown link, then the screen says so in text."
+        ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Link review and save, web and phone; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729). Sharing the link from the phone needs EXPO_PUBLIC_WEB_ORIGIN (Question 176). Link made, opened and saved on the web on the local stack; the phone screens were not run.",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
         }
       ],
       "was": [],
@@ -49988,7 +50020,7 @@
       "title": "Add the move assignment command keeping original and revised due dates",
       "epic": 74,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           867
@@ -50000,7 +50032,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "2026-12-31: coaching_move_assignment migration and data adapter built (run 8); SQL not run locally; no screen (Task 1045). 2026-12-31: SQL tests ran and passed locally and verify was green on #596.",
+      "evidence": "2026-12-31: coaching_move_assignment migration and data adapter built (run 8); SQL not run locally; no screen (Task 1045). 2026-12-31: SQL tests ran and passed locally and verify was green on #596. Screen built by Task 1045 (PR 638).",
       "history": [
         {
           "date": "2026-12-30",
@@ -50016,7 +50048,7 @@
       "title": "Add the date move screen and the trainer view of the move",
       "epic": 74,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           867
@@ -50025,14 +50057,21 @@
           1044
         ],
         "legal": [],
-        "acceptance": [],
+        "acceptance": [
+          "Given an upcoming assigned workout, when the client moves it to today or later, then the client and the trainer see the new day and the original one.",
+          "Given a move, then the counted week stays (Question 867) and a past day is refused."
+        ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Move an assigned workout, and both days for client and trainer, web and phone; PR 638, goals/routines-moves-templates-2027-01-02.md; new tests in planning/test-gaps.md (D-729). Seen on the local stack: moved on the web and in the iPhone simulator, the trainer sees \"Mutat de pe\".",
       "history": [
         {
           "date": "2026-12-30",
           "note": "Created when the owner brought the feature into scope (C5)."
+        },
+        {
+          "date": "2027-01-02",
+          "note": "Owner request 2027-01-02: \"Build all seven — Routines, moved workouts and meal plan templates on web and phone; merge when green\"."
         }
       ],
       "was": [],
@@ -50871,7 +50910,7 @@
       "title": "Copied recipes say \"20 de porții\" and the cost filter says it is a maximum",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50882,7 +50921,7 @@
         ],
         "tests": []
       },
-      "evidence": "Branch task/recipe-wording-2027-01-02; migration 20270102510000 applied on the local stack, supabase/tests/food_copy_library_recipe.sql fails before it and passes after; not merged or deployed.",
+      "evidence": "Merged in pull request 635 (2027-01-02), verify green. Migration 20270102510000.",
       "history": [
         {
           "date": "2027-01-02",
@@ -50898,7 +50937,7 @@
       "title": "Welcome screen after the intro: the logo, the loaded barbell and one animated way in",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -50910,7 +50949,7 @@
         ],
         "tests": []
       },
-      "evidence": "Branch task/welcome-screen-2027-01-02; seen in a development build after the intro on the iPhone 17 simulator, light and dark, and on the iPhone SE simulator, dark, with larger text too; one independent review; 125 affected phone tests pass; not run on Android or on a real phone (planning/test-gaps.md).",
+      "evidence": "Merged in pull request 636 (2027-01-02), verify green; seen in a development build after the intro on the iPhone 17 simulator, light and dark, and on the iPhone SE simulator, dark, with larger text too; one independent review; 125 affected phone tests pass; not run on Android or on a real phone (planning/test-gaps.md).",
       "history": [
         {
           "date": "2027-01-02",
@@ -50940,7 +50979,7 @@
         ],
         "tests": []
       },
-      "evidence": "Branch feat/logo-header; both flights, the dark theme and the consent step seen frame by frame in a development build on the iPhone 17 Pro Max simulator (iOS 26.1) with a stand-in backend; 177 affected phone tests and 131 boundary tests pass; not run with Reduce Motion, on Android or on a real phone (planning/test-gaps.md).",
+      "evidence": "Merged in pull request 637 (2027-01-02); both flights, the dark theme and the consent step seen frame by frame in a development build on the iPhone 17 Pro Max simulator (iOS 26.1) with a stand-in backend; 177 affected phone tests and 131 boundary tests pass; not run with Reduce Motion, on Android or on a real phone (planning/test-gaps.md).",
       "history": [
         {
           "date": "2027-01-02",
@@ -50949,6 +50988,35 @@
         {
           "date": "2027-01-02",
           "note": "Owner request 2027-01-02: remove or rephrase \"Intră în cont sau creează unul\". Rephrased, not removed: a screen reader needs a heading, and the new one is true for new and existing accounts. The web shares the text."
+        }
+      ],
+      "was": [],
+      "alsoEpics": [],
+      "sources": []
+    },
+    {
+      "number": 1078,
+      "title": "Let a person add or remove a meal slot in the food diary",
+      "epic": 106,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          452
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the meal slots of the food diary, when a person adds or removes one, then `food_save_meal_slots` stores the list and the day, the plan and the templates use it.",
+          "Given an account with four meal slots, when it picks a template with five meals, then the message leads to where the fifth slot is added."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2027-01-02",
+          "note": "Found while building Task 452: slots can be renamed, but no screen adds one, so a template with five meals is refused for an account with four slots."
         }
       ],
       "was": [],

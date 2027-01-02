@@ -22,6 +22,8 @@ or an ADR is linked, not copied.
 
 - RTK rewrites `pnpm lint` and `npm run lint` to its own ESLint call, which is not the repository's check.
   `.claude/hooks/rtk.mjs` keeps lint, format, type-check, build and diffs away from it.
+- Expo's lazy bundling (`expo start`) fails on the first lazy screen with `Requiring unknown module`, which the app shows as
+  "Fără conexiune". Start the phone app locally with `EXPO_NO_METRO_LAZY=1`.
 
 ## Next steps
 

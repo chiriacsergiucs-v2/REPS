@@ -154,7 +154,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const last = newest ?? null;
   const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
-    <div className="strength__card strength__start">
+    <div className="strength__card">
       <div className="strength__start-art">
         <HeroImage
           art={document.documentElement.dataset.theme === 'femeie' ? 'original-f-work' : 'original-b-work'}

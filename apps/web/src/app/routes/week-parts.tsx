@@ -51,9 +51,8 @@ function Section({
   children: ReactNode;
 }): ReactElement {
   const id = useId();
-  const sectionClass = `card weekly__section weekly__section--${icon}`;
   return (
-    <section className={sectionClass} aria-labelledby={id}>
+    <section className="card weekly__section" aria-labelledby={id}>
       <div className="weekly__header">
         <span className="weekly__icon">
           <Icon name={icon} />
@@ -91,7 +90,7 @@ export function FoodPart({
       {lines.length === 0 ? (
         <EmptyState text={t('weekly.food.empty')} />
       ) : (
-        <ul className="weekly__totals">
+        <ul>
           {lines.map((line) => (
             <li key={line.unit}>{foodLineText(line)}</li>
           ))}
@@ -127,7 +126,7 @@ export function StrengthPart({
       {week === null || week.sessionCount === 0 ? (
         <EmptyState text={t('weekly.strength.empty')} />
       ) : (
-        <ul className="weekly__totals weekly__totals--inline">
+        <ul className="weekly__totals--inline">
           {strengthLineTexts(week).map((line) => (
             <li key={line}>{line}</li>
           ))}

@@ -128,7 +128,7 @@ export function BarcodeScanScreen(props: BarcodeScanScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {t('food.scan.title')}
       </h1>
-      {state.kind === 'scanning' ? <p className="b5-scan__hint">{t('food.scan.hint')}</p> : null}
+      {state.kind === 'scanning' ? <p>{t('food.scan.hint')}</p> : null}
       <div className={state.kind === 'scanning' || state.kind === 'looking' ? 'card b5-scan' : 'b5-scan'}>
         {state.kind === 'scanning' || state.kind === 'looking' ? (
           <>

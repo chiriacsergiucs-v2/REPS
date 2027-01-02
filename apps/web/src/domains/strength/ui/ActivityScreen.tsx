@@ -259,7 +259,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   };
 
   return (
-    <section className="strength b13-activity">
+    <section className="strength">
       <div className="card">
         <div className="screen-header strength__header-lead">
           <HeroImage art="activitate" variant="thumb" />

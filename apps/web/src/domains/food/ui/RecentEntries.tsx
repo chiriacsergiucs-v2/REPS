@@ -15,7 +15,7 @@ import {
 } from '../../../ui-kit/index.ts';
 import { entryName } from './shared.ts';
 
-const TONES = ['', ' row__icon--fresh', ' row__icon--accent'];
+const TONES = ['row__icon', 'row__icon row__icon--fresh', 'row__icon row__icon--accent'] as const;
 
 export interface RecentEntriesProps {
   recent: FoodRecent;
@@ -36,7 +36,7 @@ export function RecentEntries({ recent, onPick }: RecentEntriesProps): ReactElem
     <ul className="food__quick-list card" aria-label={tFoodMarks('food.add.recentList')}>
       {shown.map(({ entry, meta }, index) => (
         <li key={entry.id}>
-          <span className={['row__icon', TONES[index % TONES.length]].join('')}>
+          <span className={TONES[index % TONES.length]}>
             <Icon name="bowl" />
           </span>
           <span className="food__quick-text">

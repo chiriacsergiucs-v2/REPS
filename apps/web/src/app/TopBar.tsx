@@ -15,7 +15,9 @@ export function TopBar({
 }): ReactElement {
   const { path } = useRouter();
   // Conexiuni is opened from the account screen, so the profile button stays current on it.
-  const inAccount = ['/setari', '/conexiuni', PATHS.account].some((at) => isCurrent(at, path));
+  const inAccount = ['/setari', ...(__FEATURE_F_020__ ? ['/conexiuni'] : []), PATHS.account].some((at) =>
+    isCurrent(at, path),
+  );
   return (
     <header className="topbar">
       <div {...(backSlot ? { ref: backSlot } : {})} className="topbar__back" />

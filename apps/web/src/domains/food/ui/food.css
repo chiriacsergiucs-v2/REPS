@@ -516,6 +516,9 @@ p > .food__energy {
   block-size: 100%;
   background: var(--brand);
 }
+.food__macro--protein .food__macro-track > span {
+  background: var(--brand);
+}
 .food__macro--carbohydrate .food__macro-track > span {
   background: var(--fresh, var(--brand));
 }

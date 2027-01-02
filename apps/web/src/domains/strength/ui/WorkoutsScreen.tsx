@@ -34,8 +34,12 @@ import { useStartWorkout } from './useStartWorkout.ts';
 import './strength.css';
 
 /** The tones of the link circles and duration pills, in the drawn order. */
-const TONES = ['brand', 'fresh', 'accent'] as const;
-type PageLink = { to: string; title: string; icon: IconName; tone?: (typeof TONES)[number] };
+const PILLS = [
+  'workouts__pill',
+  'workouts__pill workouts__pill--fresh',
+  'workouts__pill workouts__pill--accent',
+] as const;
+type PageLink = { to: string; title: string; icon: IconName; tone?: 'brand' | 'fresh' | 'accent' };
 
 const PAGE = 10;
 
@@ -196,7 +200,7 @@ export function WorkoutsScreen({
     nav.exportPath ? { to: nav.href(nav.exportPath), title: t('workouts.export'), icon: 'download' } : null,
   ];
   return (
-    <section className="strength workouts">
+    <section className="strength">
       <div className="card workouts__hero">
         <HeroImage art="antrenamente" variant="thumb" />
         <h1 tabIndex={-1} className="screen__title">
@@ -273,13 +277,7 @@ export function WorkoutsScreen({
                   <a className="workouts__session" href={nav.href(nav.session(s.id))}>
                     <span className="workouts__session-head">
                       <span className="row__title">{s.routineName ?? dayTitle(s.sessionDate, today)}</span>{' '}
-                      {duration ? (
-                        <span
-                          className={['workouts__pill', `workouts__pill--${TONES[index % TONES.length]}`].join(' ')}
-                        >
-                          {duration}
-                        </span>
-                      ) : null}
+                      {duration ? <span className={PILLS[index % PILLS.length]}>{duration}</span> : null}
                     </span>{' '}
                     {when ? <span className="row__meta">{when}</span> : null}{' '}
                     <span className="workouts__counts">

@@ -308,7 +308,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
                 const energy = energyText(entry.energyValue, entry.energyUnit);
                 return (
                   <li key={entry.id}>
-                    <label className="checkbox b4-pick">
+                    <label className="checkbox">
                       <input
                         type="checkbox"
                         aria-label={[name, energy].join(SEPARATOR)}

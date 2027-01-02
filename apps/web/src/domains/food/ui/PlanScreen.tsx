@@ -67,7 +67,11 @@ export interface PlanScreenProps extends FoodContext, PlanAdapters {
 type Pending = { input: MealPlanInput; key: string; removal: boolean };
 type PlanItem = MealPlan['items'][number] | MealPlanItemInput;
 
-const MEAL_TONES = ['brand', 'fresh', 'accent'] as const;
+const MEAL_TONES = [
+  { meal: 'food__meal', icon: 'row__icon' },
+  { meal: 'food__meal food__meal--fresh', icon: 'row__icon row__icon--fresh' },
+  { meal: 'food__meal food__meal--accent', icon: 'row__icon row__icon--accent' },
+] as const;
 
 export function PlanScreen(props: PlanScreenProps): ReactElement {
   const { accountId, today, online, nav, plans } = props;
@@ -249,10 +253,10 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                         const named = `${mealNames[index] ?? name}, ${day}`;
                         const remove = removal(item, named);
                         const at = data.slots.findIndex((s) => s.id === item.mealSlotId);
-                        const tone = MEAL_TONES[Math.max(at, 0) % MEAL_TONES.length] ?? 'brand';
+                        const tone = MEAL_TONES[Math.max(at, 0) % MEAL_TONES.length] ?? MEAL_TONES[0];
                         return (
-                          <li key={index} className={['food__meal', `food__meal--${tone}`].join(' ')}>
-                            <span className={tone === 'brand' ? 'row__icon' : `row__icon row__icon--${tone}`}>
+                          <li key={index} className={tone.meal}>
+                            <span className={tone.icon}>
                               <Icon name="utensils" />
                             </span>
                             <span className="food__meal-text">

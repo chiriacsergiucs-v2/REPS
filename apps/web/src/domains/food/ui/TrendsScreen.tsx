@@ -56,7 +56,7 @@ function TrendCard(props: {
     <Card
       title={title}
       action={
-        <span className={['b7-icon', `b7-icon--${tone}`].join(' ')}>
+        <span className="b7-icon">
           <Icon name={icon} size={24} />
         </span>
       }

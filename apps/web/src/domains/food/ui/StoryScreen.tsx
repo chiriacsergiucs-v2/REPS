@@ -117,7 +117,7 @@ function DayCard({
   children?: ReactNode;
 }): ReactElement {
   return (
-    <div className="card story__day">
+    <div className="card">
       {heading ? <h2>{heading}</h2> : null}
       {onDate ? (
         <DateStepper

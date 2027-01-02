@@ -31,7 +31,7 @@ export default function JournalExportSection({ ctx, save }: { ctx: TransferConte
       </h2>
       <p>{tJournal('exportJournal.scope')}</p>
       <Button
-        variant="primary"
+        variant="secondary"
         icon="download"
         busy={state === 'preparing'}
         onPress={() => void download()}

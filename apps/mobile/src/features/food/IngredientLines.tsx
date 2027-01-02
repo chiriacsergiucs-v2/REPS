@@ -47,7 +47,7 @@ export function IngredientLines(props: {
         const complete = food !== undefined && grams !== null && grams !== '0' && !grams.startsWith('-');
         const named = (action: string): string => t('a11y.itemAction', { action, item: row.text });
         return (
-          <Surface key={row.key} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+          <Surface key={row.key} style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
             <AppText>{row.text}</AppText>
             {complete ? null : <AppText color="muted">{tLines('food.recipe.lines.unresolved')}</AppText>}
             <FoodPicker

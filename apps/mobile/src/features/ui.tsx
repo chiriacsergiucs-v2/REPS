@@ -20,7 +20,11 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      {title ? <AppText accessibilityRole="header">{title}</AppText> : null}
+      {title ? (
+        <AppText accessibilityRole="header" size={18}>
+          {title}
+        </AppText>
+      ) : null}
       {children}
     </View>
   );
@@ -39,8 +43,10 @@ export function SectionCard({
   const theme = useTheme();
   if (embedded) return <View style={{ gap: theme.spacing.space2 }}>{children}</View>;
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
-      <AppText accessibilityRole="header">{title}</AppText>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
+      <AppText accessibilityRole="header" size={18}>
+        {title}
+      </AppText>
       {children}
     </Surface>
   );

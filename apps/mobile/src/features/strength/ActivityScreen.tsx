@@ -239,7 +239,7 @@ export function ActivityScreen() {
   const list = entries.status === 'ready' ? entries.value : null;
   const names = uniqueNames((list ?? []).map((entry) => entry.kind));
 
-  const card = { padding: theme.spacing.space4 };
+  const card = { padding: theme.spacing.space6 };
   const half = { flex: 1 };
   return (
     <Screen scroll>

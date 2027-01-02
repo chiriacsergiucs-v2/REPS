@@ -32,7 +32,13 @@ export function PresetList({ preset, omit = [] }: { preset: PresetId; omit?: rea
           );
         return view ? (
           <View key={placement.id} style={{ width: placement.size === 'S' && fontScale <= 1.3 ? '48.5%' : '100%' }}>
-            <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
+            <Surface
+              style={{
+                padding: placement.size === 'S' ? theme.spacing.space4 : theme.spacing.space6,
+                gap: theme.spacing.space2,
+                flexGrow: 1,
+              }}
+            >
               <AppText accessibilityRole="header" color="muted">
                 {preset === 'progress' && placement.type === FOOD_TODAY.type ? t('journal.food.heading') : view.title()}
               </AppText>

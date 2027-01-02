@@ -32,7 +32,8 @@ export function TextButton({
   ref,
 }: TextButtonProps) {
   const theme = useTheme();
-  const color = tone === 'link' ? 'focus' : tone === 'danger' ? 'error' : 'ink';
+  // Disabled text stays readable: the muted colour, not a faded one.
+  const color = disabled ? 'muted' : tone === 'link' ? 'focus' : tone === 'danger' ? 'error' : 'ink';
   return (
     <Pressable
       {...(ref ? { ref } : {})}
@@ -51,7 +52,7 @@ export function TextButton({
         gap: theme.spacing.space1,
         minWidth: MIN_TARGET,
         minHeight: MIN_TARGET,
-        opacity: disabled ? 0.4 : pressed ? 0.6 : 1,
+        opacity: pressed ? 0.6 : 1,
       })}
     >
       {icon ? <Icon name={icon} color={theme.colors[color]} /> : null}

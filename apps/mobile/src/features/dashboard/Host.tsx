@@ -226,7 +226,13 @@ export function DashboardHost({
           minHeight: placement.size === 'L' ? 240 : undefined,
         }}
       >
-        <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
+        <Surface
+          style={{
+            padding: placement.size === 'S' ? theme.spacing.space4 : theme.spacing.space6,
+            gap: theme.spacing.space2,
+            flexGrow: 1,
+          }}
+        >
           <View
             style={
               // The calorie card heads itself; the widget title stays for a screen reader.

@@ -20,11 +20,13 @@ export function useScreenPadding() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const bars = useChromeInsets();
+  // The drawn side margin: 20px on a phone.
+  const side = theme.spacing.space4 + theme.spacing.space1;
   return {
     paddingTop: insets.top + bars.top + theme.spacing.space4,
     paddingBottom: insets.bottom + bars.bottom + theme.spacing.space4,
-    paddingLeft: insets.left + theme.spacing.space4,
-    paddingRight: insets.right + theme.spacing.space4,
+    paddingLeft: insets.left + side,
+    paddingRight: insets.right + side,
   };
 }
 

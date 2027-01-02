@@ -145,7 +145,7 @@ export function CatalogSearch({
   return (
     <>
       {/* One card: the field comes first, the filters narrow it. */}
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         {onlyFavourites ? null : (
           <TextField
             label={t('food.catalog.search.label')}

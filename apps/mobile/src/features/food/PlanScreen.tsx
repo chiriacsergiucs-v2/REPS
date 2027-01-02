@@ -203,7 +203,7 @@ export function PlanScreen() {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
         <Icon name="calendar" size={24} color={theme.colors.focus} />
         {plan?.status === 'draft' ? <AppText color="muted">{tPlan('food.plan.draft')}</AppText> : null}
         <AppText variant="title" accessibilityRole="header">
@@ -253,7 +253,7 @@ export function PlanScreen() {
               <View key={weekday} style={{ gap: theme.spacing.space2 }}>
                 <AppText accessibilityRole="header">{day}</AppText>
                 {meals.length === 0 ? (
-                  <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+                  <Surface style={{ alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
                     <Icon name="calendar" color={theme.colors.muted} />
                     <AppText color="muted">{tPlan('food.plan.dayEmpty')}</AppText>
                   </Surface>

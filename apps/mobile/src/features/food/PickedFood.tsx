@@ -26,7 +26,7 @@ export function PickedFood(props: {
     alignItems: 'center',
   } as const;
   return (
-    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space6 }}>
       <HeroImage art="original-b-food" variant="banner" />
       {meal ? (
         <AppText variant="caption" color="focus" weight="700">

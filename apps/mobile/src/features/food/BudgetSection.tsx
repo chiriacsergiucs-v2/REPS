@@ -7,7 +7,7 @@ import { budgetMessage, budgetOver } from '@reps/app-core/plan';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
-import { AppText, Button, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, Card, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -15,7 +15,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
-import { LoadingLine, Section } from '../ui.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 export function BudgetSection({ accountId, onDirty }: { accountId: AccountId; onDirty: (dirty: boolean) => void }) {
   const { today, online } = useJournalContext();
@@ -56,7 +56,7 @@ export function BudgetSection({ accountId, onDirty }: { accountId: AccountId; on
   const r = load.status === 'ready' ? load.value : null;
   const { over, shown } = budgetOver(r);
   return (
-    <Section title={t('food.budget.title')}>
+    <Card title={t('food.budget.title')}>
       <AppText>{t('food.budget.intro')}</AppText>
       <AppText>{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</AppText>
       {load.status === 'loading' ? <LoadingLine quiet /> : null}
@@ -64,7 +64,7 @@ export function BudgetSection({ accountId, onDirty }: { accountId: AccountId; on
       {r?.kind === 'no_budget' ? <AppText color="muted">{t('food.budget.none')}</AppText> : null}
       {r?.kind === 'budget' ? (
         <>
-          <AppText>
+          <AppText variant="title">
             {over
               ? t('food.budget.over', { value: shown })
               : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
@@ -96,6 +96,6 @@ export function BudgetSection({ accountId, onDirty }: { accountId: AccountId; on
       />
       <Button variant="secondary" label={t('food.budget.save')} disabled={busy} onPress={() => once(save)} />
       {saved ? <StatusBanner message={t('food.budget.saved')} /> : null}
-    </Section>
+    </Card>
   );
 }

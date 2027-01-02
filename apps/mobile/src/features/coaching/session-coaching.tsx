@@ -19,6 +19,7 @@ import { t, formatDateTime } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, Card, IconButton, StatusBanner, TextButton, useFormFocus, useTheme } from '@reps/ui-native';
+// TextButton is the ghost action (blue text) of a note or comment; Button the one primary action of a composer.
 import { confirmDiscard } from '../confirm-discard.ts';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { AccessibilityInfo, Alert, AppState, View, type Text } from 'react-native';
@@ -134,6 +135,7 @@ function Composer({
 }) {
   const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength, blocker } = props;
   const blocked = blockedTextReason(text, maxLength);
+  const theme = useTheme();
   return (
     <Card>
       <NoteField
@@ -148,15 +150,15 @@ function Composer({
       {send.status === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
       {send.message ? <StatusBanner tone="error" message={send.message} /> : null}
       {blocker}
-      <Row>
+      {/* The one primary action runs the full width of the card; cancel is a ghost link under it. */}
+      <View style={{ gap: theme.spacing.space2, alignSelf: 'stretch' }}>
         <Button
-          variant="secondary"
           label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
           onPress={onSave}
           disabled={blocked !== undefined || send.status === 'sending' || Boolean(blocker)}
         />
-        {onCancel ? <Button label={t('action.cancel')} variant="secondary" onPress={onCancel} /> : null}
-      </Row>
+        {onCancel ? <TextButton label={t('action.cancel')} onPress={onCancel} /> : null}
+      </View>
     </Card>
   );
 }
@@ -197,11 +199,10 @@ function NoteCard({
       ) : null}
       <AppText>{note.body}</AppText>
       {action ? (
-        <Button
+        <TextButton
           {...(actionRef ? { ref: actionRef } : {})}
           label={action.label}
           accessibilityLabel={t('a11y.itemAction', { action: action.label, item: time })}
-          variant="secondary"
           disabled={action.disabled ?? false}
           onPress={action.onPress}
         />
@@ -368,11 +369,10 @@ function ClientComments({
           ) : null}
           <AppText>{c.body}</AppText>
           <Row>
-            <Button
+            <TextButton
               ref={openerRef(c.id)}
               label={t('action.edit')}
               accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
-              variant="secondary"
               // A held send keeps its operation id until it is answered: opening another comment would drop it.
               disabled={unknown || send.status !== 'idle'}
               onPress={() =>

@@ -89,12 +89,12 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   const r = view.state === 'ready' ? view.remaining : null;
   const { over, shown } = budgetOver(r);
   return (
-    <section className="food__section card" aria-labelledby="food-budget-title">
-      <h2 id="food-budget-title" className="food__section-title">
+    <section className="food__section food__budget card" aria-labelledby="food-budget-title">
+      <h2 id="food-budget-title" className="food__section-title food__budget-title">
         {t('food.budget.title')}
       </h2>
       <p>{t('food.budget.intro')}</p>
-      <p>{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</p>
+      <p className="food__budget-week">{t('food.budget.week', { date: formatCivilDate(weekStart, 'dayMonth') })}</p>
       {view.state === 'failed' ? (
         <div>
           <p role="status">{t('food.budget.loadFailed')}</p>
@@ -112,13 +112,13 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       {r?.kind === 'no_budget' ? <EmptyState text={t('food.budget.none')} /> : null}
       {r?.kind === 'budget' ? (
         <div aria-live="polite">
-          <p className="food__totals">
+          <p className="food__totals food__budget-figure">
             {over
               ? t('food.budget.over', { value: shown })
               : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
           </p>
           {r.perDay !== null ? (
-            <p>
+            <p className="food__budget-sub">
               {t(r.daysLeft === 1 ? 'food.budget.perDayOne' : 'food.budget.perDay', {
                 value: formatEnergy(r.perDay),
                 days: String(r.daysLeft),
@@ -130,7 +130,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
           {r.kjEntryCount > 0 ? <p>{t('food.budget.kj', { count: String(r.kjEntryCount) })}</p> : null}
         </div>
       ) : null}
-      <details className="food__disclosure">
+      <details className="food__disclosure food__budget-disclosure">
         <summary>{t('food.budget.open')}</summary>
         <form
           ref={box}

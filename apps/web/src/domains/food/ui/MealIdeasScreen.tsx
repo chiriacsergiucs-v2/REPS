@@ -227,17 +227,17 @@ function Ideas({
                     }),
                     idea.portions,
                   )}
+                  trailing={
+                    idea.cookMinutes !== null ? (
+                      <span className="row__meta">{t('food.ideas.minutes', { n: String(idea.cookMinutes) })}</span>
+                    ) : undefined
+                  }
                 />
-                {idea.cookMinutes !== null || idea.costLevel !== null ? (
+                {idea.costLevel !== null ? (
                   <p className="food__pills">
-                    {idea.cookMinutes !== null ? (
-                      <span className="badge">{t('food.ideas.minutes', { n: String(idea.cookMinutes) })}</span>
-                    ) : null}
-                    {idea.costLevel !== null ? (
-                      <span className="badge">
-                        {t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() })}
-                      </span>
-                    ) : null}
+                    <span className="badge">
+                      {t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() })}
+                    </span>
                   </p>
                 ) : null}
               </li>

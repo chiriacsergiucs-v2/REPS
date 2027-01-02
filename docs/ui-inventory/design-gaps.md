@@ -350,3 +350,23 @@ Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workou
 | Informare privind confidențialitatea (LEG-04) | Web | Stitch "Informare privind confidențialitatea (Watercolor)", project 9898912887621357857, screen bb88fa733f834ed2834b4dd9d718abae (780×6654, mobile) | None found: back control, title, contents card with chevron rows, section cards and controller rows already in the app. | Already matches. No change. |
 | Informare privind confidențialitatea (LEG-04) | Mobile | same | Drawn contents card with chevron rows (`legal.contents`, section titles) not in the app. Needs scroll-to-section refs: new logic, not added. | Skipped, logged. Open: owner decision on adding the jump list on mobile. |
 | Informare privind confidențialitatea (LEG-04) | Mobile | same | Sections were bare text, not cards as drawn. | Each section wrapped in `Card`; header and text kept. Copy unchanged. |
+## Batch restyle
+
+| Screen | Platform | Drawing | Gap | What was done |
+|---|---|---|---|---|
+| Completări de energie (food meal ideas; mapping by purpose, title not in code) | web | Stitch "Completări de energie (Watercolor)", project 9898912887621357857 | Date stepper not on this screen (date comes from day link) | Not done |
+| Completări de energie | web + mobile | same | Intro paragraph differs in meaning from food.ideas.intro | Kept existing intro, no new copy |
+| Completări de energie | web | same | Card title "Sugestii pentru azi" vs existing "Mese potrivite" | Kept existing copy |
+| Completări de energie | web + mobile | same | "Antrenamentul de azi" card: no training-session data on this screen | Skipped |
+| Completări de energie | web + mobile | same | "Adaugă în jurnal" primary: no add-to-diary action on this screen | Not added; existing Apply filter kept as secondary |
+| Completări de energie | web + mobile | same | "Ascunde sugestiile" toggle: no existing toggle | Skipped |
+| Antrenament client (coaching session panel; mapping by purpose) | web | Stitch "Antrenament client (Watercolor)" | Back control, H1 session title, exercise cards, sets list, previous-session line live in apps/web/src/app/ClientSession.tsx, not restyled | Not done |
+| Antrenament client | mobile | same | Same shell elements live in apps/mobile/src/features/coaching/session-screen.tsx and shared features/ui.tsx Section | Not done |
+| Antrenament client | mobile | same | Section title 18px/600 and Card 24px padding: shared components, not changed | Not done |
+| Antrenament client | mobile | same | Primary gradient pill: ui-native Button primary is solid brand | Not done |
+| Antrenament client | web + mobile | same | "Arată mai multe" after 10 rows: no row-limit in the panel | Not done; no data-limit change |
+| Bugetul săptămânii (food budget card on goals page) | web | Stitch "Bugetul săptămânii (Watercolor)" | Disclosure "Schimbă bugetul" with aria-expanded: native details supplies state, no explicit attribute | Left as native details |
+| Bugetul săptămânii | mobile | same | No collapsible on mobile; input always shown | Not added: new UI state, needs owner approval |
+| Bugetul săptămânii | mobile | same | Card padding 24px and headline title: shared Card 16px | Used shared Card unchanged |
+| Bugetul săptămânii | mobile | same | Secondary button hairline/pill depends on ui-native Button | Not verified |
+| Bugetul săptămânii | web | same | Radius 28px: uses --radius-lg token, value not checked | Left as token |

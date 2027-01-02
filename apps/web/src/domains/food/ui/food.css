@@ -621,6 +621,57 @@ p > .food__energy {
   min-height: 44px;
 }
 
+/* Weekly budget card (Watercolor, Stitch "Bugetul săptămânii"): a headline, a large tabular figure, a muted week label, and
+   a disclosure row with a chevron and a hairline above it. */
+.food__budget-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-line);
+}
+.food__budget-week {
+  color: var(--muted);
+}
+.food__budget-figure {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.food__budget-sub {
+  font-variant-numeric: tabular-nums;
+}
+.food__budget-disclosure {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--card-border);
+}
+.food__budget-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  list-style: none;
+}
+.food__budget-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.food__budget-disclosure > summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+}
+.food__budget-disclosure[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
 /* The save of a long form stays in reach above the tab bar. */
 .food__submit {
   position: sticky;

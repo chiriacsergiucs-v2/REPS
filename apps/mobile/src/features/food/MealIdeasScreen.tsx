@@ -18,6 +18,7 @@ import {
   AppText,
   BackControl,
   Button,
+  Card,
   ChoiceGroup,
   HeroImage,
   List,
@@ -137,15 +138,15 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
 function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolean }) {
   return (
     <>
-      <AppText accessibilityRole="header">{t('food.ideas.remainingTitle')}</AppText>
-      <AppText>{t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}</AppText>
+      <Card title={t('food.ideas.remainingTitle')}>
+        <AppText>{t('food.ideas.remaining', { energy: energyText(result.remaining, result.energyUnit) })}</AppText>
+      </Card>
       {result.kind === 'none' ? (
         <AppText color="muted">{t(filtered ? 'food.ideas.emptyFiltered' : MEAL_IDEAS_EMPTY_KEY)}</AppText>
       ) : null}
       {result.kind === 'ideas' ? (
-        <>
-          <AppText accessibilityRole="header">{t('food.ideas.listLabel')}</AppText>
-          <List>
+        <Card title={t('food.ideas.listLabel')}>
+          <List plain>
             {result.ideas.map((idea) => (
               <ListRow
                 key={idea.id}
@@ -158,17 +159,23 @@ function Found({ result, filtered }: { result: MealIdeasResult; filtered: boolea
                     }),
                     idea.portions,
                   ),
-                  idea.cookMinutes === null ? null : t('food.ideas.minutes', { n: String(idea.cookMinutes) }),
                   idea.costLevel === null
                     ? null
                     : t('food.ideas.costBadge', { cost: t(`food.ideas.cost.${idea.costLevel}`).toLowerCase() }),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
+                trailing={
+                  idea.cookMinutes === null ? undefined : (
+                    <AppText size={14} color="muted">
+                      {t('food.ideas.minutes', { n: String(idea.cookMinutes) })}
+                    </AppText>
+                  )
+                }
               />
             ))}
           </List>
-        </>
+        </Card>
       ) : null}
       {result.otherUnitRecipes > 0 ? (
         <AppText variant="caption" color="muted">

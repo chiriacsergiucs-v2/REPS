@@ -268,6 +268,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll refreshControl={<PullToRefresh onRefresh={refresh} />}>
+      <AppText color="muted">{t('food.day.eyebrow')}</AppText>
       <AppText variant="title">{t('food.day.title')}</AppText>
       <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? (

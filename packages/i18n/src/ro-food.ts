@@ -22,6 +22,7 @@ export const roFood = {
   'food.add.label': 'Introdu valorile de pe etichetă',
   'food.add.energyOnly': 'Doar energie',
   'food.day.title': 'Mâncare',
+  'food.day.eyebrow': 'Jurnal zilnic',
   'food.day.total': 'Energie înregistrată {kcal} kcal · {entries} · ziua poate fi incompletă',
   'food.day.entriesOnly': '{entries} · ziua poate fi incompletă',
   'food.day.totalKj': 'Energie înregistrată {kj} kJ',

@@ -224,6 +224,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
 
   return (
     <div className="screen food food--day">
+      <p className="food__eyebrow">{t('food.day.eyebrow')}</p>
       <h1 ref={heading} tabIndex={-1} className="screen__title">
         {t('food.day.title')}
       </h1>

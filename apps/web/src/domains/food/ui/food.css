@@ -718,3 +718,8 @@ p > .food__energy {
   min-height: 48px;
   border-radius: var(--radius-pill);
 }
+.food--day > .food__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

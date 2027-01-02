@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState, type ComponentType, type ReactEleme
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { tFoodMarks } from '@reps/i18n/food-marks';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPlanTemplates } from '@reps/i18n/plan-templates';
 import { tRecipe } from '@reps/i18n/food-recipe';
 import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
@@ -53,6 +54,8 @@ import './food.css';
 export interface PlanScreenProps extends FoodContext, PlanAdapters {
   /** SCR-086, passed only while F-113 is enabled. */
   reviewPath?: string;
+  /** RT-135 plan templates, passed only while F-144 is enabled. */
+  templatesPath?: string;
   /** The way to SCR-091, passed only while F-118 is enabled (Task 173). */
   groceryLink?: ReactNode;
   /** The ways to the generator screens (Tasks 318, 320, 322), each only while its feature is enabled. */
@@ -325,7 +328,7 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
           {plan && added.length === 0 && props.groceryLink ? (
             <div className="list food__more">{props.groceryLink}</div>
           ) : null}
-          {props.builderLinks || props.generator ? (
+          {props.builderLinks || props.generator || props.templatesPath ? (
             // Hidden, not removed, while meals wait for a save: what was typed in the form stays.
             <section className="card" aria-labelledby="plan-new" hidden={added.length > 0}>
               <div className="card__header">
@@ -346,7 +349,16 @@ export function PlanScreen(props: PlanScreenProps): ReactElement {
                   inline
                 />
               ) : null}
-              {props.builderLinks ? <div className="list food__more">{props.builderLinks}</div> : null}
+              {props.builderLinks || props.templatesPath ? (
+                <div className="list food__more">
+                  {props.builderLinks}
+                  {props.templatesPath ? (
+                    <a className="link link--standalone" href={nav.href(props.templatesPath)}>
+                      {tPlanTemplates('planTemplates.link')}
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </section>
           ) : null}
           {adding ? (

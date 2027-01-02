@@ -67,6 +67,7 @@ export {
   GroceryScreen,
   PlanBuilderScreen,
   PlanReviewScreen,
+  PlanTemplatesScreen,
   PlanScreen,
   type PlanBuilderScreenProps,
   type TrainingWeek,

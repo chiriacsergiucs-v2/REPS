@@ -9,6 +9,7 @@ import {
   PLAN_FAT_PLACES,
   readDecimal,
   readOrSeedMealSlots,
+  resolveGoal,
   type BudgetRemaining,
   type DayType,
   type DraftPlan,
@@ -26,18 +27,20 @@ import {
   type PersonalFood,
   type PlanInput,
   type PlanItemEnergy,
+  type PlanTemplate,
   type Recipe,
   type RecipeSummary,
   type Weekday,
 } from '@reps/domain-food';
 import { t, type MessageKey } from '@reps/i18n';
-import { MEASURE_KEY } from '@reps/i18n/food-keys';
+import { baseCommandMessage, MEASURE_KEY } from '@reps/i18n/food-keys';
 import { tPlan } from '@reps/i18n/food-plan';
+import { tPlanTemplates } from '@reps/i18n/plan-templates';
 import { tSlot } from '@reps/i18n/w4food';
 import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok, type Result } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import { decimalText, energyText } from './food.ts';
 
 export const PLAN_WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
@@ -343,4 +346,51 @@ export function budgetMessage(error: { readonly kind: string }): MessageKey {
       : error.kind === 'unconfirmed'
         ? 'food.form.unconfirmed'
         : 'error.generic';
+}
+
+/** "Obiectiv: Slăbire · Mese pe zi: 4"; a goal the app has no name for is left out. */
+export function templateDetail({ goal, meals }: PlanTemplate): string {
+  const params = { meals: String(meals) };
+  return goal === 'lose' || goal === 'maintain' || goal === 'gain'
+    ? tPlanTemplates('planTemplates.detail', { ...params, goal: tPlanTemplates(`planTemplates.goal.${goal}`) })
+    : tPlanTemplates('planTemplates.meals', params);
+}
+
+/** The daily kcal a template is scaled to: the client's own goal, else the trainer's. A kJ goal scales nothing. */
+export function templateTarget(goals: FoodGoal[], today: CivilDate): Decimal | undefined {
+  const goal =
+    resolveGoal({ goals, date: today, setBy: 'client' }) ?? resolveGoal({ goals, date: today, setBy: 'trainer' });
+  return goal?.energy.unit === 'kcal' ? goal.energy.value : undefined;
+}
+
+/** The message of a refused template; `meals` is what the template needs, `slots` what the account has. */
+export function templateFailure(
+  error: { readonly kind: string; readonly field?: string; readonly current?: MealPlan },
+  { meals, slots }: { meals: number; slots: number },
+): string {
+  if (error.kind === 'stale_revision') {
+    return tPlanTemplates(error.current?.source === 'trainer' ? 'planTemplates.trainer' : 'planTemplates.changed');
+  }
+  if (error.kind === 'invalid' && error.field === 'mealSlots') {
+    return tPlanTemplates('planTemplates.slots', { meals: String(meals), slots: String(slots) });
+  }
+  if (error.kind === 'not_found') return tPlanTemplates('planTemplates.gone');
+  if (error.kind === 'unconfirmed') return tPlanTemplates('planTemplates.unconfirmed');
+  return t(baseCommandMessage(error) ?? 'error.generic');
+}
+
+/** Whether every own food of the plan is in the read: applying a template may have just created some. */
+export const hasPlanFoods = (data: PlanData, plan: MealPlan): boolean =>
+  plan.items.every((item) => item.foodId === null || data.foods.some((food) => food.id === item.foodId));
+
+/** The seven days of a plan with one line per meal, as a draft is read before it is activated. */
+export function planWeekLines(data: PlanData, plan: MealPlan) {
+  return PLAN_WEEKDAYS.map((weekday) => ({
+    weekday,
+    date: addDays(plan.weekStart, weekday - 1),
+    meals: dayItems<MealPlanItem>(plan.items, data.slots, weekday).map((item) => ({
+      id: item.id,
+      text: `${planRowTitle(data, item)} · ${planItemMeta(data, item, undefined)}`,
+    })),
+  }));
 }

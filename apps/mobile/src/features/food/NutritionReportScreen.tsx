@@ -17,7 +17,7 @@ import { addDays, type CivilDate } from '@reps/shared/time';
 import { useState } from 'react';
 import { printHtml } from '../../platform/print.ts';
 import { averageText, MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
-import { AppText, BackControl, Button, Screen, Surface, useAnnounce, useTheme } from '@reps/ui-native';
+import { AppText, BackControl, Button, Card, Screen, Surface, useAnnounce, useTheme } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
@@ -67,7 +67,9 @@ function Report({ today }: { today: CivilDate }) {
         {t('food.report.title')}
       </AppText>
       <AppText>{t('food.report.introApp')}</AppText>
-      <RangeControls range={range} today={today} showLabel={t('food.report.show')} />
+      <Card>
+        <RangeControls range={range} today={today} showLabel={t('food.report.show')} />
+      </Card>
       {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (
         <>
@@ -114,12 +116,11 @@ function Preview({ report }: { report: NutritionReport }) {
         </AppText>
       </Surface>
       {report.nutrients.length > 0 ? (
-        <>
-          <AppText accessibilityRole="header">{t('food.report.nutrientsHeading')}</AppText>
+        <Card title={t('food.report.nutrientsHeading')}>
           {report.nutrients.map((n) => (
             <AppText key={n.nutrient}>{nutrientText(n)}</AppText>
           ))}
-        </>
+        </Card>
       ) : null}
       <AppText color="muted">{t('food.report.note')}</AppText>
       <PrintButton report={report} />

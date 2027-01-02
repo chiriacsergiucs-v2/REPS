@@ -52,24 +52,26 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
         </h1>
         <HeroImage art="analiza-nutrientilor" variant="thumb" />
       </div>
-      <TextField
-        type="date"
-        label={t('food.report.from')}
-        value={from}
-        onChange={setFrom}
-        {...(fromError ? { error: fromError } : {})}
-      />
-      <TextField
-        type="date"
-        label={t('food.report.to')}
-        value={to}
-        onChange={setTo}
-        {...(toError ? { error: toError } : {})}
-      />
-      {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
-      <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
-        {t('food.analysis.show')}
-      </Button>
+      <div className="card">
+        <TextField
+          type="date"
+          label={t('food.report.from')}
+          value={from}
+          onChange={setFrom}
+          {...(fromError ? { error: fromError } : {})}
+        />
+        <TextField
+          type="date"
+          label={t('food.report.to')}
+          value={to}
+          onChange={setTo}
+          {...(toError ? { error: toError } : {})}
+        />
+        {problemKey ? <p role="alert">{t(problemKey)}</p> : null}
+        <Button variant="primary" busy={view.phase === 'loading'} onPress={() => void show()}>
+          {t('food.analysis.show')}
+        </Button>
+      </div>
       {view.phase === 'loading' ? <LoadingState rows={3} /> : null}
       {view.phase === 'empty' ? (
         <>
@@ -78,7 +80,7 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
         </>
       ) : null}
       {view.phase === 'ready' ? (
-        <article aria-label={t('food.analysis.title')}>
+        <article aria-label={t('food.analysis.title')} className="card">
           <p>{rangeText(view.from, view.to)}</p>
           <table className="report__table">
             <caption>{t('food.analysis.title')}</caption>

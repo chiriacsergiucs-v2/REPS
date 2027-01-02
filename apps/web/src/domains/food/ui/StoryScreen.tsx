@@ -113,29 +113,31 @@ function Story({ day, macros, initial, storySettings, accountId, online, LinkSlo
 
   return (
     <>
-      <ChoiceGroup
-        legend={tStory('food.story.kind')}
-        value={kind}
-        options={[
-          { value: 'day', label: tStory('food.story.kind.day') },
-          { value: 'meal', label: tStory('food.story.kind.meal') },
-        ]}
-        onChange={setKind}
-      />
-      {kind === 'meal' && entry ? (
+      <div className="card">
         <ChoiceGroup
-          appearance="radios"
-          legend={tStory('food.story.entry')}
-          value={entry.id}
-          options={day.entries.map((e) => ({
-            value: e.id,
-            label: `${entryName(e)} · ${energyText(e.energyValue, e.energyUnit)}`,
-          }))}
-          onChange={setEntryId}
+          legend={tStory('food.story.kind')}
+          value={kind}
+          options={[
+            { value: 'day', label: tStory('food.story.kind.day') },
+            { value: 'meal', label: tStory('food.story.kind.meal') },
+          ]}
+          onChange={setKind}
         />
-      ) : null}
-      <Picture content={content} />
-      <fieldset className="food__fields">
+        {kind === 'meal' && entry ? (
+          <ChoiceGroup
+            appearance="radios"
+            legend={tStory('food.story.entry')}
+            value={entry.id}
+            options={day.entries.map((e) => ({
+              value: e.id,
+              label: `${entryName(e)} · ${energyText(e.energyValue, e.energyUnit)}`,
+            }))}
+            onChange={setEntryId}
+          />
+        ) : null}
+        <Picture content={content} />
+      </div>
+      <fieldset className="food__fields card">
         <legend className="field__label">{tStory('food.story.fields')}</legend>
         {FIELDS[kind].map((field) => (
           <Checkbox

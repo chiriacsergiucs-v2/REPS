@@ -10,7 +10,7 @@ import {
   type NutrientTotal,
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, ListRow, Screen, useAnnounce } from '@reps/ui-native';
+import { AppText, BackControl, Card, ListRow, Screen, useAnnounce } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
@@ -44,7 +44,9 @@ function Analysis({ today }: { today: CivilDate }) {
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
       <ScreenHeader title={t('food.analysis.title')} art="analiza-nutrientilor" />
-      <RangeControls range={range} today={today} showLabel={t('food.analysis.show')} />
+      <Card>
+        <RangeControls range={range} today={today} showLabel={t('food.analysis.show')} />
+      </Card>
       {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (
         <>
@@ -53,7 +55,7 @@ function Analysis({ today }: { today: CivilDate }) {
         </>
       ) : null}
       {view.phase === 'ready' ? (
-        <>
+        <Card>
           <AppText>{rangeText(view.from, view.to)}</AppText>
           {view.value.map((n) => {
             const total =
@@ -71,7 +73,7 @@ function Analysis({ today }: { today: CivilDate }) {
               />
             );
           })}
-        </>
+        </Card>
       ) : null}
     </Screen>
   );

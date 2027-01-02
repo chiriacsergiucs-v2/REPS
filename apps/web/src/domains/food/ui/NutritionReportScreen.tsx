@@ -60,7 +60,7 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
 
   return (
     <section ref={box} className="report">
-      <div className="report__controls">
+      <div className="report__controls card">
         <h1 tabIndex={-1} className="screen__title">
           {t('food.report.title')}
         </h1>
@@ -102,55 +102,59 @@ function ReportPreview({ report, print }: { report: NutritionReport; print: (() 
     <article aria-label={t('food.report.title')}>
       <h2 className="report__print-only">{t('food.report.title')}</h2>
       <p>{rangeText(report.from, report.to)}</p>
-      <table className="report__table">
-        <caption>{t('food.report.daysHeading')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('food.report.col.date')}</th>
-            <th scope="col">{t('food.report.col.energy')}</th>
-            {MACRO_ORDER.map((macro) => (
-              <th key={macro} scope="col">
-                {t(MACRO_COL[macro])}
-              </th>
+      <div className="card">
+        <table className="report__table">
+          <caption>{t('food.report.daysHeading')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('food.report.col.date')}</th>
+              <th scope="col">{t('food.report.col.energy')}</th>
+              {MACRO_ORDER.map((macro) => (
+                <th key={macro} scope="col">
+                  {t(MACRO_COL[macro])}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {report.days.map((day) => (
+              <tr key={day.journalDate}>
+                <th scope="row">{formatCivilDate(day.journalDate, 'dayMonth')}</th>
+                <td>
+                  {day.energy.map((line) => (
+                    <div key={line.unit}>
+                      {t('food.report.energyCell', {
+                        value: formatEnergy(line.totalUnrounded),
+                        unit: t(`food.unit.${line.unit}`),
+                      })}
+                    </div>
+                  ))}
+                </td>
+                {MACRO_ORDER.map((macro) => {
+                  const line = day.macros.find((m) => m.macro === macro);
+                  if (!line || line.total === null) return <td key={macro}>{t('food.report.unknown')}</td>;
+                  const value = formatAmount(line.total);
+                  return (
+                    <td key={macro}>{line.entriesWithout > 0 ? t('food.report.incomplete', { value }) : value}</td>
+                  );
+                })}
+              </tr>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {report.days.map((day) => (
-            <tr key={day.journalDate}>
-              <th scope="row">{formatCivilDate(day.journalDate, 'dayMonth')}</th>
-              <td>
-                {day.energy.map((line) => (
-                  <div key={line.unit}>
-                    {t('food.report.energyCell', {
-                      value: formatEnergy(line.totalUnrounded),
-                      unit: t(`food.unit.${line.unit}`),
-                    })}
-                  </div>
-                ))}
-              </td>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t('food.report.average')}</th>
+              <td />
               {MACRO_ORDER.map((macro) => {
-                const line = day.macros.find((m) => m.macro === macro);
-                if (!line || line.total === null) return <td key={macro}>{t('food.report.unknown')}</td>;
-                const value = formatAmount(line.total);
-                return <td key={macro}>{line.entriesWithout > 0 ? t('food.report.incomplete', { value }) : value}</td>;
+                const value = averages[macro];
+                return <td key={macro}>{value === null ? t('food.report.unknown') : formatAmount(value)}</td>;
               })}
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">{t('food.report.average')}</th>
-            <td />
-            {MACRO_ORDER.map((macro) => {
-              const value = averages[macro];
-              return <td key={macro}>{value === null ? t('food.report.unknown') : formatAmount(value)}</td>;
-            })}
-          </tr>
-        </tfoot>
-      </table>
+          </tfoot>
+        </table>
+      </div>
       {report.nutrients.length > 0 ? (
-        <section aria-label={t('food.report.nutrientsHeading')}>
+        <section aria-label={t('food.report.nutrientsHeading')} className="card">
           <h2>{t('food.report.nutrientsHeading')}</h2>
           <ul>
             {report.nutrients.map((n) => {

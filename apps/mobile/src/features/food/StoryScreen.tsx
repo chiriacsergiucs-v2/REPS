@@ -23,7 +23,17 @@ import { tStory } from '@reps/i18n/w2food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { ok } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, BackControl, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, useTheme } from '@reps/ui-native';
+import {
+  AppText,
+  BackControl,
+  Button,
+  Card,
+  Checkbox,
+  ChoiceGroup,
+  ErrorCaption,
+  Screen,
+  useTheme,
+} from '@reps/ui-native';
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { sharePicture } from '../../platform/picture.ts';
@@ -119,37 +129,40 @@ function Story({ accountId, online, day, macros, initial }: StoryProps) {
 
   return (
     <>
-      <ChoiceGroup
-        legend={tStory('food.story.kind')}
-        value={kind}
-        options={[
-          { value: 'day', label: tStory('food.story.kind.day') },
-          { value: 'meal', label: tStory('food.story.kind.meal') },
-        ]}
-        onChange={setKind}
-      />
-      {kind === 'meal' && entry ? (
+      <Card>
         <ChoiceGroup
-          layout="stack"
-          legend={tStory('food.story.entry')}
-          value={entry.id}
-          options={day.entries.map((e) => ({
-            value: e.id,
-            label: [entryName(e), energyText(e.energyValue, e.energyUnit)].join(' · '),
-          }))}
-          onChange={setEntryId}
+          legend={tStory('food.story.kind')}
+          value={kind}
+          options={[
+            { value: 'day', label: tStory('food.story.kind.day') },
+            { value: 'meal', label: tStory('food.story.kind.meal') },
+          ]}
+          onChange={setKind}
         />
-      ) : null}
-      <Picture content={content} />
-      <AppText accessibilityRole="header">{tStory('food.story.fields')}</AppText>
-      {FIELDS[kind].map((field) => (
-        <Checkbox
-          key={field}
-          label={tStory(`food.story.field.${field}`)}
-          checked={!excluded.includes(field)}
-          onChange={(shown) => controller.toggle(field, shown, online)}
-        />
-      ))}
+        {kind === 'meal' && entry ? (
+          <ChoiceGroup
+            layout="stack"
+            legend={tStory('food.story.entry')}
+            value={entry.id}
+            options={day.entries.map((e) => ({
+              value: e.id,
+              label: [entryName(e), energyText(e.energyValue, e.energyUnit)].join(' · '),
+            }))}
+            onChange={setEntryId}
+          />
+        ) : null}
+        <Picture content={content} />
+      </Card>
+      <Card title={tStory('food.story.fields')}>
+        {FIELDS[kind].map((field) => (
+          <Checkbox
+            key={field}
+            label={tStory(`food.story.field.${field}`)}
+            checked={!excluded.includes(field)}
+            onChange={(shown) => controller.toggle(field, shown, online)}
+          />
+        ))}
+      </Card>
       {problem ? (
         <View accessible accessibilityRole="alert">
           <ErrorCaption text={problemText(problem)} />

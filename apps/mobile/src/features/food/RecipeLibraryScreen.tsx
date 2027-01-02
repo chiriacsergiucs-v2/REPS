@@ -23,7 +23,7 @@ import {
   type SubmitAttempt,
 } from '@reps/ui-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { FEATURE_F_116 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
@@ -35,8 +35,9 @@ export function RecipeLibraryScreen() {
   const theme = useTheme();
   const { accountId } = useJournalContext();
   const [text, setText] = useState('');
-  // What was last asked; typing alone asks nothing.
-  const [query, setQuery] = useState('');
+  // What was last asked; typing alone asks nothing. Each search takes a new turn, so the same words read again through
+  // the loading state and their count is spoken again.
+  const [{ query, turn }, setAsked] = useState({ query: '', turn: 0 });
   const [choice, setChoice] = useState(NO_TIME_COST);
   const [refused, setRefused] = useState<SubmitAttempt | null>(null);
   const fieldRef = useSubmitErrors(refused);
@@ -45,7 +46,7 @@ export function RecipeLibraryScreen() {
   const [load, reload] = useLoad(
     async () => (idle ? ok<LibraryRecipe[] | null>(null) : foodLibrary.search({ query, ...limits })),
     {
-      key: accountId === null ? null : JSON.stringify([accountId, query, choice]),
+      key: accountId === null ? null : JSON.stringify([accountId, query, turn, choice]),
       onUnauthenticated: strengthRoutes.signIn,
     },
   );
@@ -59,8 +60,8 @@ export function RecipeLibraryScreen() {
     const asked = text.trim();
     if (!namesRecipe(asked)) return setRefused({ messages: [tRecipe('food.library.queryRequired')], field: 'query' });
     setRefused(null);
-    if (asked === query) return reload();
-    setQuery(asked);
+    Keyboard.dismiss();
+    setAsked({ query: asked, turn: turn + 1 });
   };
 
   return (

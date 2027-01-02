@@ -96,7 +96,7 @@ export function CycleScreen(props: CycleScreenProps): ReactElement {
       {status === 'given' ? (
         <>
           <Journal key={erased} {...props} onConsentChange={reloadConsent} />
-          <div className="health__actions">
+          <div className="health__actions health__actions--stacked">
             <Button variant="secondary" busy={running === 'withdraw'} onPress={() => setAsking('withdraw')}>
               {tHealth('health.consent.withdrawAction')}
             </Button>
@@ -234,7 +234,7 @@ function Journal({
                 <h3>{date}</h3>
                 <p>{daySummary(entry)}</p>
                 {entry.note ? <p className="health__note">{entry.note}</p> : null}
-                <div className="health__actions">
+                <div className="health__actions health__actions--pair">
                   <Button
                     variant="secondary"
                     accessibleName={item(tHealth('health.history.edit'))}

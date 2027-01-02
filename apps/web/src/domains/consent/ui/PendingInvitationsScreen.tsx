@@ -18,6 +18,7 @@ import {
   useLoad,
   useFocusAfterRemoval,
   ScreenTitle,
+  HeroImage,
 } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import type { InvitationChangeError, IssuedInvitation, PendingInvitation } from '@reps/domain-consent/model';
@@ -98,7 +99,12 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const withheldRow = rows.find((r) => r.id === withheld);
   return (
     <div ref={screen} className="screen consent">
-      <ScreenTitle>{t('pending.title')}</ScreenTitle>
+      <div className="screen-header">
+        <div className="screen-header__text">
+          <ScreenTitle>{t('pending.title')}</ScreenTitle>
+        </div>
+        <HeroImage art="cod-de-invitatie" variant="thumb" />
+      </div>
       {issued ? (
         <InviteLinkPanel
           token={issued.token}
@@ -138,7 +144,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
                 tone={row.validity === 'expired' ? 'warn' : 'ok'}
                 text={row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}
               />
-              <div className="consent__actions">
+              <div className="consent__actions consent__actions--stacked">
                 <button
                   type="button"
                   className="btn btn--secondary"

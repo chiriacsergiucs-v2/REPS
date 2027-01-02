@@ -461,3 +461,24 @@ Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workou
 | Cronometru de pauză (SCR-026 and rest countdown) | mobile | same | Drawing's large time and side-by-side −15 s and +15 s | Countdown: time as title text; −15 s and +15 s side by side; Oprește full width as primary (sibling change kept). |
 | Cronometru de pauză (SCR-026 and rest countdown) | mobile | same | Drawing's "Durata pauzei" card | Duration fields wrapped in a Card titled "Durata pauzei" (same text as before). |
 | Cronometru de pauză (SCR-026 and rest countdown) | mobile | same | Drawing's Oprește as gradient primary pill | Oprește is the primary (gradient) pill, as drawn (from the sibling change on this branch, kept). |
+
+## Batch restyle
+
+| Screen | Platform | Drawing | Gap | What was done |
+|---|---|---|---|---|
+| Invitații în așteptare (SCR-041) | web | Stitch "Invitații în așteptare (Watercolor)", project 9898912887621357857, screen b8489f6c712e441e99166f99675958e9 (780×1768, mobile) | Drawn header painting is an external URL (not loaded, QG-08). | Reused bundled `cod-de-invitatie.jpg` (same envelope painting) as a thumb beside the title (`screen-header`). |
+| Invitații în așteptare (SCR-041) | web | same | Drawn row cards use a blue halo shadow; `consent__invitation` keeps its 1px border. | Not changed: shadow is a shared consent style, other consent screens use it. |
+| Invitații în așteptare (SCR-041) | web | same | Drawn "Creează un link nou" and "Anulează invitația" stacked full width. | Row actions get `consent__actions--stacked`. Same buttons, handlers and confirms. |
+| Invitații în așteptare (SCR-041) | web | same | Drawn "Invită un client" full-width at the bottom. | Already the case (`consent__link-button`). No change. |
+| Invitații în așteptare (SCR-041) | mobile | same | Drawn header painting is an external URL (not loaded, QG-08). | Reused `cod-de-invitatie` thumb beside the title (`HeroImage`, thumb). |
+| Invitații în așteptare (SCR-041) | mobile | same | Drawn row cards not on mobile: rows stood bare. | Each row wrapped in `Card` from `@reps/ui-native`. Buttons unchanged. |
+| Nutri-Score în căutare (SCR-116, catalog search) | web | Stitch "Nutri-Score în căutare (Watercolor)", project 9898912887621357857, screen 45edfc2f59f4411788ab3817dca28334 (780×1768, mobile). Drawing shows "Caută un produs" | Drawn two white cards (search, results). Shared `CatalogSearch` body is used by other screens. | Whole search body wrapped in one `.card` on this screen only (`CatalogSearchScreen.tsx`). Shared component not changed. |
+| Nutri-Score în căutare (SCR-116) | web | same | Drawn "Nutri-Score indisponibil" and "Verificat" chips, star toggle, attribution line. | Already present (`NutriScoreBadge`, verified badge, `FavouriteStar`, attribution). Kept. |
+| Nutri-Score în căutare (SCR-116) | mobile | same | Drawn two-card split; mobile body had no card. | Search body wrapped in `Card` (`CatalogSearchScreen.tsx`). Shared `CatalogSearch` not changed. |
+| Nutri-Score în căutare (SCR-116) | mobile | same | Drawn header thumb: already present (`ScreenHeader`, art `cauta-un-produs`). | No change. |
+| Ciclu menstrual – istoric și partajare (health cycle) | web | Stitch "Ciclu menstrual – istoric și partajare (Watercolor)", project 9898912887621357857, screen fa3526c504a4428786660ed0a3b8d7b8 (780×2110, mobile) | Drawing has no painting. No art added (none drawn, nothing to source). | None. Title unchanged. |
+| Ciclu menstrual – istoric și partajare | web | same | Drawn 2-column Modifică / Șterge per entry. | Entry actions get `health__actions--pair` (two equal columns). Same buttons. |
+| Ciclu menstrual – istoric și partajare | web | same | Drawn stacked "Salvează partajarea" / "Oprește partajarea" and "Retrage acordul" / "Șterge definitiv datele ciclului" full width. | `health__actions--stacked` on share actions (`CycleSharing.tsx`) and on the bottom withdraw/delete pair. |
+| Ciclu menstrual – istoric și partajare | web | same | Drawn blocks are cards; estimate, entry, history, share and consent were bare sections. | Each section gets `.card`. Estimate and entry are not drawn; kept. |
+| Ciclu menstrual – istoric și partajare | mobile | same | Same card gap; mobile used `Section` (no card). | Sections in `CycleScreen.tsx` use `Card` with title. Bottom withdraw/delete and share actions stacked. Estimate and entry kept. |
+| Ciclu menstrual – istoric și partajare | mobile | same | Drawn "Andrei Pop" and its checkboxes: mock name. | Not shipped: the trainer name comes from `trainers` (existing `health.share.parts` text). |

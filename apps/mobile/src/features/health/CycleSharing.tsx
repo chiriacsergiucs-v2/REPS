@@ -7,7 +7,6 @@ import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, ErrorCaption, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Row } from '../ui.tsx';
 
 /** A connected trainer, passed in by the route (health does not read the consent domain). */
 export type CycleTrainer = { relationshipId: Uuid; name: string };
@@ -65,7 +64,7 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
         {tHealth('health.share.daysHint')}
       </AppText>
       {noneError ? <ErrorCaption text={tHealth('health.share.chooseOne')} /> : null}
-      <Row>
+      <View style={{ gap: theme.spacing.space2 }}>
         <Button
           label={tHealth('health.share.save')}
           disabled={busy}
@@ -79,7 +78,7 @@ export function CycleSharing({ trainer, share, busy, onSave }: CycleSharingProps
             onPress={() => save(NOTHING_SHARED)}
           />
         ) : null}
-      </Row>
+      </View>
     </View>
   );
 }

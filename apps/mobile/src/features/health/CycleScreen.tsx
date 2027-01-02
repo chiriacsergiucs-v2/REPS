@@ -49,6 +49,7 @@ export interface CycleScreenProps {
 
 export function CycleScreen(props: CycleScreenProps) {
   const { data } = props;
+  const theme = useTheme();
   const online = useOnline();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [consent, reloadConsent] = useLoad(useCallback(() => data.getConsent(), [data]));
@@ -117,7 +118,7 @@ export function CycleScreen(props: CycleScreenProps) {
               onConsentChange={reloadConsent}
               onEdit={() => scroll.current?.scrollTo({ y: 0, animated: false })}
             />
-            <Row>
+            <View style={{ gap: theme.spacing.space2 }}>
               <Button
                 variant="secondary"
                 label={tHealth('health.consent.withdrawAction')}
@@ -125,7 +126,7 @@ export function CycleScreen(props: CycleScreenProps) {
                 onPress={() => setAsking('withdraw')}
               />
               {deleteAllButton}
-            </Row>
+            </View>
           </>
         ) : null}
         <ConfirmDialog

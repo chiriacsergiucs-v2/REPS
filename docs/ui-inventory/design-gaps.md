@@ -30,3 +30,15 @@ Gaps between the Stitch drawings and the built screens. Columns: Screen | Platfo
 | SCR-001 Intră în cont, code step | Web | same | Drawing stacks "Trimite alt cod" and "Schimbă adresa" in a column; app keeps the existing centred wrap | Kept existing `signin__secondary` layout |
 
 Cod de invitație: open 1, skipped 4, fixed 1.
+
+## Tab restyle
+
+| Screen | Platform | Drawing | Gap | What was done |
+|---|---|---|---|---|
+| Progres (progress tab, SCR-117) | web | Stitch "Progres (Watercolor)", project 9898912887621357857, screen 589137cf7bf2477182b270243ac0f180 (802×3968, mobile) | Drawn hero eyebrow "Performanță & Ritm" and its gradient overlay: no source field, no i18n key. | Skipped, not drawn. |
+| Progres (progress tab, SCR-117) | web | same | Drawn "+5 kg în perioadă" chip on the exercise card and "Azi (92 kg)" axis label: only in the drawing; widget data is not changed. | Skipped. Widget internals kept as they are. |
+| Progres (progress tab, SCR-117) | web | same | Drawn hero trending icon chip: no source. | Skipped. |
+| Progres (progress tab, SCR-117) | web | same | Drawn section gap 32px, card padding 24px, heading 18px 600 Plus Jakarta Sans: tokens already set, not measured in a browser here. | One column via `.progress-hub` (apps/web/src/app/dashboard/dashboard.css); ProgressHub route class `progress-hub`. Sizes unchanged. |
+| Progres (progress tab, SCR-117) | mobile | same | Drawn hero eyebrow and trending icon chip: no source. | Skipped. |
+| Progres (progress tab, SCR-117) | mobile | same | Drawn card padding 24px and section gap 32px; code used 16px and 8px. Design gap 32px has no token: space6 (24px) used. | One column and 24px card padding and gap for this screen only (apps/mobile/src/features/dashboard/PresetList.tsx, `column` prop from screens.tsx). |
+| Progres (progress tab, SCR-117) | mobile | same | Drawn heading 18px 600 Plus Jakarta Sans; card header uses AppText body bold. | Not changed. Needs a headline token in packages/tokens; not added here. |

@@ -7,6 +7,16 @@
   gap: var(--section-gap) var(--space-4);
 }
 
+/* Progres (Watercolor drawing; watercolor-rules, Layout): one column on every width, one card per block. The widgets keep
+   their sizes elsewhere; here the S/M/L spans are reset so no implicit second column opens. */
+.progress-hub .dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.progress-hub .dashboard-grid .widget {
+  grid-column: auto;
+  grid-row: auto;
+}
+
 /* A widget is a card (drawing UI-004: each block of the home screen is one); what it renders brings no card of its own. */
 .widget {
   display: flex;

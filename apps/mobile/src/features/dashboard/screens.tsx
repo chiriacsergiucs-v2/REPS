@@ -70,7 +70,7 @@ export function ProgressScreen() {
       <AppText accessibilityRole="header" variant="title">
         {t('progressHub.title')}
       </AppText>
-      <PresetList preset="progress" />
+      <PresetList preset="progress" column />
     </Screen>
   );
 }

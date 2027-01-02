@@ -1,6 +1,6 @@
 // Personal routines (F-010, Task 767; web: apps/web/src/domains/strength/ui/RoutinesScreen.tsx): the athlete's routines
-// with their day and each exercise's sets, repetitions or seconds and rest, and their deletion. Routines are made by the
-// setup wizard; there is no editor here. A delete keeps its operation id across an unconfirmed answer (BR-019).
+// with their day and each exercise's sets, repetitions or seconds and rest, and their deletion. Each opens in the editor,
+// and so does a new one. A delete keeps its operation id across an unconfirmed answer (BR-019).
 import { draftRoutineOf } from '@reps/app-core/strength';
 import { useStartWorkout } from './useStartWorkout.tsx';
 import { backendRoutineServer, type Routine, type RoutineError, type RoutineLine } from '@reps/domain-strength';
@@ -19,11 +19,13 @@ import {
   useTheme,
   StatusBanner,
 } from '@reps/ui-native';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { strengthRoutes } from '../routes.ts';
+import { FEATURE_F_066 } from '../feature-constants.ts';
+import { routineEditorHref, STARTER_ROUTINE_HREF, strengthRoutes } from '../routes.ts';
 import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { useSingleFlight } from '../use-single-flight.ts';
@@ -83,6 +85,14 @@ export function RoutinesScreen() {
       <AppText accessibilityRole="header" variant="title">
         {tRoutines('routines.title')}
       </AppText>
+      <Button icon="plus" label={tRoutines('routines.new')} onPress={() => router.push(routineEditorHref(null))} />
+      {FEATURE_F_066 ? (
+        <Button
+          variant="secondary"
+          label={tRoutines('routines.openLink')}
+          onPress={() => router.push(STARTER_ROUTINE_HREF)}
+        />
+      ) : null}
       {problem ? <ErrorCaption text={problem} /> : null}
       <AppText accessibilityLiveRegion="polite">{status}</AppText>
       {routines.status === 'loading' ? <LoadingLine /> : null}
@@ -108,6 +118,12 @@ export function RoutinesScreen() {
                 label={tRoutines('routines.start')}
                 accessibilityLabel={tRoutines('routines.startNamed', { name: routine.name })}
                 onPress={() => void start(draftRoutineOf(routine))}
+              />
+              <Button
+                variant="secondary"
+                label={tRoutines('routines.edit')}
+                accessibilityLabel={tRoutines('routines.editNamed', { name: routine.name })}
+                onPress={() => router.push(routineEditorHref(routine.id))}
               />
               <Button
                 variant="danger"

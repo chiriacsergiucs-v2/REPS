@@ -58,9 +58,11 @@ export function ExercisePicker(props: {
   onCreated: (exercise: Exercise) => void;
   /** The exercises already in the workout, marked in the list. */
   used?: ReadonlySet<string>;
+  /** The mark of a used exercise; a routine is no workout. */
+  usedText?: string;
   onClose: () => void;
 }): ReactElement | null {
-  const { ctx, open, exercises, places, Catalog, loadError, used, onPick, onCreated, onClose } = props;
+  const { ctx, open, exercises, places, Catalog, loadError, used, usedText, onPick, onCreated, onClose } = props;
   const [text, setText] = useState('');
   const search = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
@@ -108,7 +110,9 @@ export function ExercisePicker(props: {
                   title={exercise.name}
                   onPress={() => onPick(exercise)}
                   trailing={
-                    used?.has(exercise.id) ? <StatusTag tone="neutral" text={t('exercise.inWorkout')} /> : undefined
+                    used?.has(exercise.id) ? (
+                      <StatusTag tone="neutral" text={usedText ?? t('exercise.inWorkout')} />
+                    ) : undefined
                   }
                 />
               </li>

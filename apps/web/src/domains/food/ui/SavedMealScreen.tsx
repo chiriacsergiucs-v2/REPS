@@ -140,7 +140,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
         ) : null}
         {meals.kind === 'ready' && meals.meals.length === 0 ? <EmptyState text={t('food.savedMeal.empty')} /> : null}
         {meals.kind === 'ready' && meals.meals.length > 0 ? (
-          <ul className="food__list">
+          <ul className="food__list food__saved-meals">
             {meals.meals.map((meal) => (
               <li key={meal.id} className="food__entry">
                 <span className="food__entry-text">{meal.name}</span>

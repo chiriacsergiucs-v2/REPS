@@ -19,6 +19,8 @@ import {
   BackControl,
   Button,
   Card,
+  Surface,
+  useTheme,
   ChoiceGroup,
   HeroImage,
   List,
@@ -63,6 +65,7 @@ async function readIdeas(date: CivilDate, filters: Filters): Promise<Result<Idea
 
 export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   const { accountId, today } = useJournalContext();
+  const theme = useTheme();
   const day = date ?? today;
   const [minutes, setMinutes] = useState('');
   const [cost, setCost] = useState<CostLevel | 'any'>('any');
@@ -89,11 +92,13 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   return (
     <Screen scroll>
       <BackControl label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title" accessibilityRole="header">
-        {t('food.ideas.title')}
-      </AppText>
-      <HeroImage art="idei-de-mese" variant="banner" />
-      <AppText>{t('food.ideas.intro')}</AppText>
+      <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
+        <AppText variant="title" accessibilityRole="header">
+          {t('food.ideas.title')}
+        </AppText>
+        <HeroImage art="idei-de-mese" variant="banner" />
+        <AppText>{t('food.ideas.intro')}</AppText>
+      </Surface>
       {ideas?.kind === 'noGoal' ? null : (
         <>
           <TextField
@@ -112,7 +117,7 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
             ]}
             onChange={setCost}
           />
-          <Button variant="secondary" label={t('food.ideas.filter.apply')} onPress={apply} />
+          <Button variant="primary" label={t('food.ideas.filter.apply')} onPress={apply} />
         </>
       )}
       {load.status === 'loading' ? <LoadingLine /> : null}

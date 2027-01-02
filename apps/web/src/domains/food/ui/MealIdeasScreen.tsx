@@ -126,13 +126,15 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
 
   return (
     <div className="screen food">
-      <div className="screen-header screen-header--stacked">
-        <HeroImage art="idei-de-mese" variant="banner" />
-        <h1 tabIndex={-1} className="screen__title">
-          {t('food.ideas.title')}
-        </h1>
-      </div>
-      <p>{t('food.ideas.intro')}</p>
+      <section className="card">
+        <div className="screen-header screen-header--stacked">
+          <HeroImage art="idei-de-mese" variant="banner" />
+          <h1 tabIndex={-1} className="screen__title">
+            {t('food.ideas.title')}
+          </h1>
+        </div>
+        <p>{t('food.ideas.intro')}</p>
+      </section>
       {load.kind !== 'noGoal' ? (
         <form
           ref={form}
@@ -161,7 +163,7 @@ export function MealIdeasScreen(props: MealIdeasScreenProps): ReactElement {
               ))}
             </select>
           </label>
-          <Button variant="secondary" type="submit">
+          <Button variant="primary" type="submit">
             {t('food.ideas.filter.apply')}
           </Button>
         </form>

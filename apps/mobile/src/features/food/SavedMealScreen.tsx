@@ -123,6 +123,7 @@ function SavedMeals(props: Common) {
 }
 
 function SaveSection({ accountId, online, today, date: initialDate, onSaved }: Common & { onSaved: () => void }) {
+  const theme = useTheme();
   const [date, setDate] = useState<string>(initialDate);
   const [picked, setPicked] = useState<ReadonlySet<Uuid>>(new Set());
   const [name, setName] = useState('');
@@ -164,7 +165,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
   };
 
   return (
-    <>
+    <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
       <AppText accessibilityRole="header">{t('food.savedMeal.saveAction')}</AppText>
       <DateField
         label={t('food.savedMeal.pickEntries')}
@@ -197,7 +198,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
       ))}
       <TextField label={t('food.savedMeal.name')} value={name} onChangeText={setName} />
       <NoteLine note={message} />
-      <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
-    </>
+      <Button variant="primary" label={t('action.save')} disabled={busy} onPress={() => void save()} />
+    </Surface>
   );
 }

@@ -358,10 +358,6 @@ Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workou
 | Informare privind confidențialitatea (LEG-04) | Web | Stitch "Informare privind confidențialitatea (Watercolor)", project 9898912887621357857, screen bb88fa733f834ed2834b4dd9d718abae (780×6654, mobile) | None found: back control, title, contents card with chevron rows, section cards and controller rows already in the app. | Already matches. No change. |
 | Informare privind confidențialitatea (LEG-04) | Mobile | same | Drawn contents card with chevron rows (`legal.contents`, section titles) not in the app. Needs scroll-to-section refs: new logic, not added. | Skipped, logged. Open: owner decision on adding the jump list on mobile. |
 | Informare privind confidențialitatea (LEG-04) | Mobile | same | Sections were bare text, not cards as drawn. | Each section wrapped in `Card`; header and text kept. Copy unchanged. |
-## Batch restyle
-
-| Screen | Platform | Drawing | Gap | What was done |
-|---|---|---|---|---|
 | Completări de energie (food meal ideas; mapping by purpose, title not in code) | web | Stitch "Completări de energie (Watercolor)", project 9898912887621357857 | Date stepper not on this screen (date comes from day link) | Not done |
 | Completări de energie | web + mobile | same | Intro paragraph differs in meaning from food.ideas.intro | Kept existing intro, no new copy |
 | Completări de energie | web | same | Card title "Sugestii pentru azi" vs existing "Mese potrivite" | Kept existing copy |
@@ -534,3 +530,24 @@ Drawings: Stitch project 9898912887621357857. "Sesiune" matches the drawn workou
 | Splash Screen – Reps (Watercolor) | web | Stitch "Splash Screen – Reps (Watercolor)", project 9898912887621357857, screen df63cdcf682d4b1aa6524abbcf45c3b9 (780×1768, mobile) | No splash screen in apps/web; only LoadingState rows inside pages. | Skipped. Gap only. |
 | Splash Screen – Reps (Watercolor) | mobile | same | Native launch screen (apps/mobile/app.config.ts, expo-splash-screen) shows only the mark on a solid colour. Drawn full-bleed watercolor background has no asset; a painting would need generation with baked text removed. | Not changed. Needs owner decision on a new launch painting (watercolor-screen steps 1-6). |
 | Splash Screen – Reps (Watercolor) | mobile | same | Drawn tagline "Jurnalul tău de nutriție și antrenament", progress bar, "Se încarcă…", footer "Reps · Jurnal personal": not in the app's launch screen. | Not added, per rule. |
+|---|---|---|---|---|
+| Editează intrarea (Watercolor) | web | Stitch "Editează intrarea (Watercolor)", project 9898912887621357857, 800×2818 | Drawing has four blocks: name/value/unit/basis/prep; portion with nutrients; energy pill; meal, time and date. Code had one form card. | Form split into three `food__card` cards; nutrients moved into the portion card (DOM order change only). Form no longer a card (`LabelEntryScreen.tsx`, `food.css`). |
+| Editează intrarea (Watercolor) | web | same | Drawn bolt icon in the "Energia porției" pill: no icon in `packages/tokens/src/icons.ts` for it. | Skipped. Pill kept as it was. |
+| Editează intrarea (Watercolor) | web | same | Drawn sample values (iaurt natural, 62, 300, 12/01/2025, 08:30) are mock content. | Not shipped. |
+| Editează intrarea (Watercolor) | mobile | same | Drawing has four blocks; mobile label and energy branches share one ternary, so the portion block cannot be split from basis/prep without restructuring the branch. | Two cards: name/value/unit, then basis through nutrients; third card holds date and save (`EntryScreen.tsx`). Nutrients and portion still share a card with basis/prep. |
+| Editează intrarea (Watercolor) | mobile | same | Drawn bolt icon and energy pill styling. | Skipped; preview kept as text. |
+| Editează intrarea (Watercolor) | web, mobile | same | Drawn bottom nav and top brand bar. | Skipped: app shell, not this screen. |
+| Mese salvate (Watercolor) | web | Stitch "Mese salvate (Watercolor)", 800×2640 | Drawn intro "Înregistrează rapid combinațiile tale preferate": no i18n key in `packages/i18n/src`. | Not added. Needs a key in `packages/i18n/src/ro-food-more.ts` (owner to confirm copy). |
+| Mese salvate (Watercolor) | web, mobile | same | Drawn per-meal icon chips (meal type icons): no data source. | Skipped. |
+| Mese salvate (Watercolor) | web, mobile | same | Drawn "Înregistrează masa" as gradient primary on each meal; watercolor-rules allow one primary per screen. | Kept secondary. Conflict between drawing and rule; owner to decide. |
+| Mese salvate (Watercolor) | web | same | Drawn meal cards with sample names, kcal and items. | Not shipped: mock content. Each saved meal is a card from `.food__saved-meals`. |
+| Mese salvate (Watercolor) | web | same | Drawn placeholder "Ex: Cină ușoară" for the meal name: no i18n key. | Not added. Needs key in `packages/i18n/src/ro-food-more.ts`. |
+| Mese salvate (Watercolor) | mobile | same | Drawn "Salvează" full-width gradient. | Save set to `variant="primary"`; save section in a `Surface` card (`SavedMealScreen.tsx`). |
+| Mese salvate (Watercolor) | web, mobile | same | Drawn date label "Ziua intrărilor" differs from code key `food.savedMeal.pickEntries`. | Kept the code key. |
+| Idei de mese (Watercolor) | web | Stitch "Idei de mese (Watercolor)", 804×3148 | Drawing has a painting above the title; `idei-de-mese.jpg` already exists in `packages/tokens/art/`. | Reused existing art. Title, banner and intro grouped in one card (`MealIdeasScreen.tsx`). |
+| Idei de mese (Watercolor) | web, mobile | same | Drawn photos beside each idea: the meal-idea read model has no image field (`packages/domain-food/src/model/ideas.ts`). | Skipped. |
+| Idei de mese (Watercolor) | web, mobile | same | Drawn flame icon in "750 kcal rămase" card, and "Obiective și ținte" link. Icon has no source; link is not in the code for this screen. | Icon skipped. Link not added (new action, not a restyle). |
+| Idei de mese (Watercolor) | web, mobile | same | Drawn "4 rețete" count beside "Mese potrivite": no key in code. | Not added. |
+| Idei de mese (Watercolor) | web, mobile | same | Drawn placeholder "30" for cook minutes: no i18n key. | Not added. Needs placeholder key in `packages/i18n/src/ro-food-ideas.ts`. |
+| Idei de mese (Watercolor) | web | same | Filter button was secondary; drawing has full-width gradient primary. | Set `variant="primary"`. Filter form is already a card (`.food > form`). |
+| Idei de mese (Watercolor) | mobile | same | Same as web: filter button was secondary. | Set `variant="primary"`; title, banner, intro in a `Surface`; remaining and list in their own `Surface`s. |

@@ -45,6 +45,13 @@
   box-shadow: none;
   gap: var(--space-4);
 }
+/* A column heading does not break inside its word: the short ones give their room to the long ones. With enlarged text on a
+   phone (under 20em) they may break, or the page would grow wider than the screen. */
+@media (min-width: 20em) {
+  .b10-table .strength__cols > * {
+    min-width: max-content;
+  }
+}
 .b10-table .strength__cols > :last-child {
   text-align: end;
 }
@@ -82,19 +89,42 @@
   display: none;
 }
 
-/* Two compact steppers side by side, the unit below them. */
+/* Two compact steppers side by side, the unit below them. Each one keeps room for its two buttons and for a load such as
+   "102,25" or three digits of repetitions; where both do not fit, each takes a line of its own. */
 .strength__form .strength__row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space-2);
+  --step-buttons: calc((var(--target) + var(--space-1)) * 2);
+  align-items: flex-start;
 }
 .strength__form .strength__row > .strength__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  flex: 1 1 calc(var(--step-buttons) + 2.5rem);
+  align-items: center;
   gap: var(--space-1);
 }
+.strength__form .strength__row > .strength__step:first-child {
+  flex-basis: calc(var(--step-buttons) + 4.25rem);
+}
 .strength__form .strength__row > fieldset {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   order: 1;
+}
+/* The buttons are level with the input; the label above, the hint and the error below take the whole width. */
+.strength__form .strength__step > .field {
+  display: contents;
+}
+.strength__form .strength__step > .field > * {
+  grid-column: 1 / -1;
+}
+.strength__form .strength__step > .field > .field__label {
+  grid-row: 1;
+  text-align: center;
+}
+.strength__form .strength__step > .btn-wrap {
+  grid-row: 2;
+}
+.strength__form .strength__step > .field > .field__row {
+  grid-area: 2 / 2;
 }
 .strength__form .strength__step > .btn-wrap .btn {
   width: var(--target);
@@ -107,11 +137,6 @@
   padding-inline: var(--space-1);
   text-align: center;
   font-weight: 700;
-}
-@media (max-width: 359px) {
-  .strength__form .strength__row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .strength__bar:empty {
